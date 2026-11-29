@@ -157,7 +157,7 @@
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
     button.setAttribute("aria-label", dark ? t.themeToLight : t.themeToDark);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#101012" : "#181819");
+    if (meta) meta.setAttribute("content", dark ? "#101012" : "#f5f4ef");
   }
 
   function initNav() {
