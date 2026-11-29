@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Сторінку не знайдено — BurCob</title>
   <meta name="description" content="Такої сторінки на сайті BurCob немає. Поверніться на українську або англійську головну, або напишіть у Telegram.">
-  <meta name="theme-color" content="#181819">
+  <meta name="theme-color" content="#f5f4ef">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -15,10 +15,10 @@
     (function () {
       try {
         var stored = localStorage.getItem("burcob-theme");
-        var theme = stored === "light" || stored === "dark"
-          ? stored
-          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var theme = stored === "dark" ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#101012" : "#f5f4ef");
       } catch (error) {}
     })();
   </script>

@@ -7,7 +7,7 @@
   <meta name="description" content="Лендінг з дизайном 10 500–18 600 ₴, верстка за макетом від 6 300 ₴. Бриф, оцінка, передоплата 50%. Точна ціна після брифу.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#181819">
+  <meta name="theme-color" content="#f5f4ef">
   <link rel="canonical" href="https://www.burcob.online/">
   <link rel="alternate" hreflang="uk" href="https://www.burcob.online/">
   <link rel="alternate" hreflang="en" href="https://www.burcob.online/en/">
@@ -63,12 +63,10 @@
       document.documentElement.classList.add("js");
       try {
         var stored = localStorage.getItem("burcob-theme");
-        var theme = stored === "light" || stored === "dark"
-          ? stored
-          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var theme = stored === "dark" ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", theme === "dark" ? "#101012" : "#181819");
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#101012" : "#f5f4ef");
       } catch (error) {}
     })();
   </script>
@@ -283,26 +281,27 @@
     <div class="wrap header-inner">
       <a class="brand" href="#top">
         <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob</span>
+        <span>BurCob<small>оцінка до старту</small></span>
       </a>
-      <nav class="nav" id="site-nav" aria-label="Розділи сторінки">
-        <a href="#poslugy">Послуги</a>
-        <a href="#zayavka">Розрахунок</a>
-        <a href="#proces">Процес</a>
-        <a href="#produkt">Продукт</a>
-        <div class="nav-lang">
-          <nav class="lang-switch" aria-label="Мова">
-            <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
-            <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
-          </nav>
-        </div>
-      </nav>
-      <div class="header-tools">
+      <div class="header-end">
+        <nav class="nav" id="site-nav" aria-label="Розділи сторінки">
+          <a href="#poslugy">Послуги</a>
+          <a href="#proces">Як працюємо</a>
+          <a href="#produkt">Продукт</a>
+          <a href="#faq">Питання</a>
+          <a class="btn nav-cta" href="#zayavka">Обговорити задачу</a>
+          <div class="nav-lang">
+            <nav class="lang-switch" aria-label="Мова">
+              <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+              <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
+            </nav>
+          </div>
+        </nav>
+        <a class="btn header-cta" href="#zayavka">Обговорити</a>
         <nav class="lang-switch" aria-label="Мова">
           <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
           <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
         </nav>
-        <a class="btn btn-primary header-cta" href="#zayavka">Розрахунок</a>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Увімкнути темну тему">
           <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
@@ -323,618 +322,491 @@
   </header>
 
   <main id="zmist">
-    <section class="hero">
-      <div class="wrap">
-        <div class="hero-grid">
-          <div>
-            <p class="kicker">Оцінка до старту</p>
-            <h1>Лендінг під ключ: дизайн, верстка, заявки. Етапи, години й ціна ще до старту</h1>
-            <p class="lede">Спочатку бриф, потім оцінка, далі передоплата 50%. Лендінг з дизайном — 10&nbsp;500–18&nbsp;600&nbsp;₴, близько 17 робочих днів. Точну суму фіксуємо після брифу.</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="#zayavka">Отримати розрахунок</a>
-              <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
-            </div>
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <p class="kicker">BurCob · оцінка до старту</p>
+          <h1>Сайт, бот<br>і автоматизація.<br><em>Ціна до старту.</em></h1>
+          <p class="intro">Робимо лендінги, сайти, ботів, автоматизацію, RAG і ERP. Спочатку бриф, потім межі годин і ціни, далі передоплата 50%. Точну суму фіксуємо після брифу.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#zayavka">Обговорити задачу</a>
+            <a class="btn" href="#poslugy">Дивитися послуги</a>
           </div>
-          <div class="hero-art">
-            <div class="seal">
-              <img src="/assets/logo.webp" width="640" height="640" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
-            </div>
-            <aside class="slip" aria-label="Орієнтир ціни">
-              <h2>Два треки</h2>
-              <ol>
-                <li><span>Верстка за макетом</span> <strong>від 6&nbsp;300&nbsp;₴</strong></li>
-                <li><span>З дизайном</span> <strong>10&nbsp;500–18&nbsp;600&nbsp;₴</strong></li>
-              </ol>
-              <a href="#techkarta">Техкарта лендінгу</a>
-            </aside>
-          </div>
+          <span class="micro">Від брифу до запуску. Ставка 300&nbsp;₴/год, гарантія 14 днів після здачі.</span>
         </div>
-        <ul class="chips">
-          <li>Ціна після брифу</li>
-          <li>Оплата 50/50</li>
-          <li>Гарантія 14 днів</li>
-        </ul>
+        <div class="art">
+          <span class="artlabel" aria-hidden="true">ДО СТАРТУ</span>
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="core">
+            <img src="/assets/logo.webp" width="640" height="640" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
+          </div>
+          <div class="float f1"><b>01 / ЛЕНДІНГ</b>Від 6&nbsp;300&nbsp;₴</div>
+          <div class="float f2"><b>02 / САЙТ</b>Після брифу</div>
+          <div class="float f3"><b>03 / БОТ</b>Чотири типи ботів</div>
+          <div class="float f4"><b>04 / ОПЛАТА</b>Передоплата 50%</div>
+        </div>
       </div>
-    </section>
+      <div class="strip">
+        <span>Ціна після брифу</span>
+        <span>Оплата 50/50</span>
+        <span>Гарантія 14 днів</span>
+        <span>Ставка 300&nbsp;₴/год</span>
+      </div>
 
-    <section class="section" id="techkarta">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Техкарта лендінгу</p>
-          <h2>Лендінг під ключ з дизайном: 11 етапів</h2>
-          <p>Ставка 300&nbsp;₴/год. Години — діапазон, бо обсяг залежить від брифу. Точну ціну називаємо після нього.</p>
-        </div>
-        <ol class="stages">
-          <li class="stage">
-            <span class="n">01</span>
+      <section class="section" id="poslugy">
+        <div class="reveal">
+          <div class="section-head">
             <div>
-              <h3>Бриф</h3>
-              <p>Уточнюємо задачу і що вважаємо готовим.</p>
+              <p class="kicker">01 / послуги</p>
+              <h2>Інструменти під вашу задачу</h2>
             </div>
-            <span class="hours">2–3 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">02</span>
-            <div>
-              <h3>Вайрфрейм</h3>
-              <p>Схема блоків до макета.</p>
-            </div>
-            <span class="hours">3–5 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">03</span>
-            <div>
-              <h3>Копірайтинг</h3>
-              <p>Тексти блоків у межах брифу.</p>
-            </div>
-            <span class="hours">3–6 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">04</span>
-            <div>
-              <h3>UI, десктоп</h3>
-              <p>Макет сторінки для великого екрана.</p>
-            </div>
-            <span class="hours">8–14 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">05</span>
-            <div>
-              <h3>Мобільна версія</h3>
-              <p>Той самий макет для телефону.</p>
-            </div>
-            <span class="hours">3–5 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">06</span>
-            <div>
-              <h3>Верстка</h3>
-              <p>Збірка сторінки за макетом.</p>
-            </div>
-            <span class="hours">8–14 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">07</span>
-            <div>
-              <h3>Форма</h3>
-              <p>Заявка в Telegram або на пошту.</p>
-            </div>
-            <span class="hours">2–3 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">08</span>
-            <div>
-              <h3>SEO</h3>
-              <p>Title, description, заголовки, базова розмітка.</p>
-            </div>
-            <span class="hours">1–3 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">09</span>
-            <div>
-              <h3>Перевірка</h3>
-              <p>Телефон і десктоп.</p>
-            </div>
-            <span class="hours">2–3 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">10</span>
-            <div>
-              <h3>Запуск</h3>
-              <p>Публікація на узгодженому хостингу.</p>
-            </div>
-            <span class="hours">1–2 год</span>
-          </li>
-          <li class="stage">
-            <span class="n">11</span>
-            <div>
-              <h3>Правки</h3>
-              <p>Один прохід у межах цих годин.</p>
-            </div>
-            <span class="hours">2–4 год</span>
-          </li>
-        </ol>
-        <div class="tech-total">
-          <p><span>Разом</span> <strong>35–62 год</strong></p>
-          <p><span>Ціна</span> <strong>10&nbsp;500–18&nbsp;600&nbsp;₴</strong></p>
-          <p><span>Ставка</span> <strong>300&nbsp;₴/год</strong></p>
-          <p><span>Термін</span> <strong>~17 робочих днів</strong></p>
-        </div>
-        <p class="fine">Верстка за вашим макетом бере з цієї карти лише бриф, верстку, мобільну версію, форму, SEO, перевірку, запуск і правки: 21–37 год, від 6&nbsp;300&nbsp;₴ (6&nbsp;300–11&nbsp;100&nbsp;₴). Без вайрфрейму, копірайтингу й UI.</p>
-        <div class="split-notes">
-          <div>
-            <h3>Що входить</h3>
-            <ul>
-              <li>Бриф, вайрфрейм і тексти в межах брифу.</li>
-              <li>UI десктопу й мобільної версії.</li>
-              <li>Верстка, форма заявки, базове SEO.</li>
-              <li>Перевірка, запуск і правки 2–4 год.</li>
-            </ul>
+            <p>Одна послуга або кілька, якщо вони мають працювати разом. Де для послуги є рядок у техкарті — показуємо його. Точну суму називаємо після брифу. Це не публічна оферта.</p>
           </div>
-          <div>
-            <h3>Що не входить</h3>
+          <div class="cards">
+            <article class="card is-lead">
+              <div class="cardtop"><span>01 / сайти</span><span class="icon" aria-hidden="true">◫</span></div>
+              <h3>Сайти та супровід</h3>
+              <p class="card-text">Корпоративний сайт або складніший сайт чи магазин. Мобільна версія входить у години роботи. Після здачі — 14 днів дрібних правок, довший супровід узгоджуємо окремо.</p>
+              <div class="price-list">
+                <article class="package" data-service="Сайти та супровід" data-package="Корпоративний сайт" data-price="29 100–51 300 ₴" data-time="97–171 год">
+                  <h4>Корпоративний сайт</h4>
+                  <p class="price"><span class="sum">29&nbsp;100–51&nbsp;300&nbsp;₴</span></p>
+                  <p class="time">97–171 год</p>
+                  <p class="desc">Кілька сторінок, структура й базове наповнення з брифу. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+                <article class="package" data-service="Сайти та супровід" data-package="Складний сайт або магазин" data-price="90 300–156 300 ₴" data-time="301–521 год">
+                  <h4>Складний сайт або магазин</h4>
+                  <p class="price"><span class="sum">90&nbsp;300–156&nbsp;300&nbsp;₴</span></p>
+                  <p class="time">301–521 год</p>
+                  <p class="desc">Складний сайт або інтернет-магазин. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">Розробка · Мобільна версія · 14 днів</div>
+            </article>
+
+            <article class="card">
+              <div class="cardtop"><span>02 / лендінги</span><span class="icon" aria-hidden="true">↗</span></div>
+              <h3>Лендинги та маркетинг</h3>
+              <p class="card-text">Посадкова сторінка під одну пропозицію: верстка за вашим макетом або лендінг з дизайном, форма заявки і базове SEO. Рекламу, SMM і платну аналітику не ведемо — вони не входять у ціну.</p>
+              <div class="price-list">
+                <article class="package" data-service="Лендинги та маркетинг" data-package="Верстка за макетом" data-price="6 300–11 100 ₴" data-time="21–37 год">
+                  <h4>Верстка за макетом</h4>
+                  <p class="price"><span class="sum">від 6&nbsp;300&nbsp;₴</span></p>
+                  <p class="time">21–37 год · 6&nbsp;300–11&nbsp;100&nbsp;₴</p>
+                  <p class="desc">З техкарти: бриф, верстка, мобільна версія, форма, SEO, перевірка, запуск і правки. Без дизайну й копірайтингу. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+                <article class="package" data-service="Лендинги та маркетинг" data-package="З дизайном" data-price="10 500–18 600 ₴" data-time="35–62 год, близько 17 робочих днів">
+                  <h4>З дизайном</h4>
+                  <p class="price"><span class="sum">10&nbsp;500–18&nbsp;600&nbsp;₴</span></p>
+                  <p class="time">35–62 год · ~17 робочих днів</p>
+                  <p class="desc">Дизайн, тексти в межах брифу, верстка, форма, базове SEO, запуск. Оплата 50/50. Гарантія 14 днів. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">Лендінг · Форма · Базове SEO</div>
+            </article>
+
+            <article class="card">
+              <div class="cardtop"><span>03 / процеси</span><span class="icon" aria-hidden="true">⌘</span></div>
+              <h3>Автоматизація процесів</h3>
+              <p class="card-text">Поєднуємо форму, таблицю і сповіщення, коли повторювані кроки є в брифі. Платні тарифи n8n, Make і CRM у нашу суму не входять. Окремої фіксованої ціни в техкарті немає.</p>
+              <div class="price-list">
+                <article class="package" data-service="Автоматизація процесів" data-package="Після брифу" data-price="після брифу" data-time="після брифу, 300 ₴/год">
+                  <h4>Після брифу</h4>
+                  <p class="price"><span class="sum">після брифу</span></p>
+                  <p class="time">ставка 300&nbsp;₴/год</p>
+                  <p class="desc">Окремої суми в техкарті немає. Рахуємо години після брифу, ставка 300&nbsp;₴/год.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">Форми · Таблиці · Сповіщення</div>
+            </article>
+
+            <article class="card">
+              <div class="cardtop"><span>04 / боти</span><span class="icon" aria-hidden="true">☏</span></div>
+              <h3>Боти в месенджерах</h3>
+              <p class="card-text">Бот для частих питань, замовлень з оплатою, зв’язку з CRM або таблицею, а також AI-бот. Діалог, заявка і сповіщення команді. Точна ціна після брифу.</p>
+              <div class="price-list">
+                <article class="package" data-service="Боти в месенджерах" data-package="FAQ-бот" data-price="3 900–7 200 ₴" data-time="після брифу">
+                  <h4>FAQ-бот</h4>
+                  <p class="price"><span class="sum">3&nbsp;900–7&nbsp;200&nbsp;₴</span></p>
+                  <p class="desc">Відповіді на часті питання. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+                <article class="package" data-service="Боти в месенджерах" data-package="Замовлення з оплатою" data-price="13 200–23 700 ₴" data-time="після брифу">
+                  <h4>Замовлення з оплатою</h4>
+                  <p class="price"><span class="sum">13&nbsp;200–23&nbsp;700&nbsp;₴</span></p>
+                  <p class="desc">Бот замовлень з оплатою. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+                <article class="package" data-service="Боти в месенджерах" data-package="CRM або таблиця" data-price="10 500–18 900 ₴" data-time="після брифу">
+                  <h4>CRM або таблиця</h4>
+                  <p class="price"><span class="sum">10&nbsp;500–18&nbsp;900&nbsp;₴</span></p>
+                  <p class="desc">Бот для CRM або Google Таблиць. Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+                <article class="package" data-service="Боти в месенджерах" data-package="AI-бот" data-price="15 300–27 600 ₴" data-time="після брифу">
+                  <h4>AI-бот</h4>
+                  <p class="price"><span class="sum">15&nbsp;300–27&nbsp;600&nbsp;₴</span></p>
+                  <p class="desc">Точна ціна після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">Діалог · Заявки · Сповіщення</div>
+            </article>
+
+            <article class="card">
+              <div class="cardtop"><span>05 / знання</span><span class="icon" aria-hidden="true">✳</span></div>
+              <h3>AI та RAG-системи</h3>
+              <p class="card-text">Асистент по вашій базі знань: RAG MVP. Що кладемо в базу і як її оновлювати, фіксуємо в брифі. Точна оцінка після брифу.</p>
+              <div class="price-list">
+                <article class="package" data-service="AI та RAG-системи" data-package="RAG MVP" data-price="20 400–38 400 ₴" data-time="MVP, після брифу">
+                  <h4>RAG MVP</h4>
+                  <p class="price"><span class="sum">20&nbsp;400–38&nbsp;400&nbsp;₴</span></p>
+                  <p class="desc">Асистент по базі знань. MVP, точна оцінка після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">База знань · RAG MVP</div>
+            </article>
+
+            <article class="card">
+              <div class="cardtop"><span>06 / облік</span><span class="icon" aria-hidden="true">▦</span></div>
+              <h3>CRM та ERP на замовлення</h3>
+              <p class="card-text">ERP MVP для внутрішніх процесів. Ролі, звіти й інтеграції беремо з брифу, не з шаблону. Бота до вже наявної CRM рахуємо в ботах. Окремої ціни на CRM-систему в техкарті немає.</p>
+              <div class="price-list">
+                <article class="package" data-service="CRM та ERP на замовлення" data-package="ERP MVP" data-price="52 200–95 400 ₴" data-time="MVP, після брифу">
+                  <h4>ERP MVP</h4>
+                  <p class="price"><span class="sum">52&nbsp;200–95&nbsp;400&nbsp;₴</span></p>
+                  <p class="desc">MVP, точна оцінка після брифу.</p>
+                  <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+                </article>
+              </div>
+              <div class="tags">ERP MVP · Процеси</div>
+            </article>
+          </div>
+          <div class="help-row">
+            <article class="package" data-service="Ще обираю послугу" data-package="Після брифу" data-price="після брифу" data-time="після брифу">
+              <div>
+                <h4>Ще обираю послугу</h4>
+                <p class="price"><span class="sum">після брифу</span></p>
+                <p class="time">після брифу</p>
+                <p class="desc">Опишіть задачу. Запропонуємо послугу зі списку або оцінку поза ним, ще до старту.</p>
+              </div>
+              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="techkarta">
+        <div class="reveal">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Техкарта лендінгу</p>
+              <h2>Лендінг з дизайном: 11 етапів</h2>
+            </div>
+            <p>Ставка 300&nbsp;₴/год. Години — діапазон, бо обсяг залежить від брифу. Точну ціну називаємо після нього.</p>
+          </div>
+          <ol class="stages">
+            <li class="stage"><span class="n">01</span><div><h3>Бриф</h3><p>Уточнюємо задачу і що вважаємо готовим.</p></div><span class="hours">2–3 год</span></li>
+            <li class="stage"><span class="n">02</span><div><h3>Вайрфрейм</h3><p>Схема блоків до макета.</p></div><span class="hours">3–5 год</span></li>
+            <li class="stage"><span class="n">03</span><div><h3>Копірайтинг</h3><p>Тексти блоків у межах брифу.</p></div><span class="hours">3–6 год</span></li>
+            <li class="stage"><span class="n">04</span><div><h3>UI, десктоп</h3><p>Макет сторінки для великого екрана.</p></div><span class="hours">8–14 год</span></li>
+            <li class="stage"><span class="n">05</span><div><h3>Мобільна версія</h3><p>Той самий макет для телефону.</p></div><span class="hours">3–5 год</span></li>
+            <li class="stage"><span class="n">06</span><div><h3>Верстка</h3><p>Збірка сторінки за макетом.</p></div><span class="hours">8–14 год</span></li>
+            <li class="stage"><span class="n">07</span><div><h3>Форма</h3><p>Заявка в Telegram або на пошту.</p></div><span class="hours">2–3 год</span></li>
+            <li class="stage"><span class="n">08</span><div><h3>SEO</h3><p>Title, description, заголовки, базова розмітка.</p></div><span class="hours">1–3 год</span></li>
+            <li class="stage"><span class="n">09</span><div><h3>Перевірка</h3><p>Телефон і десктоп.</p></div><span class="hours">2–3 год</span></li>
+            <li class="stage"><span class="n">10</span><div><h3>Запуск</h3><p>Публікація на узгодженому хостингу.</p></div><span class="hours">1–2 год</span></li>
+            <li class="stage"><span class="n">11</span><div><h3>Правки</h3><p>Один прохід у межах цих годин.</p></div><span class="hours">2–4 год</span></li>
+          </ol>
+          <div class="tech-total">
+            <p><span>Разом</span> <strong>35–62 год</strong></p>
+            <p><span>Ціна</span> <strong>10&nbsp;500–18&nbsp;600&nbsp;₴</strong></p>
+            <p><span>Ставка</span> <strong>300&nbsp;₴/год</strong></p>
+            <p><span>Термін</span> <strong>~17 робочих днів</strong></p>
+          </div>
+          <p class="fine">Верстка за вашим макетом бере з цієї карти лише бриф, верстку, мобільну версію, форму, SEO, перевірку, запуск і правки: 21–37 год, від 6&nbsp;300&nbsp;₴ (6&nbsp;300–11&nbsp;100&nbsp;₴). Без вайрфрейму, копірайтингу й UI.</p>
+          <div class="split-notes">
+            <div>
+              <h3>Що входить</h3>
+              <ul>
+                <li>Бриф, вайрфрейм і тексти в межах брифу.</li>
+                <li>UI десктопу й мобільної версії.</li>
+                <li>Верстка, форма заявки, базове SEO.</li>
+                <li>Перевірка, запуск і правки 2–4 год.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Що не входить</h3>
+              <ul>
+                <li>Хостинг, домен, SSL.</li>
+                <li>Платні стокові фото.</li>
+                <li>Реклама.</li>
+                <li>Контент понад бриф.</li>
+                <li>Логотип і брендинг з нуля.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="fine">Правки в карті — один прохід, 2–4 години. Оплата 50/50: передоплата 50% після оцінки, решта після приймання. Після здачі — 14 днів гарантії на дрібні правки в межах обсягу.</p>
+          <aside class="exclusions" id="umovy">
+            <h3>Окремо або не наша робота</h3>
             <ul>
-              <li>Хостинг, домен, SSL.</li>
+              <li>Складний дизайн і брендинг з нуля, логотип. Для лендінгу з дизайном UI і тексти в межах брифу вже входять у години. Повний копірайтинг поза брифом оцінюємо окремо.</li>
+              <li>Домен, хостинг, VPS, SSL і платні тарифи CRM, платіжок, n8n/Make.</li>
               <li>Платні стокові фото.</li>
-              <li>Реклама.</li>
-              <li>Контент понад бриф.</li>
-              <li>Логотип і брендинг з нуля.</li>
+              <li>Реклама, SMM, наповнення великим обсягом контенту.</li>
+              <li>Мобільні застосунки та інтеграції з 1С / BAS без відкритого API й документації.</li>
+              <li>Підтримка після гарантійного періоду: 14 днів дрібних правок після здачі.</li>
             </ul>
-          </div>
+            <p class="fine">Дрібні доробки поза узгодженими годинами — 300&nbsp;₴/год. Передоплата 50%, решта після приймання. Усі ціни — діапазон або «від». Точну суму фіксуємо після брифу. Це не публічна оферта.</p>
+          </aside>
         </div>
-        <p class="fine">Правки в карті — один прохід, 2–4 години. Оплата 50/50: передоплата 50% після оцінки, решта після приймання. Після здачі — 14 днів гарантії на дрібні правки в межах обсягу.</p>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="poslugy">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Послуги й ціни</p>
-          <h2>Діапазони до старту</h2>
-          <p>Ставка 300&nbsp;₴/год. Усі суми — діапазон або «від». Точну ціну фіксуємо після брифу. Це не публічна оферта.</p>
-        </div>
-
-        <div class="tracks">
-          <article class="service track" id="verstka">
-            <div class="service-head">
-              <span class="idx">A</span>
-              <div>
-                <h3>Верстка за вашим макетом</h3>
-                <p>Окремий, дешевший трек. Без дизайну й копірайтингу.</p>
-              </div>
-            </div>
-            <div class="packages single">
-              <article class="package" data-service="Верстка за макетом" data-package="21–37 год" data-price="6 300–11 100 ₴" data-time="21–37 год">
-                <header>
-                  <h4>21–37 год</h4>
-                  <p class="time">після брифу</p>
-                </header>
-                <p class="price"><span class="sum">від 6&nbsp;300&nbsp;₴</span> <span class="usd">6&nbsp;300–11&nbsp;100&nbsp;₴</span></p>
-                <p class="desc">З техкарти: бриф 2–3, верстка 8–14, мобільна версія 3–5, форма 2–3, SEO 1–3, перевірка 2–3, запуск 1–2, правки 2–4. Точна ціна після брифу.</p>
-                <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-              </article>
-            </div>
-          </article>
-
-          <article class="service track track-main" id="dizain">
-            <div class="service-head">
-              <span class="idx">B</span>
-              <div>
-                <h3>Лендінг під ключ з дизайном</h3>
-                <p>Повна техкарта: від брифу до правок.</p>
-              </div>
-            </div>
-            <div class="packages single">
-              <article class="package" data-service="Лендінг з дизайном" data-package="35–62 год" data-price="10 500–18 600 ₴" data-time="близько 17 робочих днів">
-                <header>
-                  <h4>35–62 год</h4>
-                  <p class="time">~17 робочих днів</p>
-                </header>
-                <p class="price"><span class="sum">10&nbsp;500–18&nbsp;600&nbsp;₴</span></p>
-                <p class="desc">Дизайн, тексти в межах брифу, верстка, форма, базове SEO, запуск. Оплата 50/50. Гарантія 14 днів. Точна ціна після брифу.</p>
-                <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-              </article>
-            </div>
-          </article>
-        </div>
-
-        <div class="pair">
-          <article class="service">
-            <div class="service-head">
-              <div>
-                <h3>Корпоративний сайт</h3>
-                <p>Багато сторінок, структура й базове наповнення з брифу.</p>
-              </div>
-            </div>
-            <div class="packages single">
-              <article class="package" data-service="Корпоративний сайт" data-package="97–171 год" data-price="29 100–51 300 ₴" data-time="97–171 год">
-                <header>
-                  <h4>97–171 год</h4>
-                  <p class="time">після брифу</p>
-                </header>
-                <p class="price"><span class="sum">29&nbsp;100–51&nbsp;300&nbsp;₴</span></p>
-                <p class="desc">Точна ціна після брифу.</p>
-                <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-              </article>
-            </div>
-          </article>
-          <article class="service">
-            <div class="service-head">
-              <div>
-                <h3>Магазин</h3>
-                <p>Складний сайт або інтернет-магазин.</p>
-              </div>
-            </div>
-            <div class="packages single">
-              <article class="package" data-service="Магазин" data-package="301–521 год" data-price="90 300–156 300 ₴" data-time="301–521 год">
-                <header>
-                  <h4>301–521 год</h4>
-                  <p class="time">після брифу</p>
-                </header>
-                <p class="price"><span class="sum">90&nbsp;300–156&nbsp;300&nbsp;₴</span></p>
-                <p class="desc">Точна ціна після брифу.</p>
-                <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-              </article>
-            </div>
-          </article>
-        </div>
-
-        <article class="service">
-          <div class="service-head">
-            <div>
-              <h3>Бот</h3>
-              <p>Чотири типи. Точна ціна після брифу.</p>
-            </div>
+      <section class="section" id="zvyazka">
+        <div class="feature reveal">
+          <div>
+            <p class="kicker">Менше розрізнених кроків</p>
+            <h2>Окремі послуги.<br>Спільний хід роботи.</h2>
+            <p>Якщо бриф це зводить разом, заявка зі сторінки може потрапити в таблицю, бот напише команді, а ERP чи RAG підключаються окремим обсягом. Це можливий склад робіт, не клієнтський кейс.</p>
+            <a class="btn btn-primary" href="#zayavka">Продумати склад</a>
           </div>
-          <div class="packages">
-            <article class="package" data-service="Бот" data-package="FAQ-бот" data-price="3 900–7 200 ₴" data-time="після брифу">
-              <header>
-                <h4>FAQ-бот</h4>
-                <p class="time">після брифу</p>
-              </header>
-              <p class="price"><span class="sum">3&nbsp;900–7&nbsp;200&nbsp;₴</span></p>
-              <p class="desc">Відповіді на часті питання. Точна ціна після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-            <article class="package" data-service="Бот" data-package="Замовлення з оплатою" data-price="13 200–23 700 ₴" data-time="після брифу">
-              <header>
-                <h4>Замовлення з оплатою</h4>
-                <p class="time">після брифу</p>
-              </header>
-              <p class="price"><span class="sum">13&nbsp;200–23&nbsp;700&nbsp;₴</span></p>
-              <p class="desc">Бот замовлень з оплатою. Точна ціна після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-            <article class="package" data-service="Бот" data-package="CRM або таблиця" data-price="10 500–18 900 ₴" data-time="після брифу">
-              <header>
-                <h4>CRM або таблиця</h4>
-                <p class="time">після брифу</p>
-              </header>
-              <p class="price"><span class="sum">10&nbsp;500–18&nbsp;900&nbsp;₴</span></p>
-              <p class="desc">Бот для CRM або Google Таблиць. Точна ціна після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-            <article class="package" data-service="Бот" data-package="AI-бот" data-price="15 300–27 600 ₴" data-time="після брифу">
-              <header>
-                <h4>AI-бот</h4>
-                <p class="time">після брифу</p>
-              </header>
-              <p class="price"><span class="sum">15&nbsp;300–27&nbsp;600&nbsp;₴</span></p>
-              <p class="desc">Точна ціна після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-          </div>
-        </article>
-
-        <article class="service">
-          <div class="service-head">
-            <div>
-              <h3>Автоматизація або ERP</h3>
-              <p>MVP, точна оцінка після брифу.</p>
-            </div>
-          </div>
-          <div class="packages">
-            <article class="package" data-service="Автоматизація або ERP" data-package="ERP MVP" data-price="52 200–95 400 ₴" data-time="MVP, після брифу">
-              <header>
-                <h4>ERP MVP</h4>
-                <p class="time">MVP</p>
-              </header>
-              <p class="price"><span class="sum">52&nbsp;200–95&nbsp;400&nbsp;₴</span></p>
-              <p class="desc">MVP, точна оцінка після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-            <article class="package" data-service="Автоматизація або ERP" data-package="RAG MVP" data-price="20 400–38 400 ₴" data-time="MVP, після брифу">
-              <header>
-                <h4>RAG MVP</h4>
-                <p class="time">MVP</p>
-              </header>
-              <p class="price"><span class="sum">20&nbsp;400–38&nbsp;400&nbsp;₴</span></p>
-              <p class="desc">Асистент по базі знань. MVP, точна оцінка після брифу.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-          </div>
-        </article>
-
-        <article class="service">
-          <div class="service-head">
-            <div>
-              <h3>Інше</h3>
-              <p>Задача не зі списку. Порахуємо години після брифу за ставкою 300&nbsp;₴/год.</p>
-            </div>
-          </div>
-          <div class="packages single">
-            <article class="package" data-service="Інше" data-package="Після брифу" data-price="після брифу" data-time="після брифу">
-              <header>
-                <h4>Після брифу</h4>
-                <p class="time">300&nbsp;₴/год</p>
-              </header>
-              <p class="price"><span class="sum">після брифу</span></p>
-              <p class="desc">Опишіть задачу. Точну ціну назвемо до старту.</p>
-              <button class="btn btn-ghost" type="button" data-choose>Обрати</button>
-            </article>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="umovy">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Умови</p>
-          <h2>Що не входить у ціну</h2>
-          <p>Нижче — межі для всіх робіт, не лише для лендінгу.</p>
-        </div>
-        <aside class="exclusions">
-          <h3>Окремо або не наша робота</h3>
           <ul>
-            <li>Складний дизайн і брендинг з нуля, логотип. Для лендінгу з дизайном UI і тексти в межах брифу вже входять у години. Повний копірайтинг поза брифом оцінюємо окремо.</li>
-            <li>Домен, хостинг, VPS, SSL і платні тарифи CRM, платіжок, n8n/Make.</li>
-            <li>Платні стокові фото.</li>
-            <li>Реклама, SMM, наповнення великим обсягом контенту.</li>
-            <li>Мобільні застосунки та інтеграції з 1С / BAS без відкритого API й документації.</li>
-            <li>Підтримка після гарантійного періоду: 14 днів дрібних правок після здачі.</li>
+            <li><span>01</span>Лендінг або сайт приймає звернення</li>
+            <li><span>02</span>Автоматизація передає дані далі</li>
+            <li><span>03</span>Бот сповіщає команду</li>
+            <li><span>04</span>ERP тримає хід процесу</li>
+            <li><span>05</span>RAG відповідає по базі знань</li>
           </ul>
-          <p class="fine">Дрібні доробки поза узгодженими годинами — 300&nbsp;₴/год. Передоплата 50%, решта після приймання. Усі ціни — діапазон або «від». Точну суму фіксуємо після брифу. Це не публічна оферта.</p>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section" id="zayavka">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Розрахунок</p>
-          <h2>Оберіть задачу й бюджет — і коротко напишіть, що потрібно</h2>
-          <p>Три кроки. Заявка потрапляє в нашу таблицю. Якщо форма не відповість, напишіть Антону або Валентину в Telegram.</p>
         </div>
-        <div class="funnel">
-          <form id="lead-form" novalidate>
-            <ol class="progress">
-              <li><button type="button" data-goto="1">1. Задача</button></li>
-              <li><button type="button" data-goto="2">2. Бюджет</button></li>
-              <li><button type="button" data-goto="3">3. Контакт</button></li>
-            </ol>
+      </section>
 
-            <div class="step" data-step="1">
-              <h3 tabindex="-1">Яка задача?</h3>
-              <p>Тип роботи. Діапазон — на наступному кроці. <a href="#poslugy">Порівняти ціни</a></p>
-              <div class="choices" id="choice-service"></div>
-              <p class="step-error" role="alert"></p>
+      <section class="section" id="proces">
+        <div class="reveal">
+          <div class="section-head">
+            <div>
+              <p class="kicker">02 / як працюємо</p>
+              <h2>Зрозуміло до старту</h2>
             </div>
+            <p>Обсяг, години й ціну фіксуємо після брифу, ще до передоплати 50%.</p>
+          </div>
+          <ol class="steps">
+            <li class="process-step">
+              <strong>01 / бриф</strong>
+              <h3>Задача</h3>
+              <p>Розповідаєте, що вже є і який результат потрібен. Форма на цій сторінці або Telegram.</p>
+            </li>
+            <li class="process-step">
+              <strong>02 / оцінка</strong>
+              <h3>Межі до старту</h3>
+              <p>Рахуємо години за ставкою 300&nbsp;₴/год. Фіксуємо обсяг, термін і ціну ще до передоплати.</p>
+            </li>
+            <li class="process-step">
+              <strong>03 / робота</strong>
+              <h3>50% і приймання</h3>
+              <p>Після передоплати 50% беремо задачу. Нові побажання поза узгодженими годинами оцінюємо окремо. Решту сплачуєте після приймання.</p>
+            </li>
+            <li class="process-step">
+              <strong>04 / здавання</strong>
+              <h3>14 днів</h3>
+              <p>Дрібні правки після здачі — у межах гарантії. Далі підтримка узгоджується окремо.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
 
-            <div class="step" data-step="2" hidden>
-              <h3 tabindex="-1">Який бюджет ближчий?</h3>
-              <p>Це межі, не рахунок. Точну суму фіксуємо після брифу.</p>
-              <div class="choices" id="choice-package"></div>
-              <p class="step-error" role="alert"></p>
+      <section class="section" id="produkt">
+        <div class="reveal">
+          <div class="section-head">
+            <div>
+              <p class="kicker">Продукт</p>
+              <h2>BurCob Kanban</h2>
             </div>
+            <p>Наш живий продукт, не клієнтський кейс.</p>
+          </div>
+          <div class="case-layout">
+            <div class="case-copy">
+              <p>Українська канбан-дошка для командної роботи: задачі, облік часу, оплата й API для ботів в одному сервісі. Три вигляди — дошка, календар з українськими святами й список. Це наш живий продукт, не клієнтський кейс.</p>
+              <p>Кейси додаємо лише за згодою замовника.</p>
+              <p class="fine">Можна підключити до процесів клієнта: заявки, статуси, командна робота. Умови доступу узгоджуємо окремо.</p>
+              <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити kanban.burcob.online</a>
+            </div>
+            <div class="shots">
+              <figure class="shot">
+                <img src="/assets/kanban-doshka.webp" width="1400" height="782" alt="BurCob Kanban: дошка демо-проєкту «Запуск інтернет-магазину» з колонками завдань" loading="lazy" decoding="async">
+                <figcaption>Дошка з колонками</figcaption>
+              </figure>
+              <figure class="shot">
+                <img src="/assets/kanban-kartka.webp" width="1400" height="782" alt="BurCob Kanban: картка завдання з описом, чеклістом, мітками, пріоритетом і терміном" loading="lazy" decoding="async">
+                <figcaption>Картка завдання</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <div class="step" data-step="3" hidden>
-              <h3 tabindex="-1">Як з вами зв’язатися?</h3>
-              <p>Ім’я, Telegram або телефон, і коротко задача.</p>
-              <div class="form-grid">
-                <div class="form-row">
+      <section class="section" id="faq">
+        <div class="faq-layout reveal">
+          <div>
+            <p class="kicker">03 / деталі</p>
+            <h2>Перед стартом</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Скільки коштує лендінг?</summary>
+              <p>Лендінг під ключ з дизайном — 10&nbsp;500–18&nbsp;600&nbsp;₴. Це 35–62 години за ставкою 300&nbsp;₴/год, близько 17 робочих днів. Верстка за вашим макетом — від 6&nbsp;300&nbsp;₴ (6&nbsp;300–11&nbsp;100&nbsp;₴, 21–37 годин), без дизайну й копірайтингу. Точну суму фіксуємо після брифу.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Чи входить дизайн?</summary>
+              <p>У лендінг з дизайном входять бриф, вайрфрейм, тексти в межах брифу, UI для десктопу й телефону, верстка, форма, базове SEO, перевірка, запуск і правки на 2–4 години. У верстку за макетом дизайн і тексти не входять: рахуємо від готового макета. Не входять хостинг, домен, платні стокові фото, реклама, логотип і контент понад бриф.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Як оплата?</summary>
+              <p>Після оцінки — передоплата 50%, решта після приймання. Ставка 300&nbsp;₴ за годину. Робота поза узгодженими годинами рахується за цією ставкою.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Що з гарантією?</summary>
+              <p>Після здачі є 14 днів на дрібні правки в межах узгодженого обсягу. Підтримка після цих 14 днів узгоджується окремо.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Скільки триває лендінг?</summary>
+              <p>Лендінг з дизайном — близько 17 робочих днів (35–62 години). Верстка за готовим макетом — 21–37 годин. Термін інших робіт називаємо після брифу.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Чому ціна «від», а не фіксована?</summary>
+              <p>Години в техкарті задані діапазоном: обсяг залежить від брифу. До старту показуємо межі. Точну ціну називаємо після брифу, ще до передоплати.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="zayavka">
+        <div class="contact reveal">
+          <div>
+            <p class="kicker">04 / наступний крок</p>
+            <h2>З чого почати розрахунок?</h2>
+            <p class="contact-copy">Оберіть послугу й діапазон і коротко опишіть задачу. Заявка потрапляє в нашу таблицю. Якщо форма не відповість, напишіть Антону або Валентину в Telegram.</p>
+            <div class="contact-list">
+              <a class="contact-card" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">
+                <h3>Антон</h3>
+                <p>Написати в Telegram щодо задачі.</p>
+                <span>t.me/tony_kobs</span>
+              </a>
+              <a class="contact-card" href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">
+                <h3>Валентин</h3>
+                <p>Написати в Telegram щодо задачі.</p>
+                <span>t.me/Groteskzp</span>
+              </a>
+            </div>
+          </div>
+          <div class="funnel">
+            <form id="lead-form" novalidate>
+              <ol class="progress">
+                <li><button type="button" data-goto="1">1. Задача</button></li>
+                <li><button type="button" data-goto="2">2. Бюджет</button></li>
+                <li><button type="button" data-goto="3">3. Контакт</button></li>
+              </ol>
+              <div class="step" data-step="1">
+                <h3 tabindex="-1">Яка послуга?</h3>
+                <p>Тип роботи зі списку. Діапазон — на наступному кроці. <a href="#poslugy">Порівняти ціни</a></p>
+                <div class="choices" id="choice-service"></div>
+                <p class="step-error" role="alert"></p>
+              </div>
+              <div class="step" data-step="2" hidden>
+                <h3 tabindex="-1">Який діапазон ближчий?</h3>
+                <p>Це межі, не рахунок. Точну суму фіксуємо після брифу. Де ціни в техкарті немає — так і лишаємо.</p>
+                <div class="choices" id="choice-package"></div>
+                <p class="step-error" role="alert"></p>
+              </div>
+              <div class="step" data-step="3" hidden>
+                <h3 tabindex="-1">Як з вами зв’язатися?</h3>
+                <p>Ім’я, Telegram або телефон, і коротко задача.</p>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="lead-name">Ім’я</label>
+                      <input id="lead-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Як до вас звертатися">
+                      <p class="error" id="lead-name-error"></p>
+                    </div>
+                    <div class="field">
+                      <label for="lead-contact">Telegram або телефон</label>
+                      <input id="lead-contact" name="contact" type="text" autocomplete="on" inputmode="text" maxlength="120" placeholder="@telegram або +380…" required>
+                      <p class="error" id="lead-contact-error"></p>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="field">
+                      <label for="lead-service">Послуга</label>
+                      <select id="lead-service" name="service" required></select>
+                      <p class="error" id="lead-service-error"></p>
+                    </div>
+                    <div class="field">
+                      <label for="lead-package">Діапазон</label>
+                      <select id="lead-package" name="package" required></select>
+                      <p class="error" id="lead-package-error"></p>
+                    </div>
+                  </div>
+                  <p class="budget-line" id="budget-line">Бюджет з’явиться після вибору діапазону.</p>
                   <div class="field">
-                    <label for="lead-name">Ім’я</label>
-                    <input id="lead-name" name="name" type="text" autocomplete="name" maxlength="80" required>
-                    <p class="error" id="lead-name-error"></p>
+                    <label for="lead-task">Коротко про задачу</label>
+                    <textarea id="lead-task" name="task" maxlength="2000" required placeholder="Що вже є, що має з’явитися, до якої дати потрібно."></textarea>
+                    <p class="error" id="lead-task-error"></p>
                   </div>
                   <div class="field">
-                    <label for="lead-contact">Telegram або телефон</label>
-                    <input id="lead-contact" name="contact" type="text" autocomplete="on" inputmode="text" maxlength="120" placeholder="@telegram або +380…" required>
-                    <p class="error" id="lead-contact-error"></p>
+                    <label class="check" for="lead-consent">
+                      <input id="lead-consent" name="consent" type="checkbox" value="так" required>
+                      <span>Погоджуюсь, щоб BurCob зберіг ці дані й зв’язався зі мною щодо заявки.</span>
+                    </label>
+                    <p class="error" id="lead-consent-error"></p>
                   </div>
+                  <p class="fine">Ім’я, контакт і опис задачі потрібні лише щоб відповісти. Інших розсилок із цієї форми немає.</p>
                 </div>
-                <div class="form-row">
-                  <div class="field">
-                    <label for="lead-service">Задача</label>
-                    <select id="lead-service" name="service" required></select>
-                    <p class="error" id="lead-service-error"></p>
-                  </div>
-                  <div class="field">
-                    <label for="lead-package">Бюджет</label>
-                    <select id="lead-package" name="package" required></select>
-                    <p class="error" id="lead-package-error"></p>
-                  </div>
-                </div>
-                <p class="budget-line" id="budget-line">Бюджет з’явиться після вибору діапазону.</p>
-                <div class="field">
-                  <label for="lead-task">Коротко про задачу</label>
-                  <textarea id="lead-task" name="task" maxlength="2000" required placeholder="Що вже є, що має з’явитися, до якої дати потрібно."></textarea>
-                  <p class="error" id="lead-task-error"></p>
-                </div>
-                <div class="field">
-                  <label class="check" for="lead-consent">
-                    <input id="lead-consent" name="consent" type="checkbox" value="так" required>
-                    <span>Погоджуюсь, щоб BurCob зберіг ці дані й зв’язався зі мною щодо заявки.</span>
-                  </label>
-                  <p class="error" id="lead-consent-error"></p>
-                </div>
-                <p class="fine">Ім’я, контакт і опис задачі потрібні лише щоб відповісти. Інших розсилок із цієї форми немає.</p>
+              </div>
+              <div class="hp" aria-hidden="true">
+                <label for="company_url">Сайт компанії</label>
+                <input id="company_url" name="company_url" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <div class="funnel-nav">
+                <button class="btn btn-ghost" id="funnel-back" type="button">Назад</button>
+                <button class="btn btn-primary" id="funnel-next" type="button">Далі</button>
+                <button class="btn btn-primary btn-block" id="lead-submit" type="submit" hidden>Надіслати заявку</button>
+              </div>
+            </form>
+            <div class="banner" id="form-success" hidden tabindex="-1">
+              <h3>Дякуємо</h3>
+              <p>Заявку записали. Зв’яжемося за контактом, який ви залишили.</p>
+            </div>
+            <div class="banner is-error" id="form-error" role="alert" hidden>
+              <p></p>
+              <div class="actions">
+                <a class="btn btn-primary" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
+                <a class="btn btn-ghost" href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
               </div>
             </div>
-
-            <div class="hp" aria-hidden="true">
-              <label for="company_url">Сайт компанії</label>
-              <input id="company_url" name="company_url" type="text" tabindex="-1" autocomplete="off">
-            </div>
-
-            <div class="funnel-nav">
-              <button class="btn btn-ghost" id="funnel-back" type="button">Назад</button>
-              <button class="btn btn-primary" id="funnel-next" type="button">Далі</button>
-              <button class="btn btn-primary" id="lead-submit" type="submit" hidden>Надіслати заявку</button>
-            </div>
-          </form>
-
-          <div class="banner" id="form-success" hidden tabindex="-1">
-            <h3>Дякуємо</h3>
-            <p>Заявку записали. Зв’яжемося за контактом, який ви залишили.</p>
+            <p class="sr-only" id="form-status" role="status"></p>
+            <noscript>
+              <p>Щоб надіслати заявку з цієї форми, увімкніть JavaScript. Або напишіть <a href="https://t.me/tony_kobs">Антону</a> чи <a href="https://t.me/Groteskzp">Валентину</a> в Telegram.</p>
+            </noscript>
           </div>
-          <div class="banner is-error" id="form-error" role="alert" hidden>
-            <p></p>
-            <div class="actions">
-              <a class="btn btn-primary" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
-              <a class="btn btn-ghost" href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
-            </div>
-          </div>
-          <p class="sr-only" id="form-status" role="status"></p>
-          <noscript>
-            <p>Щоб надіслати заявку з цієї форми, увімкніть JavaScript. Або напишіть <a href="https://t.me/tony_kobs">Антону</a> чи <a href="https://t.me/Groteskzp">Валентину</a> в Telegram.</p>
-          </noscript>
         </div>
         <iframe name="lead-frame" id="lead-frame" hidden title="Службова відповідь форми" tabindex="-1"></iframe>
-      </div>
-    </section>
-
-    <section class="section" id="proces">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Як працюємо</p>
-          <h2>Шість кроків від брифу до правок</h2>
-        </div>
-        <ol class="process">
-          <li class="process-step">
-            <span class="n">01</span>
-            <h3>Бриф</h3>
-            <p>Розповідаєте, що вже є і який результат потрібен. Форма на цій сторінці або Telegram.</p>
-          </li>
-          <li class="process-step">
-            <span class="n">02</span>
-            <h3>Оцінка</h3>
-            <p>Рахуємо години за ставкою 300&nbsp;₴/год. Фіксуємо обсяг, термін і ціну.</p>
-          </li>
-          <li class="process-step is-key">
-            <span class="n">03</span>
-            <h3>Передоплата 50%</h3>
-            <p>Після неї беремо задачу в роботу. Решту сплачуєте після приймання.</p>
-          </li>
-          <li class="process-step">
-            <span class="n">04</span>
-            <h3>Робота</h3>
-            <p>Робимо в межах узгоджених годин. Нові побажання поза ними оцінюємо окремо.</p>
-          </li>
-          <li class="process-step">
-            <span class="n">05</span>
-            <h3>Приймання</h3>
-            <p>Передаємо результат. Ви перевіряєте й сплачуєте решту.</p>
-          </li>
-          <li class="process-step">
-            <span class="n">06</span>
-            <h3>14 днів</h3>
-            <p>Дрібні правки після здачі — у межах гарантії. Далі підтримка узгоджується окремо.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="section" id="produkt">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Продукт</p>
-          <h2>BurCob Kanban</h2>
-        </div>
-        <div class="case-layout">
-          <div class="case-copy">
-            <p>Українська канбан-дошка для командної роботи: задачі, облік часу, оплата й API для ботів в одному сервісі. Три вигляди — дошка, календар з українськими святами й список. Це наш живий продукт, не клієнтський кейс.</p>
-            <p>Кейси додаємо лише за згодою замовника.</p>
-            <p class="fine">Можна підключити до процесів клієнта: заявки, статуси, командна робота. Умови доступу узгоджуємо окремо.</p>
-            <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити kanban.burcob.online</a>
-          </div>
-          <div class="shots">
-            <figure class="shot">
-              <img src="/assets/kanban-doshka.webp" width="1400" height="782" alt="BurCob Kanban: дошка демо-проєкту «Запуск інтернет-магазину» з колонками завдань" loading="lazy" decoding="async">
-              <figcaption>Дошка з колонками</figcaption>
-            </figure>
-            <figure class="shot">
-              <img src="/assets/kanban-kartka.webp" width="1400" height="782" alt="BurCob Kanban: картка завдання з описом, чеклістом, мітками, пріоритетом і терміном" loading="lazy" decoding="async">
-              <figcaption>Картка завдання</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section" id="faq">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Питання</p>
-          <h2>Короткі відповіді</h2>
-        </div>
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>Скільки коштує лендінг?</summary>
-            <p>Лендінг під ключ з дизайном — 10&nbsp;500–18&nbsp;600&nbsp;₴. Це 35–62 години за ставкою 300&nbsp;₴/год, близько 17 робочих днів. Верстка за вашим макетом — від 6&nbsp;300&nbsp;₴ (6&nbsp;300–11&nbsp;100&nbsp;₴, 21–37 годин), без дизайну й копірайтингу. Точну суму фіксуємо після брифу.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Чи входить дизайн?</summary>
-            <p>У лендінг з дизайном входять бриф, вайрфрейм, тексти в межах брифу, UI для десктопу й телефону, верстка, форма, базове SEO, перевірка, запуск і правки на 2–4 години. У верстку за макетом дизайн і тексти не входять: рахуємо від готового макета. Не входять хостинг, домен, платні стокові фото, реклама, логотип і контент понад бриф.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Як оплата?</summary>
-            <p>Після оцінки — передоплата 50%, решта після приймання. Ставка 300&nbsp;₴ за годину. Робота поза узгодженими годинами рахується за цією ставкою.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Що з гарантією?</summary>
-            <p>Після здачі є 14 днів на дрібні правки в межах узгодженого обсягу. Підтримка після цих 14 днів узгоджується окремо.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Скільки триває лендінг?</summary>
-            <p>Лендінг з дизайном — близько 17 робочих днів (35–62 години). Верстка за готовим макетом — 21–37 годин. Термін інших робіт називаємо після брифу.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Чому ціна «від», а не фіксована?</summary>
-            <p>Години в техкарті задані діапазоном: обсяг залежить від брифу. До старту показуємо межі. Точну ціну називаємо після брифу, ще до передоплати.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="kontakty">
-      <div class="wrap reveal">
-        <div class="section-head">
-          <p class="kicker">Контакти</p>
-          <h2>Куди писати</h2>
-          <p>Пишемо в Telegram. Розрахунок можна лишити формою вище.</p>
-        </div>
-        <div class="contact-list">
-          <a class="contact-card" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">
-            <h3>Антон</h3>
-            <p>Написати в Telegram щодо задачі.</p>
-            <span>t.me/tony_kobs</span>
-          </a>
-          <a class="contact-card" href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">
-            <h3>Валентин</h3>
-            <p>Написати в Telegram щодо задачі.</p>
-            <span>t.me/Groteskzp</span>
-          </a>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>© 2026 BurCob. Лендінги, сайти, боти, автоматизація. Не публічна оферта.</p>
+      <a class="brand" href="#top">
+        <img src="/assets/logo.webp" alt="" width="640" height="640">
+        <span>BurCob</span>
+      </a>
+      <span>Лендінги, сайти, боти, автоматизація. Не публічна оферта.</span>
+      <span>© 2026 BurCob</span>
       <nav aria-label="Контакти в підвалі">
         <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
         <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
