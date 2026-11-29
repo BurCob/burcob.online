@@ -68,8 +68,8 @@ need("actions/deploy-pages" not in workflow, "CI не має деплоїти Gi
 need("pull_request" in workflow and "check_site.py" in workflow, "воркфлоу не перевіряє pull request")
 
 for html, lang, canonical, title_part in (
-    (index, "uk", f"{ORIGIN}/", "лендінг під ключ: етапи, години й ціна"),
-    (english, "en", f"{ORIGIN}/en/", "turnkey landing page: stages, hours and price"),
+    (index, "uk", f"{ORIGIN}/", "сайти, боти й автоматизація"),
+    (english, "en", f"{ORIGIN}/en/", "sites, bots and automation"),
 ):
     need(f'lang="{lang}"' in html, f"немає lang={lang}")
     need(h1_count(html) == 1, f"на сторінці {lang} має бути рівно один h1")
@@ -116,7 +116,16 @@ need(index.count("<h1") == 1 and english.count("<h1") == 1, "зайвий h1")
 need("noindex" not in page_404.lower(), "noindex на 404")
 need("https://t.me/tony_kobs" in page_404 and "https://t.me/Groteskzp" in page_404, "404 без Telegram")
 
-for price in (
+for banned in (
+    "₴",
+    "$",
+    "грн",
+    "AggregateOffer",
+    "lowPrice",
+    "highPrice",
+    "priceCurrency",
+    "priceRange",
+    "techkarta",
     "6&nbsp;300",
     "11&nbsp;100",
     "10&nbsp;500",
@@ -141,8 +150,13 @@ for price in (
     "21–37",
     "97–171",
     "301–521",
+    "годин",
+    "години",
+    "hour",
 ):
-    need(price in index and price in english, f"немає ціни {price}")
+    need(banned not in index and banned not in english, f"лишилась ціна або години: {banned}")
+need("14 днів" in index and "14 days" in english, "немає гарантії 14 днів")
+need("пропозицію з етапами та бюджетом" in index, "немає нейтральної фрази про пропозицію")
 
 for stale in ("400&nbsp;₴/год", "400&nbsp;₴/hour", "400 ₴/год", "від 5&nbsp;000", "from 5&nbsp;000", "від 9&nbsp;000", "from 9&nbsp;000", "Студія випускників GoIT", "A studio of GoIT graduates"):
     need(stale not in index and stale not in english, f"застарілий фрагмент лишився: {stale}")

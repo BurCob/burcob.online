@@ -10,14 +10,16 @@
       packageOne: "пакет",
       packageFew: "пакети",
       packageMany: "пакетів",
-      chooseService: "Оберіть тип задачі",
-      choosePackage: "Оберіть бюджет",
-      budgetEmpty: "Бюджет з’явиться після вибору діапазону.",
-      budgetPrefix: "Бюджет: ",
-      termPrefix: "Термін: ",
-      errService: "Оберіть тип задачі.",
-      errPackage: "Оберіть бюджет.",
-      severalRanges: "Кілька діапазонів — оберіть на наступному кроці.",
+      chooseService: "Оберіть послугу",
+      choosePackage: "Оберіть послугу",
+      budgetEmpty: "Бюджет назвемо в пропозиції після розмови.",
+      budgetPrefix: "",
+      termPrefix: "",
+      errService: "Оберіть послугу.",
+      errPackage: "Оберіть послугу.",
+      severalRanges: "",
+      afterTalk: "Після розмови",
+      proposalBudget: "після розмови",
       errName: "Вкажіть, як до вас звертатися.",
       errContact: "Вкажіть Telegram або телефон.",
       errTask: "Опишіть задачу хоча б одним реченням.",
@@ -45,14 +47,16 @@
       packageOne: "package",
       packageFew: "packages",
       packageMany: "packages",
-      chooseService: "Choose a task type",
-      choosePackage: "Choose a budget",
-      budgetEmpty: "The budget appears after you choose a range.",
-      budgetPrefix: "Budget: ",
-      termPrefix: "Timeline: ",
-      errService: "Choose a task type.",
-      errPackage: "Choose a budget.",
-      severalRanges: "A few ranges — choose on the next step.",
+      chooseService: "Choose a service",
+      choosePackage: "Choose a service",
+      budgetEmpty: "The budget is in the proposal after we talk.",
+      budgetPrefix: "",
+      termPrefix: "",
+      errService: "Choose a service.",
+      errPackage: "Choose a service.",
+      severalRanges: "",
+      afterTalk: "After we talk",
+      proposalBudget: "after we talk",
       errName: "Tell us what to call you.",
       errContact: "Leave a Telegram handle or a phone number.",
       errTask: "Describe the task in at least one sentence.",
@@ -98,35 +102,27 @@
   initFunnel();
 
   function readCatalog() {
-    var order = [];
-    var map = {};
-    document.querySelectorAll(".package").forEach(function (card) {
-      var name = card.dataset.service;
-      if (!map[name]) {
-        map[name] = [];
-        order.push(name);
-      }
-      map[name].push({
-        name: card.dataset.package,
-        price: card.dataset.price,
-        usd: card.dataset.usd || "",
-        time: card.dataset.time,
-        summary: card.querySelector(".desc").textContent.trim()
+    var list = [];
+    var seen = {};
+    document.querySelectorAll("[data-service]").forEach(function (node) {
+      var name = node.dataset.service;
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      var summaryNode = node.querySelector(".card-text, .desc");
+      list.push({
+        name: name,
+        summary: summaryNode ? summaryNode.textContent.trim() : ""
       });
     });
-    return order.map(function (name) {
-      return { name: name, packages: map[name] };
-    });
+    return list;
   }
 
   function serviceByName(name) {
     return services.filter(function (item) { return item.name === name; })[0] || null;
   }
 
-  function packageByName(serviceName, packageName) {
-    var service = serviceByName(serviceName);
-    if (!service) return null;
-    return service.packages.filter(function (item) { return item.name === packageName; })[0] || null;
+  function packageByName() {
+    return null;
   }
 
   function initTheme() {
@@ -235,8 +231,9 @@
     root.addEventListener("click", function (event) {
       var button = event.target.closest("[data-choose]");
       if (!button) return;
-      var card = button.closest(".package");
-      choose(card.dataset.service, card.dataset.package, true);
+      var card = button.closest("[data-service]");
+      if (!card) return;
+      choose(card.dataset.service, true);
     });
   }
 
@@ -247,19 +244,22 @@
       var button = event.target.closest(".choice");
       if (!button) return;
       state.service = button.dataset.value;
-      state.packageName = "";
+      state.packageName = state.service;
       syncSelects();
       renderStep(state.step);
       clearStepError();
     });
-    document.getElementById("choice-package").addEventListener("click", function (event) {
-      var button = event.target.closest(".choice");
-      if (!button) return;
-      state.packageName = button.dataset.value;
-      syncSelects();
-      renderStep(state.step);
-      clearStepError();
-    });
+    var packageChoices = document.getElementById("choice-package");
+    if (packageChoices) {
+      packageChoices.addEventListener("click", function (event) {
+        var button = event.target.closest(".choice");
+        if (!button) return;
+        state.packageName = button.dataset.value;
+        syncSelects();
+        renderStep(state.step);
+        clearStepError();
+      });
+    }
     document.getElementById("funnel-back").addEventListener("click", function () {
       if (state.step > 1) renderStep(state.step - 1);
     });
@@ -275,28 +275,30 @@
     });
     serviceSelect.addEventListener("change", function () {
       state.service = serviceSelect.value;
-      state.packageName = "";
+      state.packageName = state.service;
       fillPackageSelect();
       updateBudget();
       renderChoices();
     });
-    packageSelect.addEventListener("change", function () {
-      state.packageName = packageSelect.value;
-      updateBudget();
-      renderChoices();
-    });
+    if (packageSelect) {
+      packageSelect.addEventListener("change", function () {
+        state.packageName = packageSelect.value;
+        updateBudget();
+        renderChoices();
+      });
+    }
     form.addEventListener("submit", onSubmit);
   }
 
-  function choose(serviceName, packageName, scroll) {
+  function choose(serviceName, scroll) {
     hideBanners();
     form.hidden = false;
     state.service = serviceName;
-    state.packageName = packageName;
-    state.maxReached = 3;
+    state.packageName = serviceName;
+    state.maxReached = 2;
     state.sending = false;
     syncSelects();
-    renderStep(3);
+    renderStep(2);
     if (scroll) {
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("zayavka").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
@@ -318,8 +320,8 @@
       else button.removeAttribute("aria-current");
     });
     document.getElementById("funnel-back").hidden = step === 1;
-    document.getElementById("funnel-next").hidden = step === 3;
-    document.getElementById("lead-submit").hidden = step !== 3;
+    document.getElementById("funnel-next").hidden = step === 2;
+    document.getElementById("lead-submit").hidden = step !== 2;
     renderChoices();
     clearStepError();
     var heading = document.querySelector('.step[data-step="' + step + '"] h3');
@@ -332,29 +334,19 @@
     renderChoiceButtons(
       document.getElementById("choice-service"),
       services.map(function (service) {
-        var first = service.packages[0];
         return {
           value: service.name,
           title: service.name,
-          meta: service.packages.length > 1 ? first.price + " " + t.andUp : first.price,
-          text: service.packages.length > 1 ? t.severalRanges : first.time
+          meta: t.afterTalk,
+          text: service.summary
         };
       }),
       state.service
     );
-    var current = serviceByName(state.service);
-    renderChoiceButtons(
-      document.getElementById("choice-package"),
-      current ? current.packages.map(function (item) {
-        return {
-          value: item.name,
-          title: item.name,
-          meta: item.usd ? item.price + " (" + item.usd + ")" : item.price,
-          text: item.time + ". " + item.summary
-        };
-      }) : [],
-      state.packageName
-    );
+    var packageBox = document.getElementById("choice-package");
+    if (packageBox) {
+      renderChoiceButtons(packageBox, [], state.packageName);
+    }
     updateBudget();
   }
 
@@ -396,6 +388,7 @@
   }
 
   function fillPackageSelect() {
+    if (!packageSelect) return;
     var current = serviceByName(state.service);
     packageSelect.replaceChildren();
     var placeholder = document.createElement("option");
@@ -413,29 +406,21 @@
   }
 
   function syncSelects() {
-    serviceSelect.value = state.service;
+    if (serviceSelect) serviceSelect.value = state.service;
     fillPackageSelect();
-    packageSelect.value = state.packageName;
+    if (packageSelect) packageSelect.value = state.packageName;
     updateBudget();
   }
 
   function updateBudget() {
     var line = document.getElementById("budget-line");
-    var pkg = packageByName(state.service, state.packageName);
-    if (!pkg) {
-      line.textContent = t.budgetEmpty;
-      return;
-    }
-    line.textContent = t.budgetPrefix + (pkg.usd ? pkg.price + " (" + pkg.usd + ")" : pkg.price) + ". " + t.termPrefix + pkg.time + ".";
+    if (!line) return;
+    line.textContent = t.budgetEmpty;
   }
 
   function validateStep(step) {
     if (step === 1 && !state.service) {
       setStepError(t.errService);
-      return false;
-    }
-    if (step === 2 && !state.packageName) {
-      setStepError(t.errPackage);
       return false;
     }
     return true;
@@ -465,7 +450,6 @@
     valid = setFieldError("lead-name", name.length >= 2 ? "" : t.errName) && valid;
     valid = setFieldError("lead-contact", validContact(contact) ? "" : t.errContact) && valid;
     valid = setFieldError("lead-service", state.service ? "" : t.errService) && valid;
-    valid = setFieldError("lead-package", state.packageName ? "" : t.errPackage) && valid;
     valid = setFieldError("lead-task", task.length >= 10 ? "" : t.errTask) && valid;
     if (task.length > 2000) {
       valid = setFieldError("lead-task", t.errTaskLong) && valid;
@@ -492,13 +476,12 @@
       return;
     }
 
-    var pkg = packageByName(state.service, state.packageName);
     var payload = {
       name: name,
       contact: contact,
       service: state.service,
-      package: pkg.name + " · " + pkg.time,
-      budget: pkg.usd ? pkg.price + " (" + pkg.usd + ")" : pkg.price,
+      package: state.service,
+      budget: t.proposalBudget,
       task: task,
       consent: t.consentValue,
       company_url: "",
