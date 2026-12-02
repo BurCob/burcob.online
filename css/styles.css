@@ -663,6 +663,87 @@ a:hover {
   object-fit: cover;
 }
 
+.art-hero {
+  position: absolute;
+  z-index: 0;
+  inset: 16px;
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.art .orbit,
+.art .core,
+.art .float,
+.art .artlabel {
+  z-index: 1;
+}
+
+.art:has(.art-hero) .core {
+  top: auto;
+  right: auto;
+  bottom: 18px;
+  left: 18px;
+  width: 86px;
+  height: 86px;
+  border-radius: 20px;
+  transform: rotate(-8deg);
+  box-shadow: 8px 10px 0 #9f3414;
+}
+
+.art:has(.art-hero) .orbit {
+  opacity: 0.28;
+}
+
+:root[data-theme="dark"] .art:has(.art-hero) {
+  background-color: #f5f4ef;
+  background-image: none;
+  animation: none;
+}
+
+.origami {
+  margin: 0 0 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f5f4ef;
+}
+
+.origami img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scale(1);
+  transition: transform 0.4s ease;
+}
+
+.card:hover .origami img,
+.why-grid article:hover .origami img,
+.process-step:hover .origami img,
+.page-404 .card:hover .origami img {
+  transform: scale(1.04) rotate(-0.4deg);
+}
+
+.origami-cta {
+  max-width: 280px;
+}
+
+:root[data-theme="dark"] .origami {
+  padding: 8px;
+  background: #f5f4ef;
+  box-shadow: 0 0 0 1px rgba(245, 244, 239, 0.35);
+}
+
+.process-step {
+  transition: transform 0.22s ease;
+}
+
+.process-step:hover {
+  transform: translateY(-4px);
+}
+
 .float {
   position: absolute;
   max-width: 46%;
@@ -2082,7 +2163,12 @@ html.js .reveal.is-in .reveal-child {
   .card:hover,
   .choice:hover,
   .btn:hover,
-  .pill:hover {
+  .pill:hover,
+  .process-step:hover,
+  .card:hover .origami img,
+  .why-grid article:hover .origami img,
+  .process-step:hover .origami img,
+  .page-404 .card:hover .origami img {
     transform: none;
   }
 
