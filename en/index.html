@@ -435,62 +435,110 @@
               <p class="kicker">04 / product</p>
               <h2>Work you can open</h2>
             </div>
-            <p>Our own products and finished work. We add case studies only with the client's consent.</p>
+            <p>Four live products. We add case studies only with the client's consent.</p>
           </div>
-          <div class="work-grid">
-            <article class="work-card">
-              <p class="kicker">Our product</p>
-              <h3>BurCob Kanban</h3>
-              <p>A kanban for a small team: separate workspaces, roles for an owner, an admin and a member, and a one-time link to invite someone onto a board.</p>
-              <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Open</a>
+          <div class="studies">
+            <article class="study">
+              <div class="study-copy">
+                <p class="kicker">Our product</p>
+                <h3>BurCob Kanban</h3>
+                <p class="study-lead">A kanban for a small team: its own space, roles and invites, not one shared pile of tasks.</p>
+                <p class="study-problem">When a board is open to everyone, another team's tasks get mixed in. Here the space, the rights and the invite stay separate.</p>
+                <ul class="study-points">
+                  <li>Workspaces, roles for an owner, an admin and a member, and a one-time invite link.</li>
+                  <li>Board, calendar and list, filters, and a mobile layout.</li>
+                  <li>An optional time tracker and personal API tokens.</li>
+                  <li>A free plan and paid plans with a Monobank subscription: webhooks, refunds and cron.</li>
+                </ul>
+                <p class="study-built">We built the interface on Next.js, sign-in with Auth.js, data in Prisma and MySQL, request limits, unit, integration and end-to-end tests, Docker, and a deploy on push.</p>
+                <div class="tags">Next.js · Auth.js · Prisma · MySQL · Docker · Monobank</div>
+                <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Open kanban.burcob.online</a>
+              </div>
+              <div class="study-media">
+                <figure class="shot">
+                  <img src="/assets/kanban-doshka.webp" width="1400" height="782" alt="BurCob Kanban: a demo project board, Launch of an online store, with task columns" loading="lazy" decoding="async">
+                  <figcaption>Board with columns</figcaption>
+                </figure>
+                <figure class="shot">
+                  <img src="/assets/kanban-kartka.webp" width="1400" height="782" alt="BurCob Kanban: a task card with a description, checklist, labels, priority and due date" loading="lazy" decoding="async">
+                  <figcaption>Task card</figcaption>
+                </figure>
+              </div>
             </article>
-            <article class="work-card">
-              <p class="kicker">A feed</p>
-              <h3>Book Parse</h3>
-              <p>A feed of new books from Ukrainian bookstores. Filters by topic, author and shop.</p>
-              <a class="btn" href="https://viyshla.burcob.online" target="_blank" rel="noopener noreferrer">Open</a>
+
+            <article class="study is-flip">
+              <div class="study-copy">
+                <p class="kicker">A feed</p>
+                <h3>Book navigator</h3>
+                <p class="study-lead">A feed of new books from Ukrainian bookstores, for someone who wants what just came out and does not walk every shop.</p>
+                <p class="study-problem">New releases, preorders and announcements are scattered across stores. «Вийшла!» gathers them into one feed.</p>
+                <ul class="study-points">
+                  <li>Books that left preorder or an announcement in the last 14 days, then preorders, announcements and what is already on the shelf.</li>
+                  <li>Search by title or author. Topic and store filters can be combined.</li>
+                  <li>A swipe track on a phone, nine cards on a large screen.</li>
+                  <li>Prices in each store and a link through to that store.</li>
+                </ul>
+                <p class="study-built">We built the public feed on Next.js. The purchase stays on the bookstore's site.</p>
+                <div class="tags">Next.js · React · Book Parse</div>
+                <a class="btn btn-primary" href="https://viyshla.burcob.online" target="_blank" rel="noopener noreferrer">Open viyshla.burcob.online</a>
+              </div>
+              <div class="study-media">
+                <figure class="shot">
+                  <img src="/assets/work-books.webp" width="1400" height="750" alt="Book navigator: Вийшла feed cards with covers, author and bookstore" loading="lazy" decoding="async">
+                  <figcaption>The Вийшла feed</figcaption>
+                </figure>
+              </div>
             </article>
-            <article class="work-card">
-              <p class="kicker">Study</p>
-              <h3>LevelUP</h3>
-              <p>An online cabinet for NMT math preparation: topic tests, a marathon, results and an exam simulator.</p>
-              <a class="btn" href="https://nmt.in.ua" target="_blank" rel="noopener noreferrer">Open</a>
+
+            <article class="study">
+              <div class="study-copy">
+                <p class="kicker">Study</p>
+                <h3>LevelUP</h3>
+                <p class="study-lead">An online cabinet for NMT math preparation, for someone who practices regularly instead of collecting tasks from several places.</p>
+                <p class="study-problem">A topic test, a daily session and a full exam otherwise live apart. Here they sit in one cabinet.</p>
+                <ul class="study-points">
+                  <li>Topic tests, each question with an explanation.</li>
+                  <li>A daily marathon on the site or in Telegram.</li>
+                  <li>An NMT simulator in the UCEQA format, with a timer and a score.</li>
+                  <li>Attempt history, the share of correct answers, and a trend per topic.</li>
+                  <li>After a test, a hint of what to review next.</li>
+                </ul>
+                <p class="study-built">We built the cabinet on Next.js. The marathon also opens in Telegram.</p>
+                <div class="tags">Next.js · React · Telegram</div>
+                <a class="btn btn-primary" href="https://nmt.in.ua" target="_blank" rel="noopener noreferrer">Open nmt.in.ua</a>
+              </div>
+              <div class="study-media">
+                <figure class="shot">
+                  <img src="/assets/work-levelup.webp" width="1400" height="875" alt="LevelUP: the NMT math cabinet home with a logarithm demo question" loading="lazy" decoding="async">
+                  <figcaption>Cabinet and a demo question</figcaption>
+                </figure>
+              </div>
             </article>
-            <article class="work-card">
-              <p class="kicker">Shop</p>
-              <h3>MaryBra</h3>
-              <p>An online shop for lingerie and homewear: a catalog, filters and size. Delivery by Nova Poshta and Ukrposhta, card payment via plata by mono.</p>
-              <a class="btn" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Open</a>
+
+            <article class="study is-flip">
+              <div class="study-copy">
+                <p class="kicker">Shop</p>
+                <h3>MaryBra</h3>
+                <p class="study-lead">An online shop for lingerie and homewear, for a buyer in Ukraine who wants size, delivery and card payment in one catalog.</p>
+                <p class="study-problem">The catalog, the size, delivery and the fiscal receipt otherwise sit in different services.</p>
+                <ul class="study-points">
+                  <li>A catalog with filters, size, and the brands Acousma, Balaloum and Dominant.</li>
+                  <li>Delivery by Nova Poshta and Ukrposhta.</li>
+                  <li>Card payment through mono acquiring, plata by mono.</li>
+                  <li>Checkbox fiscal receipts.</li>
+                  <li>A 150 UAH prepayment on Nova Poshta cash on delivery.</li>
+                </ul>
+                <p class="study-built">We built the storefront on Next.js and these integrations: delivery, acquiring and Checkbox.</p>
+                <div class="tags">Next.js · mono · Nova Poshta · Checkbox</div>
+                <a class="btn btn-primary" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Open marybra.com.ua</a>
+              </div>
+              <div class="study-media">
+                <figure class="shot">
+                  <img src="/assets/work-marybra.webp" width="1400" height="875" alt="MaryBra: the Acousma catalog with a filter, a size prompt and product cards" loading="lazy" decoding="async">
+                  <figcaption>Catalog and size</figcaption>
+                </figure>
+              </div>
             </article>
-            <article class="work-card">
-              <p class="kicker">Landing</p>
-              <h3>Beremo y vezemo</h3>
-              <p>A landing page for cargo moves: household moves, personal belongings, building materials, furniture and appliances. Zelenodolsk, Kryvyi Rih district and trips between cities.</p>
-              <a class="btn" href="https://beremo-vezemo.vercel.app" target="_blank" rel="noopener noreferrer">Open</a>
-            </article>
-            <article class="work-card">
-              <p class="kicker">Museum</p>
-              <h3>NAMU</h3>
-              <p>A page for an art museum: current exhibitions and a gallery of works.</p>
-              <a class="btn" href="https://namu-museum.vercel.app" target="_blank" rel="noopener noreferrer">Open</a>
-            </article>
-          </div>
-          <div class="case-layout">
-            <div class="case-copy">
-              <p>BurCob Kanban is our own live product: boards, spaces and invites in one service.</p>
-              <p>We add case studies only with the client's consent.</p>
-              <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Open kanban.burcob.online</a>
-            </div>
-            <div class="shots">
-              <figure class="shot">
-                <img src="/assets/kanban-doshka.webp" width="1400" height="782" alt="BurCob Kanban: a demo project board, Launch of an online store, with task columns" loading="lazy" decoding="async">
-                <figcaption>Board with columns</figcaption>
-              </figure>
-              <figure class="shot">
-                <img src="/assets/kanban-kartka.webp" width="1400" height="782" alt="BurCob Kanban: a task card with a description, checklist, labels, priority and due date" loading="lazy" decoding="async">
-                <figcaption>Task card</figcaption>
-              </figure>
-            </div>
           </div>
         </div>
       </section>

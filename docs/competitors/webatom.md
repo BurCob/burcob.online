@@ -127,16 +127,16 @@ Each URL was requested and opened. Copy on the landing uses only what that live 
 
 | Candidate | On the landing | Why |
 | --- | --- | --- |
-| BurCob Kanban — https://kanban.burcob.online | Yes | Marketing page loads. It describes separate workspaces, roles (owner, admin, member) and one-time board invites. Existing board and card screenshots stay. The public page does not mention Monobank, so the landing does not either. |
+| BurCob Kanban — https://kanban.burcob.online | Yes | Marketing page loads. The case uses the owner’s product facts (workspaces, roles, invites, Board/Calendar/List, filters, optional time tracker, API tokens, mobile layout, free and paid Monobank plans, Auth.js, Prisma, MySQL, tests, Docker, deploy on push) plus the live board screenshots. |
 | Book Parse — https://viyshla.burcob.online | Yes | Live feed of new books from Ukrainian bookstores, with filters by topic, author and shop. The UI is dense but finished: real titles, not lorem. |
 | LevelUP — https://nmt.in.ua | Yes | Loads (a bot check intercepted the first headless pass; a normal browser session reached the page). Cabinet for NMT math: topic tests, marathon, results, exam simulator. The page also calls itself a GoIT practice project; that label is not repeated on our landing. |
 | LevelUP fallback — https://nmt-in-ua.vercel.app | No | Same product loads. The primary domain already works, so the fallback is not linked. |
-| MaryBra — https://marybra.com.ua | Yes | Shop loads: lingerie and homewear (Acousma, Balaloum, Dominant), filters, size, card payment via plata by mono. Delivery page lists Nova Poshta and Ukrposhta. No fiscal Checkbox mention on those pages, so it is not claimed. |
+| MaryBra — https://marybra.com.ua | Yes | Shop loads: catalog, filters, size, Acousma, Balaloum, Dominant, plata by mono. Delivery page lists Nova Poshta and Ukrposhta. The owner also confirmed Checkbox receipts and a 150 UAH prepayment on Nova Poshta cash on delivery, so those are on the card. |
 | MaryBra catalog — https://mary-catalog.vercel.app | No | Shell loads, then “could not load the catalog”. Broken. |
-| Беремо й веземо — https://beremo-vezemo.vercel.app | Yes | Finished commercial landing: moves, personal belongings, building materials, furniture and appliances; Zelenodolsk, Kryvyi Rih district and trips between cities. |
+| Беремо й веземо — https://beremo-vezemo.vercel.app | No | Excluded by owner. The page itself loads and looks finished; it is not on the landing. |
 | Психолог Царева — https://psychologist-tsareva.vercel.app | No | Owner decision. The page itself loads; it is excluded anyway. |
 | EnerHome — https://ener-home.vercel.app | No | Layout is coherent, but the contact is `info@example.com`. That is a placeholder, so the page is not finished. |
-| NAMU — https://namu-museum.vercel.app | Yes | Finished museum page: current exhibitions and a gallery of named works. |
+| NAMU — https://namu-museum.vercel.app | No | Excluded by owner. The page itself loads; it is not on the landing. |
 | Nova dashboard — https://modern-saas-dashboard-eosin.vercel.app | No | Polished, but it is a template dashboard filled with fictional people and revenue. Not a finished product we can describe honestly. |
 | Knowledge Hub — https://knowledge-hub-sandy.vercel.app | No | Bookmark app with a tour and sample links, plus an empty preview card. Demo shell, not a finished public product. |
 | RelaxMap — https://relaxmap-front-final.vercel.app | No | Hero is fine; “popular places” stays on spinners and the section is empty. Half-done. |
@@ -144,4 +144,4 @@ Each URL was requested and opened. Copy on the landing uses only what that live 
 
 ## What changed on the landing because of this
 
-Added: why-us, a longer real process, a works grid (the six “Yes” rows), a stack section. Improved: hero, services, the “how the pieces connect” band, FAQ copy and FAQ schema, nav. Skipped: prices, hours, rate, reviews, team, blog, cities, ads/SEO retainers, the broken or excluded URLs above.
+Added: why-us, a longer real process, four case rows (Kanban, Книжковий навігатор, LevelUP, MaryBra), a stack section. Improved: hero, services, the “how the pieces connect” band, FAQ copy and FAQ schema, nav. Skipped: prices as a BurCob rate, hours, reviews, team, blog, cities, ads/SEO retainers, and the excluded URLs above. Беремо й веземо and NAMU were removed after the owner asked to keep only the four.

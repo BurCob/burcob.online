@@ -1002,6 +1002,73 @@ a:hover {
   margin-top: 36px;
 }
 
+.studies {
+  display: grid;
+  gap: 22px;
+}
+
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 28px 40px;
+  align-items: center;
+  padding: 28px;
+  border: 1px solid var(--card-line);
+  border-radius: 22px;
+  background: var(--paper);
+}
+
+.study.is-flip {
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+}
+
+.study.is-flip .study-copy {
+  order: 2;
+}
+
+.study h3 {
+  margin: 8px 0 12px;
+  font-size: clamp(26px, 2.4vw, 34px);
+}
+
+.study-lead {
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.study-problem,
+.study-built {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.study-points {
+  margin: 14px 0 0;
+  padding-left: 1.15rem;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.study-points li + li {
+  margin-top: 6px;
+}
+
+.study .tags {
+  padding-top: 16px;
+}
+
+.study .btn {
+  margin-top: 16px;
+}
+
+.study-media .shot + .shot {
+  margin-top: 12px;
+}
+
 .process-step {
   padding-top: 20px;
   border-top: 1px solid #bfc4b5;
@@ -1560,6 +1627,19 @@ html.js .reveal.is-in {
   .tech-groups,
   .work-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .study,
+  .study.is-flip {
+    display: block;
+  }
+
+  .study.is-flip .study-copy {
+    order: 0;
+  }
+
+  .study-media {
+    margin-top: 22px;
   }
 }
 
