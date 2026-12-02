@@ -1549,11 +1549,6 @@ a:hover {
   text-decoration: none;
 }
 
-.funnel {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-
 .contact h2 {
   margin-top: 12px;
 }
@@ -1609,213 +1604,39 @@ a:hover {
   margin-left: 6px;
 }
 
-#lead-form,
-.form-grid {
+.cta-path {
   display: grid;
-  gap: 14px;
-}
-
-.progress {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.progress button {
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  padding: 8px 12px;
-  font: inherit;
+.cta-path li {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cta-path b {
+  display: block;
+  color: var(--accent);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
+  letter-spacing: 0.08em;
 }
 
-.progress button[aria-current="step"] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.progress button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.step h3 {
-  margin: 8px 0;
-  font-size: 28px;
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.choice {
-  display: inline-flex;
-  align-items: center;
-  width: auto;
-  max-width: 100%;
-  padding: 8px 14px;
-  border: 1px solid #c4b3a4;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
-}
-
-.choice-meta,
-.choice-text {
-  display: none;
-}
-
-:root[data-theme="dark"] .choice {
-  border-color: #6a564c;
-}
-
-.choice:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-
-.choice[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
-.choice-title {
+.cta-path span {
+  display: block;
+  margin: 6px 0 2px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.choice-meta {
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.choice-text {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.choice[aria-pressed="true"] .choice-meta,
-.choice[aria-pressed="true"] .choice-text {
-  color: var(--on-accent);
-}
-
-.form-row {
-  display: grid;
-  gap: 14px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.field > label,
-.check {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #c4b3a4;
-  border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  font: inherit;
-}
-
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] select,
-:root[data-theme="dark"] textarea {
-  border-color: #6a564c;
-}
-
-textarea {
-  min-height: 110px;
-  resize: vertical;
-}
-
-input[aria-invalid="true"],
-select[aria-invalid="true"],
-textarea[aria-invalid="true"] {
-  border-color: var(--danger);
-}
-
-.field .error,
-.step-error {
-  min-height: 1.2em;
-  margin: 0;
-  color: var(--danger);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.check {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-weight: 600;
-}
-
-.check input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.15rem;
-  accent-color: var(--accent);
-}
-
-.budget-line {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px dashed #c4b3a4;
-  border-radius: 8px;
-  font-size: 14px;
-}
-
-.funnel-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.banner {
-  margin-top: 8px;
-  padding: 16px;
-  border: 1px solid var(--card-line);
-  border-radius: 13px;
-  background: var(--paper);
-}
-
-.banner.is-error {
-  border-color: var(--danger);
-}
-
-.banner .actions {
-  margin-top: 12px;
-}
-
-.hp,
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1922,12 +1743,6 @@ html.reveal-ready .reveal.is-in .reveal-child {
   display: none !important;
 }
 
-@media (min-width: 720px) {
-  .form-row {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (max-width: 1100px) {
   .nav {
     gap: 16px;
@@ -2023,6 +1838,10 @@ html.reveal-ready .reveal.is-in .reveal-child {
   .faq-layout,
   .cta-intro {
     display: block;
+  }
+
+  .cta-path {
+    grid-template-columns: 1fr;
   }
 
   .faq-aside {
@@ -2234,7 +2053,6 @@ html.reveal-ready .reveal.is-in .reveal-child {
   }
 
   .card:hover,
-  .choice:hover,
   .btn:hover,
   .pill:hover,
   .process-step:hover,
