@@ -220,15 +220,22 @@
   <main id="zmist">
     <div class="wrap">
       <div class="hero">
+        <div class="hero-mesh" aria-hidden="true"></div>
         <div>
           <p class="kicker">BurCob · a studio for digital tasks</p>
           <h1>Sites, services<br>and automation.<br><em>For your task.</em></h1>
+          <p class="rotator" aria-hidden="true"><span class="rotator-k">We build</span> <span class="rotator-word" data-rotate="landings|shops|admin panels|integrations|ERP and SaaS">landings</span></p>
           <p class="intro">We build landing pages, corporate sites and shops, admin panels, integrations, ERP and SaaS. First a conversation about the task, then a proposal with stages and a budget. Then a 50% prepayment.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#zayavka">Discuss a task</a>
             <a class="btn" href="#produkt">See the work</a>
           </div>
           <span class="micro">From the brief to launch on your domain. A 14-day warranty after delivery.</span>
+          <pre class="term" aria-hidden="true"><span>~/task</span>
+brief
+proposal
+design → preview
+launch</pre>
         </div>
         <div class="art">
           <span class="artlabel" aria-hidden="true">AFTER WE TALK</span>
@@ -437,7 +444,9 @@
             </div>
             <p>Four live products. We add case studies only with the client's consent.</p>
           </div>
-          <div class="studies">
+          <div class="case-slider" data-slider>
+            <div class="case-viewport" tabindex="0" aria-roledescription="carousel" aria-label="Work">
+              <div class="case-track studies">
             <article class="study">
               <div class="study-copy">
                 <p class="kicker">Our product</p>
@@ -539,6 +548,17 @@
                 </figure>
               </div>
             </article>
+              </div>
+            </div>
+            <div class="case-nav">
+              <button class="slider-btn" type="button" data-slider-prev aria-label="Previous work">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"></path></svg>
+              </button>
+              <div class="slider-dots" data-slider-dots data-dot-label="Work"></div>
+              <button class="slider-btn" type="button" data-slider-next aria-label="Next work">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -245,15 +245,22 @@
   <main id="zmist">
     <div class="wrap">
       <div class="hero">
+        <div class="hero-mesh" aria-hidden="true"></div>
         <div>
           <p class="kicker">BurCob · студія цифрових задач</p>
           <h1>Сайти, сервіси<br>й автоматизація.<br><em>Під вашу задачу.</em></h1>
+          <p class="rotator" aria-hidden="true"><span class="rotator-k">Робимо</span> <span class="rotator-word" data-rotate="лендінги|магазини|адмін-панелі|інтеграції|ERP і SaaS">лендінги</span></p>
           <p class="intro">Робимо лендінги, корпоративні сайти й магазини, адмін-панелі, інтеграції, ERP і SaaS. Спочатку розмова про задачу, потім пропозиція з етапами та бюджетом. Далі передоплата 50%.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#zayavka">Обговорити задачу</a>
             <a class="btn" href="#produkt">Дивитися роботи</a>
           </div>
           <span class="micro">Від брифу до запуску на домені. Гарантія 14 днів після здачі.</span>
+          <pre class="term" aria-hidden="true"><span>~/task</span>
+brief
+proposal
+design → preview
+launch</pre>
         </div>
         <div class="art">
           <span class="artlabel" aria-hidden="true">ПІСЛЯ РОЗМОВИ</span>
@@ -467,7 +474,9 @@
             </div>
             <p>Чотири живі продукти. Кейси додаємо лише за згодою замовника.</p>
           </div>
-          <div class="studies">
+          <div class="case-slider" data-slider>
+            <div class="case-viewport" tabindex="0" aria-roledescription="carousel" aria-label="Роботи">
+              <div class="case-track studies">
             <article class="study">
               <div class="study-copy">
                 <p class="kicker">Свій продукт</p>
@@ -569,6 +578,17 @@
                 </figure>
               </div>
             </article>
+              </div>
+            </div>
+            <div class="case-nav">
+              <button class="slider-btn" type="button" data-slider-prev aria-label="Попередня робота">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"></path></svg>
+              </button>
+              <div class="slider-dots" data-slider-dots data-dot-label="Робота"></div>
+              <button class="slider-btn" type="button" data-slider-next aria-label="Наступна робота">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
