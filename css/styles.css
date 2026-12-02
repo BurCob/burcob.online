@@ -477,10 +477,10 @@ a:hover {
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 45px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
   align-items: center;
-  padding: 76px 0 56px;
+  padding: 64px 0 48px;
 }
 
 .hero > div:not(.hero-mesh) {
@@ -536,43 +536,6 @@ a:hover {
   transform: translateY(6px);
 }
 
-.term {
-  display: block;
-  width: min(100%, 280px);
-  margin: 18px 0 0;
-  padding: 12px 14px;
-  border: 1px solid rgba(31, 111, 107, 0.35);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.55);
-  color: #1f6f6b;
-  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
-  font-size: 12px;
-  line-height: 1.55;
-  white-space: pre;
-}
-
-.term span {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-}
-
-.term span::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: #3fa9a2;
-  box-shadow: 10px 0 0 #1f6f6b, 20px 0 0 var(--accent);
-}
-
-:root[data-theme="dark"] .term {
-  background: rgba(20, 20, 19, 0.55);
-  color: #7ed4cc;
-}
-
 .intro {
   max-width: 500px;
   margin-top: 22px;
@@ -596,12 +559,11 @@ a:hover {
 
 .art {
   position: relative;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  border-radius: 24px;
+  border-radius: 28px;
   overflow: hidden;
   background-color: #f5f4ef;
-  background-image: none;
+  box-shadow: 0 22px 48px rgba(31, 111, 107, 0.12);
+  animation: art-float 8s ease-in-out infinite;
 }
 
 :root[data-theme="dark"] .art {
@@ -659,13 +621,12 @@ a:hover {
 }
 
 .art-hero {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: center 46%;
 }
 
 .art .orbit,
@@ -683,7 +644,6 @@ a:hover {
 :root[data-theme="dark"] .art:has(.art-hero) {
   background-color: #f5f4ef;
   background-image: none;
-  animation: none;
 }
 
 .origami {
@@ -726,44 +686,6 @@ a:hover {
 
 .process-step:hover {
   transform: translateY(-4px);
-}
-
-.float {
-  position: absolute;
-  z-index: 1;
-  max-width: 34%;
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
-  color: var(--ink);
-  border: 1px solid var(--card-line);
-  border-radius: 13px;
-  padding: 8px 10px;
-  box-shadow: var(--shadow-float);
-  font-size: 12px;
-  line-height: 1.3;
-  backdrop-filter: blur(6px);
-}
-
-.float b {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-}
-
-.f1 { top: 6%; left: 4%; }
-.f2 { top: 6%; right: 4%; }
-.f3 { left: 4%; bottom: 7%; }
-.f4 {
-  right: 4%;
-  bottom: 7%;
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-.f4 b {
-  color: var(--on-accent);
 }
 
 .strip {
@@ -822,8 +744,8 @@ a:hover {
 .card {
   display: flex;
   flex-direction: column;
-  min-height: 260px;
-  padding: 28px;
+  min-height: 0;
+  padding: 14px 14px 22px;
   border: 1px solid var(--card-line);
   border-radius: 17px;
   background: transparent;
@@ -887,10 +809,11 @@ a:hover {
 }
 
 .card h3 {
-  margin: 28px 0 12px;
+  margin: 4px 6px 10px;
 }
 
 .card-text {
+  margin-inline: 6px;
   font-size: 14px;
   line-height: 1.65;
 }
@@ -958,8 +881,8 @@ a:hover {
 }
 
 .tags {
-  margin-top: auto;
-  padding-top: 22px;
+  margin: auto 6px 0;
+  padding-top: 16px;
   color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.01em;
@@ -978,7 +901,7 @@ a:hover {
 
 .card .card-choose {
   align-self: flex-start;
-  margin-top: 22px;
+  margin: 16px 6px 0;
 }
 
 .help-row h4 {
@@ -1887,32 +1810,6 @@ html.reveal-ready .reveal.is-in .reveal-child {
     font-size: 16px;
   }
 
-  .art {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    height: auto;
-    aspect-ratio: auto;
-    overflow: visible;
-    background: transparent;
-  }
-
-  .art-hero {
-    position: relative;
-    inset: auto;
-    grid-column: 1 / -1;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border-radius: 20px;
-    background: #f5f4ef;
-  }
-
-  .float {
-    position: static;
-    max-width: none;
-  }
-
   .orbit {
     width: 250px;
     height: 250px;
@@ -1923,12 +1820,6 @@ html.reveal-ready .reveal.is-in .reveal-child {
     height: 132px;
     border-radius: 28px;
     box-shadow: 12px 14px 0 #9f3414;
-  }
-
-  .float {
-    max-width: none;
-    padding: 8px 10px;
-    font-size: 12px;
   }
 
   .strip {
@@ -2004,6 +1895,11 @@ html.reveal-ready .reveal.is-in .reveal-child {
   .actions .pill {
     width: 100%;
   }
+}
+
+@keyframes art-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 @keyframes grid-drift {
