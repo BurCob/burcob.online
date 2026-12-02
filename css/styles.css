@@ -27,9 +27,9 @@
 
 :root {
   color-scheme: light;
-  --bg: #f5f4ef;
+  --bg: #fbf5ec;
   --ink: #181819;
-  --muted: #514c45;
+  --muted: #5a4e44;
   --accent: #9f3414;
   --accent-hover: #7d2a10;
   --accent-soft: #f8e4d8;
@@ -39,8 +39,8 @@
   --ok: #0d6844;
   --danger: #8e1d32;
   --paper: #ffffff;
-  --line: #d9d6cc;
-  --card-line: #d8d4c8;
+  --line: #eadfce;
+  --card-line: #eadfce;
   --art: #e7e4dc;
   --feature: #181819;
   --contact: #f8e4d8;
@@ -54,9 +54,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141413;
-  --ink: #f4efe8;
-  --muted: #cbbfb0;
+  --bg: #1a1411;
+  --ink: #f6efe6;
+  --muted: #d2c2b2;
   --accent: #ffb088;
   --accent-hover: #ffc8ab;
   --accent-soft: #3a261c;
@@ -64,9 +64,9 @@
   --gold: #e2b07a;
   --ok: #9ee0bf;
   --danger: #ffb4c0;
-  --paper: #1c1c1e;
-  --line: #3a3832;
-  --card-line: #3f3c36;
+  --paper: #261e19;
+  --line: #3e332c;
+  --card-line: #46382f;
   --art: #22221f;
   --feature: #0c0c0b;
   --contact: #2c241f;
@@ -125,16 +125,41 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(44px, 5.2vw, 74px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.04;
+  font-size: clamp(40px, 4.4vw, 62px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
   overflow-wrap: break-word;
 }
 
 h1 em {
+  position: relative;
+  z-index: 0;
   font-style: normal;
-  color: var(--accent);
+  font-weight: 700;
+  color: #c24b2a;
+  white-space: nowrap;
+}
+
+h1 em::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.08em;
+  right: -0.06em;
+  bottom: 0.04em;
+  height: 0.34em;
+  border-radius: 3px 2px 4px 2px;
+  background: #f6c7a8;
+  transform: rotate(-1.4deg);
+}
+
+:root[data-theme="dark"] h1 em {
+  color: #ffb088;
+}
+
+:root[data-theme="dark"] h1 em::before {
+  background: #6a3a28;
 }
 
 h2 {
@@ -490,19 +515,35 @@ a:hover {
 
 .hero-mesh {
   position: absolute;
-  inset: -30px 0 auto;
+  inset: -40px -20px -20px;
   z-index: 0;
-  height: 118%;
   pointer-events: none;
   background:
-    radial-gradient(520px 240px at 8% 18%, rgba(63, 169, 162, 0.28), transparent 70%),
-    radial-gradient(420px 220px at 78% 8%, rgba(31, 111, 107, 0.18), transparent 68%),
-    linear-gradient(rgba(31, 111, 107, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(31, 111, 107, 0.09) 1px, transparent 1px);
-  background-size: auto, auto, 28px 28px, 28px 28px;
-  mask-image: linear-gradient(#000 20%, transparent 88%);
-  animation: grid-drift 22s linear infinite;
+    radial-gradient(460px 320px at 74% 46%, rgba(232, 146, 104, 0.34), transparent 70%),
+    radial-gradient(280px 200px at 92% 78%, rgba(194, 75, 42, 0.12), transparent 72%);
 }
+
+:root[data-theme="dark"] .hero-mesh {
+  background:
+    radial-gradient(460px 320px at 74% 46%, rgba(194, 92, 58, 0.28), transparent 70%),
+    radial-gradient(260px 180px at 90% 80%, rgba(226, 177, 90, 0.1), transparent 72%);
+}
+
+.shard {
+  position: absolute;
+  width: 12px;
+  height: 10px;
+  background: #e07a45;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0.72;
+  animation: shard-float 9s ease-in-out infinite;
+}
+
+.shard.s1 { top: -8px; left: 10%; }
+.shard.s2 { top: 14%; right: -10px; width: 9px; height: 8px; background: #e2b15a; animation-delay: -2s; }
+.shard.s3 { bottom: 22%; left: -12px; width: 8px; height: 7px; background: #c4552a; animation-delay: -4s; }
+.shard.s4 { bottom: -6px; right: 16%; background: #e2b15a; animation-delay: -6s; }
+.shard.s5 { top: -10px; right: 6%; width: 8px; height: 7px; background: #d4653a; animation-delay: -1s; }
 
 .rotator {
   display: flex;
@@ -559,17 +600,12 @@ a:hover {
 
 .art {
   position: relative;
-  border-radius: 28px;
-  overflow: hidden;
-  background-color: #f5f4ef;
-  box-shadow: 0 22px 48px rgba(31, 111, 107, 0.12);
+  background: transparent;
   animation: art-float 8s ease-in-out infinite;
 }
 
 :root[data-theme="dark"] .art {
-  background-image:
-    linear-gradient(rgba(255, 250, 244, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 250, 244, 0.05) 1px, transparent 1px);
+  background: transparent;
 }
 
 .artlabel {
@@ -627,6 +663,9 @@ a:hover {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   object-position: center 46%;
+  border-radius: 28px;
+  background: #f5f4ef;
+  box-shadow: 0 22px 48px rgba(159, 84, 48, 0.14);
 }
 
 .art .orbit,
@@ -642,8 +681,7 @@ a:hover {
 }
 
 :root[data-theme="dark"] .art:has(.art-hero) {
-  background-color: #f5f4ef;
-  background-image: none;
+  background: transparent;
 }
 
 .origami {
@@ -1895,6 +1933,11 @@ html.reveal-ready .reveal.is-in .reveal-child {
   .actions .pill {
     width: 100%;
   }
+}
+
+@keyframes shard-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(8deg); }
 }
 
 @keyframes art-float {
