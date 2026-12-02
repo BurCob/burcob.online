@@ -951,6 +951,57 @@ a:hover {
   list-style: none;
 }
 
+.steps-many {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.why-grid,
+.tech-groups,
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.why-grid article,
+.tech-groups article,
+.work-card {
+  display: flex;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--card-line);
+  border-radius: 17px;
+  background: transparent;
+}
+
+.why-grid h3,
+.tech-groups h3,
+.work-card h3 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.work-card .kicker {
+  margin-bottom: 12px;
+}
+
+.why-grid p,
+.tech-groups p,
+.work-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.work-card .btn {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+
+.work-grid + .case-layout {
+  margin-top: 36px;
+}
+
 .process-step {
   padding-top: 20px;
   border-top: 1px solid #bfc4b5;
@@ -1504,6 +1555,12 @@ html.js .reveal.is-in {
   .steps {
     grid-template-columns: 1fr 1fr;
   }
+
+  .why-grid,
+  .tech-groups,
+  .work-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 650px) {
@@ -1587,7 +1644,11 @@ html.js .reveal.is-in {
   }
 
   .cards,
-  .tech-total {
+  .tech-total,
+  .why-grid,
+  .tech-groups,
+  .work-grid,
+  .steps-many {
     grid-template-columns: 1fr;
   }
 
