@@ -1863,24 +1863,22 @@ textarea[aria-invalid="true"] {
   margin-top: 16px;
 }
 
-html.js .reveal {
-  opacity: 0;
-  transform: translateY(16px);
+html.reveal-ready .reveal {
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
-html.js .reveal.is-in {
-  opacity: 1;
-  transform: none;
+html.reveal-ready .reveal:not(.is-in) {
+  opacity: 0;
+  transform: translateY(16px);
 }
 
-html.js .reveal-child {
+html.reveal-ready .reveal-child {
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 0.55s ease var(--d, 0ms), transform 0.55s ease var(--d, 0ms);
 }
 
-html.js .reveal.is-in .reveal-child {
+html.reveal-ready .reveal.is-in .reveal-child {
   opacity: 1;
   transform: none;
 }
@@ -2154,7 +2152,11 @@ html.js .reveal.is-in .reveal-child {
   html.js .reveal,
   html.js .reveal.is-in,
   html.js .reveal-child,
-  html.js .reveal.is-in .reveal-child {
+  html.js .reveal.is-in .reveal-child,
+  html.reveal-ready .reveal,
+  html.reveal-ready .reveal:not(.is-in),
+  html.reveal-ready .reveal-child,
+  html.reveal-ready .reveal.is-in .reveal-child {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

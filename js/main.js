@@ -210,8 +210,11 @@
     function show(node) {
       node.classList.add("is-in");
     }
-    if (reduced || !("IntersectionObserver" in window)) {
+    function showAll() {
       nodes.forEach(show);
+    }
+    if (reduced || !("IntersectionObserver" in window)) {
+      showAll();
       return;
     }
     var observer = new IntersectionObserver(function (entries) {
@@ -228,10 +231,12 @@
       });
       observer.observe(node);
     });
+    document.documentElement.classList.add("reveal-ready");
     document.addEventListener("focusin", function (event) {
       var block = event.target.closest && event.target.closest(".reveal");
       if (block) show(block);
     });
+    window.setTimeout(showAll, 2500);
   }
 
   function initRotator() {
@@ -263,6 +268,15 @@
     if (!viewport || !track || slides.length < 2) return;
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var index = 0;
+    slides.forEach(function (slide) {
+      slide.querySelectorAll("img").forEach(function (img) {
+        var src = img.getAttribute("src");
+        if (!src) return;
+        img.loading = "eager";
+        var warm = new Image();
+        warm.src = src;
+      });
+    });
     var timer = 0;
     var startX = 0;
     var dotLabel = dotsWrap ? (dotsWrap.getAttribute("data-dot-label") || "Slide") : "Slide";
