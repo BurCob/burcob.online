@@ -235,7 +235,7 @@ a:hover {
   height: 72px;
 }
 
-.site-header.is-stuck .brand img {
+.site-header.is-stuck .brand-mark {
   width: 36px;
   height: 36px;
 }
@@ -272,12 +272,62 @@ a:hover {
   color: inherit;
 }
 
-.brand img {
+.brand-mark {
   width: 42px;
   height: 42px;
+  flex: none;
   border-radius: 9px;
   object-fit: cover;
   transition: width 0.25s ease, height 0.25s ease;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.wordmark {
+  --wm-h: 36px;
+  --wm-ratio: 2.36943;
+  --ink-left: 0.11622;
+  --ink-top: 0.25215;
+  --ink-w: 0.76755;
+  --ink-h: 0.54155;
+  position: relative;
+  display: block;
+  width: calc(var(--wm-h) * var(--wm-ratio) * var(--ink-w) + 2px);
+  height: calc(var(--wm-h) * var(--ink-h) + 2px);
+  overflow: hidden;
+  flex: none;
+}
+
+.wordmark img {
+  position: absolute;
+  width: calc(var(--wm-h) * var(--wm-ratio));
+  height: var(--wm-h);
+  max-width: none;
+  left: calc(1px - var(--ink-left) * var(--wm-h) * var(--wm-ratio));
+  top: calc(1px - var(--ink-top) * var(--wm-h));
+  border-radius: 0;
+  object-fit: fill;
+}
+
+.wordmark-dark {
+  display: none;
+}
+
+html[data-theme="dark"] .wordmark-light {
+  display: none;
+}
+
+html[data-theme="dark"] .wordmark-dark {
+  display: block;
+}
+
+.footer-inner .wordmark {
+  --wm-h: 30px;
 }
 
 .brand small {
@@ -735,6 +785,75 @@ a:hover {
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 13px;
+}
+
+.pledges {
+  padding: 80px 0;
+}
+
+.pledge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pledge {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px 20px 24px;
+  border: 1px solid var(--card-line);
+  border-radius: 17px;
+  background: var(--paper);
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.pledge:hover {
+  transform: translateY(-6px);
+  background: var(--hover);
+  box-shadow: 0 16px 36px rgba(31, 111, 107, 0.14);
+}
+
+.pledge-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--card-line);
+}
+
+.pledge-badge::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed #b7b1a6;
+  border-radius: 50%;
+}
+
+.pledge-badge .mini {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.pledge h3 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.pledge p {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.55;
 }
 
 .section {
@@ -1629,7 +1748,7 @@ a:hover {
   font-size: 16px;
 }
 
-.footer-inner .brand img {
+.footer-inner .brand-mark {
   width: 28px;
   height: 28px;
 }
@@ -1761,6 +1880,11 @@ html.reveal-ready .reveal.is-in .reveal-child {
 }
 
 @media (max-width: 900px) {
+  .pledges {
+    padding: 64px 0;
+  }
+
+  .pledge-grid,
   .cards {
     grid-template-columns: 1fr 1fr;
   }
@@ -1863,6 +1987,14 @@ html.reveal-ready .reveal.is-in .reveal-child {
   .strip {
     flex-wrap: wrap;
     font-size: 12px;
+  }
+
+  .pledges {
+    padding: 48px 0;
+  }
+
+  .pledge-grid {
+    grid-template-columns: 1fr;
   }
 
   .section {

@@ -33,6 +33,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css">
   <script>
@@ -175,8 +176,14 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob<small>sites and services</small></span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="brand-name">
+          <span class="wordmark">
+            <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+            <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+          </span>
+          <small>sites and services</small>
+        </span>
       </a>
       <div class="header-end">
         <nav class="nav" id="site-nav" aria-label="Page sections">
@@ -671,8 +678,11 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob</span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="wordmark">
+          <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="71" height="30">
+          <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="71" height="30">
+        </span>
       </a>
       <span>Sites, automation, internal services. Not a public offer.</span>
       <span>© 2026 BurCob</span>
