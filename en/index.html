@@ -33,6 +33,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css">
   <script>
@@ -175,8 +176,14 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob<small>sites and services</small></span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="brand-name">
+          <span class="wordmark">
+            <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+            <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+          </span>
+          <small>sites and services</small>
+        </span>
       </a>
       <div class="header-end">
         <nav class="nav" id="site-nav" aria-label="Page sections">
@@ -227,10 +234,9 @@
           <p class="rotator" aria-hidden="true"><span class="rotator-k">We build</span> <span class="rotator-word" data-rotate="landings|shops|admin panels|integrations|ERP and SaaS">landings</span></p>
           <p class="intro">We build landing pages, corporate sites and shops, admin panels, integrations, ERP and SaaS. First a conversation about the task, then a proposal with stages and a budget. Then a 50% prepayment.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://brief.burcob.online" target="_blank" rel="noopener noreferrer">Fill in the brief</a>
-            <a class="btn" href="#produkt">See the work</a>
+            <a class="btn btn-primary" href="https://brief.burcob.online" target="_blank" rel="noopener noreferrer">Fill in the brief<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
+            <a class="btn" href="#produkt"><svg class="mini" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f6efe3"></rect><path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16v12H8zM11 20l3-3 2 2 3-4 3 5"></path></svg>See the work</a>
           </div>
-          <span class="micro">From the brief to launch on your domain. A 14-day warranty after delivery.</span>
         </div>
         <div class="art">
           <img class="art-hero" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — an origami kestrel" fetchpriority="high" decoding="async">
@@ -241,12 +247,12 @@
           <span class="shard s5" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="strip">
-        <span>Proposal after we talk</span>
-        <span>Payment 50/50</span>
-        <span>14-day warranty</span>
-        <span>Budget in the proposal</span>
-      </div>
+      <ul class="strip">
+        <li><strong>On your domain</strong><span>from the brief</span></li>
+        <li><strong>14 days</strong><span>warranty after delivery</span></li>
+        <li><strong>Stages and budget</strong><span>before we start</span></li>
+        <li><strong>Support</strong><span>after launch</span></li>
+      </ul>
 
       <section class="section" id="poslugy">
         <div class="reveal">
@@ -671,8 +677,11 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob</span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="wordmark">
+          <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="71" height="30">
+          <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="71" height="30">
+        </span>
       </a>
       <span>Sites, automation, internal services. Not a public offer.</span>
       <span>© 2026 BurCob</span>

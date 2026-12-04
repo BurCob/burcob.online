@@ -33,6 +33,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css">
@@ -200,8 +201,14 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob<small>сайти і сервіси</small></span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="brand-name">
+          <span class="wordmark">
+            <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+            <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+          </span>
+          <small>сайти і сервіси</small>
+        </span>
       </a>
       <div class="header-end">
         <nav class="nav" id="site-nav" aria-label="Розділи сторінки">
@@ -250,12 +257,11 @@
           <p class="kicker">BurCob · студія цифрових задач</p>
           <h1>Сайти і сервіси,<br>що <em>працюють</em><br>на ваш бізнес</h1>
           <p class="rotator" aria-hidden="true"><span class="rotator-k">Робимо</span> <span class="rotator-word" data-rotate="лендінги|магазини|адмін-панелі|інтеграції|ERP і SaaS">лендінги</span></p>
-          <p class="intro">Робимо лендінги, корпоративні сайти й магазини, адмін-панелі, інтеграції, ERP і SaaS. Спочатку розмова про задачу, потім пропозиція з етапами та бюджетом. Далі передоплата 50%.</p>
+          <p class="intro">Створюємо цифрові продукти, що допомагають вашому бізнесу працювати й рости: лендінги, сайти-візитки, корпоративні сайти, інтернет-магазини, портали й сервіси, чат-боти та айдентику. А ще втілюємо в життя будь-яку вашу ідею.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="https://brief.burcob.online" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
-            <a class="btn" href="#produkt">Дивитися роботи</a>
+            <a class="btn btn-primary" href="https://brief.burcob.online" target="_blank" rel="noopener noreferrer">Заповнити бриф<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
+            <a class="btn" href="#produkt"><svg class="mini" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f6efe3"></rect><path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16v12H8zM11 20l3-3 2 2 3-4 3 5"></path></svg>Дивитися роботи</a>
           </div>
-          <span class="micro">Від брифу до запуску на домені. Гарантія 14 днів після здачі.</span>
         </div>
         <div class="art">
           <img class="art-hero" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
@@ -266,12 +272,57 @@
           <span class="shard s5" aria-hidden="true"></span>
         </div>
       </div>
-      <div class="strip">
-        <span>Пропозиція після розмови</span>
-        <span>Оплата 50/50</span>
-        <span>Гарантія 14 днів</span>
-        <span>Бюджет у пропозиції</span>
-      </div>
+      <ul class="strip">
+        <li><strong>Запуск на домені</strong><span>від брифу</span></li>
+        <li><strong>14 днів</strong><span>гарантія після здачі</span></li>
+        <li><strong>Етапи й бюджет</strong><span>ще до старту</span></li>
+        <li><strong>Підтримка</strong><span>після запуску</span></li>
+      </ul>
+
+      <section class="pledges" aria-label="Як працюємо">
+        <div class="pledge-grid">
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16M8 20h16M12 10v4M20 18v4"></path>
+              </svg>
+            </span>
+            <h3>Раціональні рішення</h3>
+            <p>Пропонуємо лише той функціонал, який дійсно потрібен вашому бізнесу.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M10 12h12v10H10zM10 16h12M13 10v3M19 10v3"></path>
+              </svg>
+            </span>
+            <h3>Передбачувані терміни</h3>
+            <p>Одразу узгоджуємо реальні терміни та дотримуємося їх у процесі роботи.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M16 8l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"></path>
+              </svg>
+            </span>
+            <h3>Фокус на результаті</h3>
+            <p>Створюємо сайти та рішення, які працюють на задачі бізнесу, а не просто існують.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 10h7v7H8zM17 10h7v7h-7zM8 19h7v7H8z"></path>
+              </svg>
+            </span>
+            <h3>Досвід і експертиза</h3>
+            <p>Працюємо з різними типами сайтів та задачами бізнесу.</p>
+          </article>
+        </div>
+      </section>
 
       <section class="section" id="poslugy">
         <div class="reveal">
@@ -701,8 +752,11 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="#top">
-        <img src="/assets/logo.webp" alt="" width="640" height="640">
-        <span>BurCob</span>
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="wordmark">
+          <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="71" height="30">
+          <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="71" height="30">
+        </span>
       </a>
       <span>Сайти, автоматизація, внутрішні сервіси. Не публічна оферта.</span>
       <span>© 2026 BurCob</span>
