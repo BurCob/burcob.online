@@ -163,7 +163,7 @@ for stale in ("400&nbsp;₴/год", "400&nbsp;₴/hour", "400 ₴/год", "в�
 need(">Продукт<" in index and ">Product<" in english, "навігація не перейменована на Продукт")
 need(">Кейс<" not in index and ">Case<" not in english, "пункт навігації Кейс лишився")
 need("Кейси додаємо лише за згодою замовника" in index, "немає фрази про згоду на кейси")
-need("We add case studies only with the client's consent." in english, "немає англійської фрази про згоду на кейси")
+need("We add case studies only with the client’s consent." in english, "немає англійської фрази про згоду на кейси")
 need("GoIT" not in index and "GoIT" not in english, "згадка GoIT лишилась після видалення команди")
 need("BurCob — орігамі-птах кобчик" in index, "немає alt героя")
 need('src="/assets/logo.webp" alt=""' in index and 'src="/assets/logo.webp" alt=""' in english, "логотип у шапці має бути декоративним")
