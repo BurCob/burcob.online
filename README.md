@@ -81,3 +81,11 @@ window.BURCOB_CONFIG = {
 | `robots.txt`, `sitemap.xml`, `site.webmanifest`, `vercel.json` | Індексація й налаштування Vercel |
 
 Шрифти Manrope й Unbounded розповсюджуються за [SIL Open Font License](assets/fonts/OFL-Manrope.txt).
+
+## 3D-hero «кобчик» (прототип)
+
+- Сцена: `tools/hero3d/src/` (Three.js + GSAP ScrollTrigger), процедурний орігамі-кобчик у `bird.js`, хореографія в `hero3d.js`.
+- Збірка (потрібен Node): `cd tools/hero3d && npm install && npm run build` → `js/hero3d.js` (готовий бандл комітиться, Vercel нічого не збирає).
+- `main.js` перевіряє WebGL і підвантажує модуль; режими на `<html>`: `k3d-live`, `k3d-static` (reduced motion), `k3d-off` (фолбек на статичну ілюстрацію).
+- Для QA у headless-браузері: `?k3d=force` вимикає автоперемикання на фолбек через повільні кадри.
+- `tools/hero3d/lab/lab.js` — стенд для перегляду поз птаха.

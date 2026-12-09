@@ -68,6 +68,13 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "dark" ? "#1a1411" : "#fbf5ec");
       } catch (error) {}
+      try {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 2) || conn.saveData;
+        if ("WebGLRenderingContext" in window && !weak) root.classList.add(reduce ? "k3d-static" : "k3d-live");
+      } catch (error) {}
     })();
   </script>
   <script type="application/ld+json">
@@ -200,22 +207,25 @@
               <a href="/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
               <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
             </nav>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
           </div>
         </nav>
         <a class="btn btn-primary header-cta header-brief" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Fill in the brief</a>
-        <nav class="lang-switch" aria-label="Language">
-          <a href="/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
-          <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
-        </nav>
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
-          </svg>
-        </button>
+        <div class="header-tools" data-header-tools>
+          <nav class="lang-switch" aria-label="Language">
+            <a href="/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
+            <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+          </nav>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
+            </svg>
+          </button>
+        </div>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <span class="sr-only">Menu</span>
           <svg class="icon-burger" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -230,44 +240,85 @@
   </header>
 
   <main id="zmist">
-    <div class="wrap">
-      <div class="hero">
-        <div class="hero-mesh" aria-hidden="true"></div>
-        <div>
-          <p class="kicker hero-kicker"><span class="hero-kicker-brand">burcob</span><span class="hero-kicker-sep" aria-hidden="true">·</span><span class="hero-kicker-slogan">the hub of your digital solutions</span></p>
-          <h1>Sites and services<br>that <em>work</em><br>for your business</h1>
-          <p class="rotator" aria-hidden="true"><span class="rotator-k">We build</span> <span class="rotator-word" data-rotate="landings|shops|admin panels|integrations|ERP and SaaS">landings</span></p>
-          <p class="intro">We build landing pages, corporate sites and shops, admin panels, integrations, ERP and SaaS. First a conversation about the task, then a proposal with stages and a budget. Then a 50% prepayment.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Fill in the brief<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
-            <a class="btn" href="#produkt"><svg class="mini" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f6efe3"></rect><path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16v12H8zM11 20l3-3 2 2 3-4 3 5"></path></svg>See the work</a>
-          </div>
-        </div>
-        <div class="art">
-          <img class="art-hero" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — an origami kestrel" fetchpriority="high" decoding="async">
-          <span class="shard s1" aria-hidden="true"></span>
-          <span class="shard s2" aria-hidden="true"></span>
-          <span class="shard s3" aria-hidden="true"></span>
-          <span class="shard s4" aria-hidden="true"></span>
-          <span class="shard s5" aria-hidden="true"></span>
+    <section class="k3d" id="hero" data-k3d aria-labelledby="k3d-title">
+      <div class="k3d-bg" aria-hidden="true">
+        <span class="k3d-glow"></span>
+        <span class="k3d-bigtype">bur<span class="k3d-perch-m">c</span>o<span class="k3d-perch">b</span></span>
+      </div>
+      <img class="k3d-fallback" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — an origami kestrel" fetchpriority="high" decoding="async">
+      <div class="wrap k3d-copy">
+        <h1 class="k3d-title" id="k3d-title" data-bulb>Want to make running your business <span class="k3d-hl">easier</span> with digital technology?</h1>
+        <p class="k3d-sub">Sites, automation, admin panels and integrations. After we talk we prepare a proposal with stages and a budget.</p>
+        <div class="actions k3d-actions">
+          <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Fill in the brief<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
+          <a class="btn k3d-ghost" href="#produkt">See the work</a>
         </div>
       </div>
-      <ul class="strip">
-        <li><strong>On your domain</strong><span>from the brief</span></li>
-        <li><strong>14 days</strong><span>warranty after delivery</span></li>
-        <li><strong>Stages and budget</strong><span>before we start</span></li>
-        <li><strong>Support</strong><span>after launch</span></li>
-      </ul>
-
+      <button class="k3d-skip" type="button" data-k3d-skip hidden>Skip animation</button>
+    </section>
+    <div class="wrap">
       <section class="section" id="poslugy">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
+        <div class="k3d-story" data-k3d-story>
+          <div class="k3d-story-stage">
+            <div class="k3d-story-head">
               <p class="kicker">01 / services</p>
               <h2>Tools for your task</h2>
+              <p>One service, or several if they need to work together. After we talk we prepare a proposal with stages and a budget.</p>
             </div>
-            <p>One service, or several if they need to work together. After we talk we prepare a proposal with stages and a budget.</p>
+            <ol class="k3d-tiles">
+            <li class="k3d-tile" data-k3d-tile style="--i:0">
+              <span class="k3d-tile-num" aria-hidden="true">01</span>
+              <h3>Sites and front-end</h3>
+              <p>A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO.</p>
+              <span class="k3d-tile-tags">Landing · Site · Shop</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:1">
+              <span class="k3d-tile-num" aria-hidden="true">02</span>
+              <h3>Process automation</h3>
+              <p>Repeated steps become one path: a form, a spreadsheet, a notice.</p>
+              <span class="k3d-tile-tags">Forms · Sheets · Notices</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:2">
+              <span class="k3d-tile-num" aria-hidden="true">03</span>
+              <h3>Admin panels</h3>
+              <p>A panel for a site that already exists: products, requests or internal actions.</p>
+              <span class="k3d-tile-tags">Existing site · Control</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:3">
+              <span class="k3d-tile-num" aria-hidden="true">04</span>
+              <h3>Integrations</h3>
+              <p>Payments via mono, LiqPay and WayForPay, Nova Poshta, Ukrposhta, Checkbox, a CRM, Google Sheets and Telegram bots — when the task has an open API and documentation.</p>
+              <span class="k3d-tile-tags">Pay · Delivery · Bots</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:4">
+              <span class="k3d-tile-num" aria-hidden="true">05</span>
+              <h3>ERP and internal accounting</h3>
+              <p>Accounting for your process: roles, reports and a link to the site or a spreadsheet.</p>
+              <span class="k3d-tile-tags">Ledger · Roles · Reports</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:5">
+              <span class="k3d-tile-num" aria-hidden="true">06</span>
+              <h3>SaaS and web services</h3>
+              <p>A separate web service: a cabinet, roles and the product’s own logic.</p>
+              <span class="k3d-tile-tags">Cabinet · Roles · Product</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            </ol>
+            <div class="k3d-finale" data-k3d-finale>
+              <span class="wordmark k3d-finale-mark">
+                <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+                <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+              </span>
+              <p class="k3d-finale-slogan">the hub of your digital solutions</p>
+            </div>
           </div>
+        </div>
+        <div class="reveal">
           <div class="cards">
             <article class="card is-lead">
               <figure class="origami"><img src="/assets/origami/service-sites.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
@@ -332,6 +383,13 @@
           </aside>
         </div>
       </section>
+
+      <ul class="strip">
+        <li><strong>On your domain</strong><span>from the brief</span></li>
+        <li><strong>14 days</strong><span>warranty after delivery</span></li>
+        <li><strong>Stages and budget</strong><span>before we start</span></li>
+        <li><strong>Support</strong><span>after launch</span></li>
+      </ul>
 
       <section class="section" id="zvyazka">
         <div class="feature reveal">
@@ -690,6 +748,13 @@
       </a>
       <span>Sites, automation, internal services. Not a public offer.</span>
       <span>© 2026 BurCob</span>
+      <div class="footer-tools" role="group" aria-label="Page settings">
+        <nav class="lang-switch footer-lang" aria-label="Language">
+              <a href="/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
+              <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+            </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
+      </div>
       <nav aria-label="Footer contacts">
         <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Anton</a>
         <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Valentyn</a>

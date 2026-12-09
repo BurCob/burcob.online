@@ -2757,3 +2757,678 @@ h2 {
     gap: 12px;
   }
 }
+
+/* =====================================================================
+   3D-hero «кобчик» (прототип): шапка, сцена, історія послуг
+   ===================================================================== */
+:root {
+  --k3d-bg: #f4caa0;
+  --k3d-big: #efbb8b;
+  --k3d-ink: #24160f;
+  --k3d-dim: #87573a;
+  --k3d-glow: rgba(255, 214, 150, 0.85);
+  --k3d-text-glow: 0 0 14px rgba(255, 196, 120, 0.9), 0 0 38px rgba(255, 150, 70, 0.45);
+}
+
+:root[data-theme="dark"] {
+  --k3d-bg: #22150e;
+  --k3d-big: #2f1d13;
+  --k3d-ink: #fff1de;
+  --k3d-dim: #8f705c;
+  --k3d-glow: rgba(255, 170, 90, 0.32);
+  --k3d-text-glow: 0 0 16px rgba(255, 190, 110, 0.75), 0 0 48px rgba(255, 140, 60, 0.5);
+}
+
+/* ---------- Шапка: лого · навігація-пігулка · бриф ---------- */
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-header:not(.is-stuck) .header-tools {
+  display: none;
+}
+
+.site-header.is-stuck .header-tools {
+  animation: k3d-tools-in 0.28s ease both;
+}
+
+@keyframes k3d-tools-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+body:has([data-k3d]) .site-header:not(.is-stuck) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
+  border-bottom-color: transparent;
+}
+
+@media (min-width: 981px) {
+  .header-end {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header-end > .nav {
+    margin: 0 auto;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 66%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+    box-shadow: 0 1px 2px rgba(92, 58, 32, 0.05), 0 8px 24px rgba(92, 58, 32, 0.08);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .header-end > .nav > a {
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .header-end > .nav > a::after {
+    display: none;
+  }
+
+  .header-end > .nav > a:hover {
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    color: var(--ink);
+  }
+
+  .header-end > .nav > a.is-here {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .header-end > .header-cta {
+    min-height: 40px;
+    padding: 10px 18px;
+  }
+}
+
+@media (min-width: 1240px) {
+  .header-inner {
+    position: relative;
+  }
+
+  .header-end > .nav {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+  }
+
+  .header-end > .header-cta {
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1239px) {
+  .header-end > .nav > a {
+    padding: 8px 12px;
+  }
+
+  .site-header.is-stuck .header-tools {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .header-tools {
+    display: none !important;
+  }
+
+  .header-end > .header-cta {
+    display: inline-flex;
+    min-height: 38px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .nav-lang {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .site-header .brand small {
+    display: none;
+  }
+
+  .site-header .brand {
+    gap: 8px;
+  }
+
+  .header-end > .header-cta {
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- Сцена hero ---------- */
+.k3d {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-top: calc(-1 * var(--header-h));
+  padding: calc(var(--header-h) + 24px) 0 clamp(150px, 22vw, 300px);
+  overflow: hidden;
+  background: var(--k3d-bg);
+  color: var(--k3d-ink);
+}
+
+.k3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("/assets/k3d/paper.webp") 0 0 / 256px 256px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .k3d::before {
+  mix-blend-mode: soft-light;
+  opacity: 0.35;
+}
+
+.k3d-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.k3d-bigtype {
+  position: absolute;
+  left: 50%;
+  bottom: -0.14em;
+  transform: translateX(-50%);
+  color: var(--k3d-big);
+  font-size: clamp(120px, 24vw, 380px);
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.k3d-glow {
+  position: absolute;
+  left: -10%;
+  top: 0;
+  width: 75%;
+  height: 90%;
+  background: radial-gradient(closest-side, var(--k3d-glow), transparent 75%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.k3d.is-lit .k3d-glow,
+:root:not(.k3d-live) .k3d-glow {
+  opacity: 1;
+}
+
+.k3d-copy {
+  position: relative;
+  z-index: 2;
+  width: min(1320px, 100%);
+}
+
+.k3d-title {
+  max-width: 10.5em;
+  color: var(--k3d-ink);
+  font-size: clamp(36px, 4.7vw, 74px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.k3d-hl {
+  position: relative;
+  z-index: 0;
+  color: #b8441f;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .k3d-hl {
+  color: #ffb088;
+}
+
+.k3d-hl::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.06em;
+  right: -0.04em;
+  bottom: 0.06em;
+  height: 0.3em;
+  border-radius: 3px;
+  background: color-mix(in srgb, #fff3e2 70%, transparent);
+  transform: rotate(-1.2deg) scaleX(1);
+  transform-origin: left;
+  transition: transform 0.5s ease 0.1s;
+}
+
+:root[data-theme="dark"] .k3d-hl::before {
+  background: rgba(255, 176, 136, 0.18);
+}
+
+.k3d-sub {
+  max-width: 34em;
+  margin-top: 22px;
+  color: color-mix(in srgb, var(--k3d-ink) 78%, transparent);
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.k3d-actions {
+  margin-top: 30px;
+}
+
+.k3d .btn {
+  min-height: 50px;
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.k3d .btn .hero-arrow {
+  width: 16px;
+  height: 16px;
+}
+
+.k3d-ghost {
+  border-color: color-mix(in srgb, var(--k3d-ink) 55%, transparent);
+  background: color-mix(in srgb, #fff8ee 35%, transparent);
+  color: var(--k3d-ink);
+}
+
+.k3d-ghost:hover {
+  color: var(--k3d-ink);
+}
+
+/* Текст з’являється одразу (CSS), «лампочка» вмикається пізніше */
+.k3d-copy > * {
+  animation: k3d-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.k3d-copy > .k3d-sub { animation-delay: 0.12s; }
+.k3d-copy > .k3d-actions { animation-delay: 0.22s; }
+
+@keyframes k3d-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.k3d-live .k3d-title:not(.is-lit) {
+  color: var(--k3d-dim);
+  animation: k3d-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, k3d-autolight 0.01s linear 7s forwards;
+}
+
+.k3d-live .k3d-title:not(.is-lit) .k3d-hl {
+  color: inherit;
+}
+
+.k3d-live .k3d-title:not(.is-lit) .k3d-hl::before {
+  transform: rotate(-1.2deg) scaleX(0);
+}
+
+.k3d-title.is-lit {
+  text-shadow: var(--k3d-text-glow);
+  transition: color 0.12s ease, text-shadow 0.4s ease;
+}
+
+.k3d-title.is-lit {
+  animation: none;
+}
+
+.k3d-title.is-lit.is-flicker,
+.k3d-live .k3d-title.is-flicker {
+  animation: k3d-flicker 0.7s steps(1, end) both;
+}
+
+@keyframes k3d-flicker {
+  0% { color: var(--k3d-ink); text-shadow: var(--k3d-text-glow); }
+  12% { color: var(--k3d-dim); text-shadow: none; }
+  22% { color: var(--k3d-ink); text-shadow: var(--k3d-text-glow); }
+  30% { color: var(--k3d-dim); text-shadow: none; }
+  46% { color: var(--k3d-ink); text-shadow: var(--k3d-text-glow); }
+  54% { color: var(--k3d-dim); text-shadow: none; }
+  62%, 100% { color: var(--k3d-ink); text-shadow: var(--k3d-text-glow); }
+}
+
+@keyframes k3d-autolight {
+  to { color: var(--k3d-ink); }
+}
+
+.k3d-fallback {
+  position: absolute;
+  z-index: 1;
+  right: max(2vw, 16px);
+  bottom: clamp(70px, 9vw, 140px);
+  width: min(46vw, 640px);
+  height: auto;
+  border-radius: 28px;
+  filter: drop-shadow(0 24px 40px rgba(92, 58, 32, 0.22));
+}
+
+.k3d-live .k3d-fallback,
+.k3d-static .k3d-fallback,
+.k3d-ready .k3d-fallback {
+  visibility: hidden;
+}
+
+.k3d-skip {
+  position: absolute;
+  z-index: 3;
+  left: max(20px, calc((100vw - 1320px) / 2 + 40px));
+  bottom: 22px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--k3d-ink) 25%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff8ee 40%, transparent);
+  color: var(--k3d-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.k3d-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* ---------- Історія послуг ---------- */
+#poslugy:has(.k3d-story) {
+  padding-top: 0;
+}
+
+.k3d-story-stage {
+  position: relative;
+  padding: clamp(40px, 6vw, 80px) 0 clamp(40px, 5vw, 64px);
+}
+
+.k3d-story-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 370px);
+  align-items: end;
+  gap: 12px 35px;
+}
+
+.k3d-story-head .kicker,
+.k3d-story-head h2 {
+  grid-column: 1;
+}
+
+.k3d-story-head > p:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.k3d-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: clamp(26px, 3vw, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k3d-tile {
+  --in: 1;
+  --peck: 1;
+  --hit: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 176px;
+  padding: 22px 22px 20px;
+  border: 1px solid color-mix(in srgb, #1f6f6b calc(var(--peck) * 55%), var(--card-line));
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+}
+
+.k3d-tile-num {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.k3d-tile h3 {
+  margin-top: 10px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.k3d-tile p {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.k3d-tile-tags {
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.k3d-tile-mark {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1f6f6b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf5ec' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat;
+  transform: scale(var(--peck));
+  opacity: var(--peck);
+}
+
+.k3d-finale {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 48px;
+  text-align: center;
+}
+
+.k3d-finale-mark {
+  --wm-h: clamp(110px, 13vw, 200px);
+}
+
+.k3d-finale-slogan {
+  color: var(--ink);
+  font-size: clamp(18px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Анімований режим: стани задає скрипт через CSS-змінні */
+.k3d-live .k3d-story-stage {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: calc(var(--header-h) + 8px);
+  box-sizing: border-box;
+}
+
+.k3d-live .k3d-tile {
+  --in: 0;
+  --peck: 0;
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 26px + var(--hit) * 4px)) scale(calc(0.96 + 0.04 * var(--in)));
+}
+
+.k3d-live .k3d-tiles {
+  opacity: calc(1 - 0.82 * var(--clear, 0));
+}
+
+.k3d-live .k3d-finale {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  z-index: 2;
+  margin: 0;
+  padding: 34px 48px;
+  border-radius: var(--r-block);
+  background: radial-gradient(closest-side, var(--bg) 60%, transparent);
+  opacity: var(--fin, 0);
+  transform: translate(-50%, -50%) scale(calc(0.72 + 0.28 * var(--fin, 0)));
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .k3d {
+    align-items: flex-start;
+    padding-top: calc(var(--header-h) + 28px);
+  }
+
+  .k3d-title {
+    font-size: clamp(32px, 7.4vw, 56px);
+  }
+
+  .k3d-fallback {
+    width: min(70vw, 460px);
+  }
+
+  .k3d-story-head {
+    display: block;
+  }
+
+  .k3d-story-head > p:last-child {
+    margin-top: 12px;
+  }
+
+  .k3d-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .k3d {
+    padding-bottom: 46vw;
+  }
+
+  .k3d-live .k3d-fallback,
+  .k3d-static .k3d-fallback {
+    display: none;
+  }
+
+  .k3d-title {
+    font-size: clamp(30px, 8.6vw, 40px);
+  }
+
+  .k3d-sub {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+
+  .k3d-actions {
+    margin-top: 22px;
+  }
+
+  .k3d-actions .btn {
+    width: 100%;
+  }
+
+  .k3d-bigtype {
+    font-size: 31vw;
+  }
+
+  .k3d-fallback {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    order: 2;
+    display: block;
+    align-self: stretch;
+    width: auto;
+    max-width: none;
+    margin: 28px 20px 0;
+  }
+
+  .k3d-off .k3d,
+  :root:not(.k3d-live):not(.k3d-static) .k3d {
+    flex-direction: column;
+    padding-bottom: 40px;
+  }
+
+  .k3d-tiles {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .k3d-tile {
+    min-height: 0;
+    padding: 12px 16px;
+  }
+
+  .k3d-tile h3 {
+    margin-top: 2px;
+    font-size: 17px;
+  }
+
+  .k3d-tile p {
+    display: none;
+  }
+
+  .k3d-tile-tags {
+    padding-top: 4px;
+  }
+
+  .k3d-tile-mark {
+    top: 50%;
+    right: 14px;
+    margin-top: -13px;
+  }
+
+  .k3d-live .k3d-story-head > p:last-child {
+    display: none;
+  }
+
+  .k3d-live .k3d-finale {
+    top: 50%;
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k3d-copy > *,
+  .k3d-live .k3d-title:not(.is-lit) {
+    animation: none;
+  }
+}

@@ -21,15 +21,23 @@
   initRotator();
   initSlider();
   initSectionSpy();
+  initHero3d();
+
+  function themeButtons() {
+    return document.querySelectorAll("#theme-toggle, [data-theme-toggle]");
+  }
 
   function initTheme() {
-    var button = document.getElementById("theme-toggle");
-    if (!button) return;
-    button.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("burcob-theme", next); } catch (error) {}
-      updateThemeLabel();
+    var buttons = themeButtons();
+    if (!buttons.length) return;
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("burcob-theme", next); } catch (error) {}
+        updateThemeLabel();
+        document.dispatchEvent(new CustomEvent("burcob:theme", { detail: next }));
+      });
     });
     updateThemeLabel();
     var media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -45,10 +53,10 @@
   }
 
   function updateThemeLabel() {
-    var button = document.getElementById("theme-toggle");
-    if (!button) return;
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    button.setAttribute("aria-label", dark ? t.themeToLight : t.themeToDark);
+    themeButtons().forEach(function (button) {
+      button.setAttribute("aria-label", dark ? t.themeToLight : t.themeToDark);
+    });
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#1a1411" : "#fbf5ec");
   }
@@ -326,4 +334,34 @@
     pairs.forEach(function (pair) { observer.observe(pair.section); });
   }
 
+
+  function initHero3d() {
+    var root = document.documentElement;
+    var stage = document.querySelector("[data-k3d]");
+    if (!stage) return;
+    var live = root.classList.contains("k3d-live") || root.classList.contains("k3d-static");
+    if (!live) return;
+    var probe = document.createElement("canvas");
+    var gl = null;
+    try { gl = probe.getContext("webgl2") || probe.getContext("webgl"); } catch (error) {}
+    if (!gl) {
+      giveUp();
+      return;
+    }
+    var lose = gl.getExtension && gl.getExtension("WEBGL_lose_context");
+    if (lose) lose.loseContext();
+    var failsafe = window.setTimeout(giveUp, 6000);
+    document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
+    var script = document.createElement("script");
+    script.type = "module";
+    script.src = "/js/hero3d.js?v=1";
+    script.onerror = giveUp;
+    document.head.appendChild(script);
+
+    function giveUp() {
+      if (root.classList.contains("k3d-ready")) return;
+      root.classList.remove("k3d-live", "k3d-static");
+      root.classList.add("k3d-off");
+    }
+  }
 })();

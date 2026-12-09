@@ -69,6 +69,13 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "dark" ? "#1a1411" : "#fbf5ec");
       } catch (error) {}
+      try {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 2) || conn.saveData;
+        if ("WebGLRenderingContext" in window && !weak) root.classList.add(reduce ? "k3d-static" : "k3d-live");
+      } catch (error) {}
     })();
   </script>
   <script type="application/ld+json">
@@ -225,22 +232,25 @@
               <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
               <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
             </nav>
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="Увімкнути темну тему"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
           </div>
         </nav>
         <a class="btn btn-primary header-cta header-brief" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
-        <nav class="lang-switch" aria-label="Мова">
-          <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
-          <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
-        </nav>
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Увімкнути темну тему">
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
-          </svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
-          </svg>
-        </button>
+        <div class="header-tools" data-header-tools>
+          <nav class="lang-switch" aria-label="Мова">
+            <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+            <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
+          </nav>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Увімкнути темну тему">
+            <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
+            </svg>
+          </button>
+        </div>
         <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
           <span class="sr-only">Меню</span>
           <svg class="icon-burger" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -255,89 +265,85 @@
   </header>
 
   <main id="zmist">
-    <div class="wrap">
-      <div class="hero">
-        <div class="hero-mesh" aria-hidden="true"></div>
-        <div>
-          <p class="kicker hero-kicker"><span class="hero-kicker-brand">burcob</span><span class="hero-kicker-sep" aria-hidden="true">·</span><span class="hero-kicker-slogan">центр твоїх цифрових рішень</span></p>
-          <h1>Сайти і сервіси,<br>що <em>працюють</em><br>на ваш бізнес</h1>
-          <p class="rotator" aria-hidden="true"><span class="rotator-k">Робимо</span> <span class="rotator-word" data-rotate="лендінги|магазини|адмін-панелі|інтеграції|ERP і SaaS">лендінги</span></p>
-          <p class="intro">Створюємо цифрові продукти, що допомагають вашому бізнесу працювати й рости: лендінги, сайти-візитки, корпоративні сайти, інтернет-магазини, портали й сервіси, чат-боти та айдентику. А ще втілюємо в життя будь-яку вашу ідею.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
-            <a class="btn" href="#produkt"><svg class="mini" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f6efe3"></rect><path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16v12H8zM11 20l3-3 2 2 3-4 3 5"></path></svg>Дивитися роботи</a>
-          </div>
-        </div>
-        <div class="art">
-          <img class="art-hero" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
-          <span class="shard s1" aria-hidden="true"></span>
-          <span class="shard s2" aria-hidden="true"></span>
-          <span class="shard s3" aria-hidden="true"></span>
-          <span class="shard s4" aria-hidden="true"></span>
-          <span class="shard s5" aria-hidden="true"></span>
+    <section class="k3d" id="hero" data-k3d aria-labelledby="k3d-title">
+      <div class="k3d-bg" aria-hidden="true">
+        <span class="k3d-glow"></span>
+        <span class="k3d-bigtype">bur<span class="k3d-perch-m">c</span>o<span class="k3d-perch">b</span></span>
+      </div>
+      <img class="k3d-fallback" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
+      <div class="wrap k3d-copy">
+        <h1 class="k3d-title" id="k3d-title" data-bulb>Хочеш <span class="k3d-hl">полегшити</span> ведення бізнесу за допомогою цифрових технологій?</h1>
+        <p class="k3d-sub">Сайти, автоматизація, адмін-панелі й інтеграції. Після розмови готуємо пропозицію з етапами та бюджетом.</p>
+        <div class="actions k3d-actions">
+          <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
+          <a class="btn k3d-ghost" href="#produkt">Дивитися роботи</a>
         </div>
       </div>
-      <ul class="strip">
-        <li><strong>Запуск на домені</strong><span>від брифу</span></li>
-        <li><strong>14 днів</strong><span>гарантія після здачі</span></li>
-        <li><strong>Етапи й бюджет</strong><span>ще до старту</span></li>
-        <li><strong>Підтримка</strong><span>після запуску</span></li>
-      </ul>
-
-      <section class="pledges" aria-label="Як працюємо">
-        <div class="pledge-grid">
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16M8 20h16M12 10v4M20 18v4"></path>
-              </svg>
-            </span>
-            <h3>Раціональні рішення</h3>
-            <p>Пропонуємо лише той функціонал, який справді потрібен вашому бізнесу.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M10 12h12v10H10zM10 16h12M13 10v3M19 10v3"></path>
-              </svg>
-            </span>
-            <h3>Передбачувані терміни</h3>
-            <p>Одразу узгоджуємо реальні терміни та дотримуємося їх у процесі роботи.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M16 8l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"></path>
-              </svg>
-            </span>
-            <h3>Фокус на результаті</h3>
-            <p>Створюємо сайти та рішення, які працюють на задачі бізнесу, а не просто існують.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 10h7v7H8zM17 10h7v7h-7zM8 19h7v7H8z"></path>
-              </svg>
-            </span>
-            <h3>Досвід і експертиза</h3>
-            <p>Працюємо з різними типами сайтів та задачами бізнесу.</p>
-          </article>
-        </div>
-      </section>
-
+      <button class="k3d-skip" type="button" data-k3d-skip hidden>Пропустити анімацію</button>
+    </section>
+    <div class="wrap">
       <section class="section" id="poslugy">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
+        <div class="k3d-story" data-k3d-story>
+          <div class="k3d-story-stage">
+            <div class="k3d-story-head">
               <p class="kicker">01 / послуги</p>
               <h2>Інструменти під вашу задачу</h2>
+              <p>Одна послуга або кілька, якщо вони мають працювати разом. Після розмови готуємо пропозицію з етапами та бюджетом.</p>
             </div>
-            <p>Одна послуга або кілька, якщо вони мають працювати разом. Після розмови готуємо пропозицію з етапами та бюджетом.</p>
+            <ol class="k3d-tiles">
+            <li class="k3d-tile" data-k3d-tile style="--i:0">
+              <span class="k3d-tile-num" aria-hidden="true">01</span>
+              <h3>Сайти та верстка</h3>
+              <p>Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO.</p>
+              <span class="k3d-tile-tags">Лендінг · Сайт · Магазин</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:1">
+              <span class="k3d-tile-num" aria-hidden="true">02</span>
+              <h3>Автоматизація процесів</h3>
+              <p>Повторювані кроки зводимо в один хід: форма, таблиця, сповіщення.</p>
+              <span class="k3d-tile-tags">Форми · Таблиці · Сповіщення</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:2">
+              <span class="k3d-tile-num" aria-hidden="true">03</span>
+              <h3>Адмін-панелі</h3>
+              <p>Панель для вже наявного сайту: товари, заявки або внутрішні дії.</p>
+              <span class="k3d-tile-tags">Наявний сайт · Керування</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:3">
+              <span class="k3d-tile-num" aria-hidden="true">04</span>
+              <h3>Інтеграції</h3>
+              <p>Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти — коли в задачі є відкрите API й документація.</p>
+              <span class="k3d-tile-tags">Оплата · Доставка · Боти</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:4">
+              <span class="k3d-tile-num" aria-hidden="true">05</span>
+              <h3>ERP та внутрішній облік</h3>
+              <p>Облік під ваші процеси: ролі, звіти й зв’язок із сайтом або таблицею.</p>
+              <span class="k3d-tile-tags">Облік · Ролі · Звіти</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            <li class="k3d-tile" data-k3d-tile style="--i:5">
+              <span class="k3d-tile-num" aria-hidden="true">06</span>
+              <h3>SaaS і веб-сервіси</h3>
+              <p>Окремий веб-сервіс: кабінет, ролі й логіка продукту.</p>
+              <span class="k3d-tile-tags">Кабінет · Ролі · Продукт</span>
+              <span class="k3d-tile-mark" aria-hidden="true"></span>
+            </li>
+            </ol>
+            <div class="k3d-finale" data-k3d-finale>
+              <span class="wordmark k3d-finale-mark">
+                <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+                <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+              </span>
+              <p class="k3d-finale-slogan">центр твоїх цифрових рішень</p>
+            </div>
           </div>
+        </div>
+        <div class="reveal">
           <div class="cards">
             <article class="card is-lead">
               <figure class="origami"><img src="/assets/origami/service-sites.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
@@ -405,6 +411,58 @@
             </ul>
             <p class="fine">Передоплата 50%, решта після приймання. Додатковий обсяг описуємо окремою пропозицією.</p>
           </aside>
+        </div>
+      </section>
+
+      <ul class="strip">
+        <li><strong>Запуск на домені</strong><span>від брифу</span></li>
+        <li><strong>14 днів</strong><span>гарантія після здачі</span></li>
+        <li><strong>Етапи й бюджет</strong><span>ще до старту</span></li>
+        <li><strong>Підтримка</strong><span>після запуску</span></li>
+      </ul>
+
+      <section class="pledges" aria-label="Як працюємо">
+        <div class="pledge-grid">
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16M8 20h16M12 10v4M20 18v4"></path>
+              </svg>
+            </span>
+            <h3>Раціональні рішення</h3>
+            <p>Пропонуємо лише той функціонал, який справді потрібен вашому бізнесу.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M10 12h12v10H10zM10 16h12M13 10v3M19 10v3"></path>
+              </svg>
+            </span>
+            <h3>Передбачувані терміни</h3>
+            <p>Одразу узгоджуємо реальні терміни та дотримуємося їх у процесі роботи.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M16 8l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"></path>
+              </svg>
+            </span>
+            <h3>Фокус на результаті</h3>
+            <p>Створюємо сайти та рішення, які працюють на задачі бізнесу, а не просто існують.</p>
+          </article>
+          <article class="pledge">
+            <span class="pledge-badge">
+              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
+                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 10h7v7H8zM17 10h7v7h-7zM8 19h7v7H8z"></path>
+              </svg>
+            </span>
+            <h3>Досвід і експертиза</h3>
+            <p>Працюємо з різними типами сайтів та задачами бізнесу.</p>
+          </article>
         </div>
       </section>
 
@@ -765,6 +823,13 @@
       </a>
       <span>Сайти, автоматизація, внутрішні сервіси. Не публічна оферта.</span>
       <span>© 2026 BurCob</span>
+      <div class="footer-tools" role="group" aria-label="Налаштування сторінки">
+        <nav class="lang-switch footer-lang" aria-label="Мова">
+              <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+              <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
+            </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Увімкнути темну тему"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
+      </div>
       <nav aria-label="Контакти в підвалі">
         <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
         <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
