@@ -1902,17 +1902,13 @@ html.reveal-ready .reveal.is-in .reveal-child {
   display: none !important;
 }
 
-@media (min-width: 981px) and (max-width: 1180px) {
-  .nav {
-    gap: 18px;
-  }
-
-  .header-inner {
-    gap: 14px;
+@media (min-width: 981px) {
+  .header-end > .nav {
+    margin-right: 20px;
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 980px) {
   .nav-toggle {
     display: grid;
   }
@@ -1931,10 +1927,13 @@ html.reveal-ready .reveal.is-in .reveal-child {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    max-height: calc(100svh - var(--header-h));
+    max-height: calc(100vh - var(--header-h));
+    max-height: calc(100dvh - var(--header-h));
     padding: 4px 20px 28px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     background: var(--bg);
     border-bottom: 1px solid var(--line);
   }
@@ -1942,8 +1941,12 @@ html.reveal-ready .reveal.is-in .reveal-child {
   .nav.is-open {
     display: flex;
     z-index: 50;
-    min-height: calc(100svh - var(--header-h));
+    min-height: calc(100vh - var(--header-h));
     min-height: calc(100dvh - var(--header-h));
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
   }
 
   .nav:focus {

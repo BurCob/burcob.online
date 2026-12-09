@@ -57,7 +57,7 @@
     var toggle = document.getElementById("nav-toggle");
     var nav = document.getElementById("site-nav");
     if (!toggle || !nav) return;
-    var mobile = window.matchMedia("(max-width: 1180px)");
+    var mobile = window.matchMedia("(max-width: 980px)");
     var lockedY = 0;
 
     function isOpen() {
@@ -68,12 +68,13 @@
       var body = document.body;
       if (lock === body.classList.contains("nav-locked")) return;
       if (lock) {
-        lockedY = window.scrollY;
+        lockedY = window.scrollY || window.pageYOffset || 0;
         body.style.position = "fixed";
         body.style.top = -lockedY + "px";
         body.style.left = "0";
         body.style.right = "0";
         body.style.width = "100%";
+        document.documentElement.style.overflowAnchor = "none";
         body.classList.add("nav-locked");
       } else {
         body.classList.remove("nav-locked");
@@ -82,7 +83,14 @@
         body.style.left = "";
         body.style.right = "";
         body.style.width = "";
-        window.scrollTo({ top: lockedY, left: 0, behavior: "instant" });
+        var rootStyle = document.documentElement.style;
+        var previousBehavior = rootStyle.scrollBehavior;
+        rootStyle.scrollBehavior = "auto";
+        window.scrollTo(0, lockedY);
+        rootStyle.scrollBehavior = previousBehavior;
+        window.setTimeout(function () {
+          if (!body.classList.contains("nav-locked")) document.documentElement.style.overflowAnchor = "";
+        }, 400);
       }
     }
 
@@ -113,6 +121,12 @@
       if (nav.contains(event.target) || toggle.contains(event.target)) return;
       setOpen(false, false);
     });
+    document.addEventListener("touchmove", function (event) {
+      if (!isOpen() || !mobile.matches) return;
+      var panelScrolls = nav.scrollHeight > nav.clientHeight + 1;
+      if (panelScrolls && nav.contains(event.target)) return;
+      if (event.cancelable) event.preventDefault();
+    }, { passive: false });
     var onChange = function () {
       if (!mobile.matches && isOpen()) setOpen(false, false);
     };
