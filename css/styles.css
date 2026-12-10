@@ -3789,7 +3789,7 @@ body:has(> .site-header) {
 
 @media (max-width: 650px) {
   .k3d {
-    --wm-r: 60px;
+    --wm-r: 100px;
     --wm-fs: min(calc((100cqw - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh);
   }
 

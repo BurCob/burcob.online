@@ -18,6 +18,7 @@ TEXQ = int(opt("--texq", "86"))
 WN = float(opt("--wn", "0.1"))       # мінімальна «назовнішність» нормалі грані крила
 WELD = float(opt("--weld", "0.006"))       # зварювання копії крила
 WCLEAN = opt("--wclean", "1") == "1"       # v11: чистка рваних країв копії крила
+_LP = int(opt("--lowpoly", "1300")) > 0   # v13: на великих гранях агресивна чистка країв з'їла б крило
 WTHIN = float(opt("--wthin", "0.12")); WPASS = int(opt("--wpass", "5")); WISL = float(opt("--wisl", "0.08")); WOPEN = int(opt("--wopen", "2"))
 PB = 0.72            # нахил тіла, коли сидить (== PB у kestrel.js і PERCH_PITCH у hero3d.js)
 LENGTH = 2.7         # довжина птаха (дзьоб—хвіст) у bind-позі, одиниці сцени
@@ -124,6 +125,39 @@ for s in (1, -1):
         v.co.y += 0.0015 * s
         v[TAG] = s
     print("wing", s, "faces", len(nf))
+
+# v13: low-poly «орігамі» (великі плоскі аркуші, однотонні грані, різкі плями й око) — див. lowpoly.py.
+# Робимо ПІСЛЯ копіювання крил: копія — окремий острів, спрощується разом з усім і лишається цілим аркушем.
+LOWPOLY = int(opt("--lowpoly", "1300"))
+if LOWPOLY > 0:
+    bm.to_mesh(me); bm.free(); me.update()
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import lowpoly as LP
+    LP.lowpoly(bird, target=LOWPOLY, planar_deg=float(opt("--lp-planar", "3")), palette_k=int(opt("--lp-k", "12")), pal_mix=float(opt("--lp-mix", "0.8")), S=int(opt("--lp-tex", "1024")))
+    me = bird.data
+    bm = bmesh.new(); bm.from_mesh(me)
+    TAG = bm.verts.layers.int.get("side")
+    # дрібні відірвані шматочки копії крила (видно ззаду як «плямки» поруч із розкритим крилом) — геть
+    bm.faces.ensure_lookup_table()
+    for sd in (1, -1):
+        fs = {f for f in bm.faces if all(v[TAG] == sd for v in f.verts)}
+        seen = set(); isls = []
+        for f0 in fs:
+            if f0 in seen: continue
+            isl = []; st = [f0]; seen.add(f0)
+            while st:
+                f = st.pop(); isl.append(f)
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g in fs and g not in seen: seen.add(g); st.append(g)
+            isls.append(isl)
+        ar = [sum(f.calc_area() for f in i) for i in isls]
+        drop = [f for i, a in zip(isls, ar) if a < 0.2 * max(ar) for f in i]
+        dv = {v for f in drop for v in f.verts}
+        bmesh.ops.delete(bm, geom=drop, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in dv if v.is_valid and not v.link_faces], context="VERTS")
+        print("lowpoly wing islands", sd, len(isls), "dropped", len(drop), "areas", sorted((round(a / max(ar), 3) for a in ar), reverse=True))
+    print("lowpoly side counts", {k: sum(1 for v in bm.verts if v[TAG] == k) for k in (-1, 0, 1)}, "other", sum(1 for v in bm.verts if v[TAG] not in (-1, 0, 1)))
 
 # ---------------- службові точки (у сидячих координатах) ----------------
 body_verts = [v for v in bm.verts if v[TAG] == 0]
@@ -481,7 +515,8 @@ reset_pose(); scene.frame_set(0)
 
 # ---------------- текстура 1024 + експорт ----------------
 for im in bpy.data.images:
-    if max(im.size) > TEX: im.scale(TEX, TEX)
+    lim = TEX if (LOWPOLY <= 0 or im.name.startswith("lp-")) else 512   # v13: постамент (лише за ?perch=1) — легка текстура
+    if max(im.size) > lim: im.scale(lim, lim)
 if opt("--pose"):
     # швидкий перегляд пози для QA: --pose flap:0.25
     nm, tt = opt("--pose").split(":")

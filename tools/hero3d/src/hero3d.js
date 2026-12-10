@@ -338,7 +338,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=12", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=13", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -516,13 +516,15 @@ async function boot() {
     // мобільний (v10): трохи зсуваємо постамент ліворуч, щоб птах був більшим і не торкався правого краю
     M.perchShift = 0;
     const px0 = M.perchX + M.perchShift;
-    const kRight = Math.max(40, W - px0 - (mobile ? 8 : 16)) / (REST.right * (mobile ? 1.12 : 1.06));
+    // v13: мобільний теж у профіль — хвіст не наближається до камери, запас як на десктопі
+    const kRight = Math.max(40, W - px0 - 16) / (REST.right * (mobile ? 1.0 : 1.06));
     const kLeft = Math.max(60, px0 - 8) / (REST.left * 1.06);
     const kMax = (mobile ? H * 0.66 : H * 0.68) / REST.h;
     // десктоп: дзьоб/груди не заходять на заголовок і лід
     const kText = mobile ? Infinity : Math.max(60, M.perchX - textRight() - 20) / (REST.left * 1.04);
     leapCache = null;
     const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, mobile ? Infinity : (W * 0.5) / REST.w);
+    M.kinfo = { kTop, kBot, kRight, kLeft, kMax, k };
     const restPx = k * REST.h;
     birdScale = restPx / (REST.h * unitPx());
     const storyPx = mobile ? Math.max(84, H * 0.11) : Math.min(140, Math.max(110, H * 0.15));
@@ -548,7 +550,7 @@ async function boot() {
   // профіль ліворуч із легким поворотом 3/4 — як на референсі (і на мобільному теж)
   const PERCH_L = Math.PI + 0.2;
   // v11: на «b» біля правого краю хвосту мало місця — птах сидить у 3/4 (хвіст іде вглиб), на мобільному — ще більше
-  const PERCH_L3 = Math.PI + 0.55, PERCH_M3 = Math.PI + 1.1;
+  const PERCH_L3 = Math.PI + 0.55, PERCH_M3 = Math.PI + 0.55;
   const perchFace = () => (SHOW_PERCH ? PERCH_L : mobile ? PERCH_M3 : PERCH_L3);
 
   function resetPose() {
@@ -702,7 +704,9 @@ async function boot() {
     const k = birdScale * unitPx();
     const floorY = H - (mobile ? 4 : 6);
     const x0 = W + REST.left * k + 30;
-    const xA = Math.min(W - REST.left * k * 0.2 - 30, ps.x + Math.max(REST.right * k * 0.75, W * (mobile ? 0.28 : 0.17)));
+    let xA = Math.min(W - REST.left * k * 0.2 - 30, ps.x + Math.max(REST.right * k * 0.75, W * (mobile ? 0.28 : 0.17)));
+    // v13: на «підлозі» птах у профіль — хвіст не має виходити за правий край (мобільний)
+    if (mobile) xA = Math.max(ps.x - 40, Math.min(xA, W - restFor(PERCH_L).right * k - 18));
     return { px: ps.x, py: ps.y, floorY, x0, xA };
   }
   // голова: м'які повороти (~190 мс) з легким перельотом, між ними — нерухомо
