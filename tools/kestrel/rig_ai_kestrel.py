@@ -17,6 +17,8 @@ TEX = int(opt("--tex", "1024"))
 TEXQ = int(opt("--texq", "86"))
 WN = float(opt("--wn", "0.1"))       # мінімальна «назовнішність» нормалі грані крила
 WELD = float(opt("--weld", "0.006"))       # зварювання копії крила
+WCLEAN = opt("--wclean", "1") == "1"       # v11: чистка рваних країв копії крила
+WTHIN = float(opt("--wthin", "0.12")); WPASS = int(opt("--wpass", "5"))
 PB = 0.72            # нахил тіла, коли сидить (== PB у kestrel.js і PERCH_PITCH у hero3d.js)
 LENGTH = 2.7         # довжина птаха (дзьоб—хвіст) у bind-позі, одиниці сцени
 
@@ -58,6 +60,40 @@ for s in (1, -1):
     if WELD > 0:
         bmesh.ops.remove_doubles(bm, verts=nv, dist=WELD)
         nv = [v for v in nv if v.is_valid]; nf = [f for f in nf if f.is_valid]
+    # v11: чистимо рвані краї копії: дрібні острівці, тонкі «шипи» й завернуті грані на межі, потім згладжуємо контур
+    if WCLEAN:
+        fs = set(nf); seen = set(); small = []
+        for f0 in nf:
+            if f0 in seen: continue
+            isl = []; stack = [f0]; seen.add(f0)
+            while stack:
+                f = stack.pop(); isl.append(f)
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g in fs and g not in seen: seen.add(g); stack.append(g)
+            if len(isl) < 12: small += isl
+        def bnd(f): return any(sum(1 for g in e.link_faces if g in fs) == 1 for e in f.edges)
+        def thin(f):
+            m = max(e.calc_length() for e in f.edges)
+            return m > 0 and f.calc_area() / (m * m) < WTHIN
+        bad = set(small)
+        for it in range(WPASS):
+            cand = [f for f in fs if f not in bad and bnd(f) and (thin(f) or f.normal.y * s < 0.22)]
+            if not cand: break
+            bad.update(cand); fs.difference_update(cand)
+        fs.difference_update(bad)
+        bmesh.ops.delete(bm, geom=list(bad), context="FACES")
+        nf = [f for f in nf if f.is_valid]; nv = [v for v in nv if v.is_valid]
+        fs = set(nf)
+        for it in range(3):
+            moved = {}
+            for v in nv:
+                be = [e for e in v.link_edges if sum(1 for g in e.link_faces if g in fs) == 1]
+                if len(be) == 2:
+                    a, b = be[0].other_vert(v).co, be[1].other_vert(v).co
+                    moved[v] = v.co * 0.5 + (a + b) * 0.25
+            for v, c in moved.items(): v.co = c
+        print("wing clean", s, "removed", len(bad))
     # трохи назовні, щоб у спокої копія лежала поверх оригіналу без z-fighting
     for v in nv:
         nn = Vector()
@@ -203,7 +239,9 @@ print("perch dims", PERCH_DIM)
 SIT = {
     "body": ((-0.30, 0, 0.48), (0.06, 0, 0.70)),
     "chest": ((0.02, 0, 0.52), (0.13, 0, 0.62)),
-    "neck": ((0.06, 0, 0.70), (0.10, 0, 0.79)),
+    # v11: шия з двох кісток — поворот голови розподіляється по всій шиї, без складок біля грудей
+    "neck": ((0.05, 0, 0.655), (0.08, 0, 0.735)),
+    "neck2": ((0.08, 0, 0.735), (0.10, 0, 0.79)),
     "head": ((0.10, 0, 0.79), (0.28, 0, 0.84)),
     "tail": ((-0.36, 0, 0.42), (-0.70, 0, 0.12)),
 }
@@ -230,7 +268,7 @@ def bone(name, head, tail, parent=None, up=(0, 0, 1)):
     if parent: b.parent = eb[parent]
     return b
 for n, (h, t) in SIT.items():
-    bone(n, xf(h), xf(t), None if n == "body" else ("neck" if n == "head" else "body"))
+    bone(n, xf(h), xf(t), None if n == "body" else {"head": "neck2", "neck2": "neck"}.get(n, "body"))
 WING = {}
 for s, side in ((1, "L"), (-1, "R")):
     sh, el, wr, tip, vs = wing_pts(s)
@@ -283,8 +321,11 @@ for i, v in enumerate(mv):
         # v10.1: голова — жорстка зона над похилою площиною «потилиця -> під дзьобом» (NECK_A -> NECK_B у сидячих x,z),
         # тож дзьоб, око й щоки йдуть разом із кісткою голови (раніше горизонтальний зріз лишав дзьоб на шиї/грудях).
         d = head_d(p)
-        head = sstep(-0.03, 0.004, d) * sstep(-0.16, -0.1, p.x)
-        neck = sstep(-0.13, -0.05, d) * sstep(-0.14, -0.06, p.x) * (1 - head)
+        head = sstep(-0.06, 0.012, d) * sstep(-0.16, -0.1, p.x)
+        # v11: ширший і плавніший перехід тіло -> шия -> голова, розділений на дві кістки шиї
+        nk = sstep(-0.21, -0.035, d) * sstep(-0.2, -0.05, p.x) * (1 - head)
+        f2 = sstep(-0.12, -0.02, d)
+        neck, neck2 = nk * (1 - f2), nk * f2
         tail = sstep(-0.33, -0.43, p.x) * (1 - sstep(0.46, 0.52, p.z))
         # лапи — лише тонкі «гомілки» нижче черева (раніше в зону лап потрапляв низ черева -> він «плив» зі стрибком)
         leg = 0.0
@@ -294,7 +335,7 @@ for i, v in enumerate(mv):
         leg -= foot
         chest = sstep(0.0, 0.09, p.x) * sstep(0.4, 0.48, p.z) * (1 - sstep(0.62, 0.7, p.z)) * 0.7 * (1 - leg - foot)
         rest = max(0.0, 1 - head - neck - tail - leg - foot - chest)
-        w = {"head": head, "neck": neck, "tail": tail, "leg." + side: leg, "foot." + side: foot, "chest": chest, "body": rest}
+        w = {"head": head, "neck": neck, "neck2": neck2, "tail": tail, "leg." + side: leg, "foot." + side: foot, "chest": chest, "body": rest}
     # не більше 4 кісток на вершину, без крихітних ваг, сума = 1 (порожнє -> тіло)
     w = dict(sorted(((n, x) for n, x in w.items() if x >= 0.02), key=lambda kv: -kv[1])[:4])
     tot = sum(w.values())
@@ -369,7 +410,7 @@ def make_action(name, frames, fn, bones):
     st = tr.strips.new(name, 0, act); st.mute = True
     ao.animation_data.action = None
 WB = [f"{b}.{s}" for s in "LR" for b in ("sh", "fa", "hd")]
-HB = ["chest", "neck", "head"]
+HB = ["chest", "neck", "neck2", "head"]
 scene.render.fps = 24
 
 def f_flap(t):
@@ -399,12 +440,12 @@ def f_idle(t):
     ph = 2 * math.pi * t
     br = 1 + 0.02 * (0.5 - 0.5 * math.cos(2 * ph))
     pbs["chest"].scale = (br, br, br)
-    set_rot("neck", qa(HEAD_UP, 0.05 * math.sin(ph)))
+    set_rot("neck", qa(HEAD_UP, 0.025 * math.sin(ph))); set_rot("neck2", qa(HEAD_UP, 0.03 * math.sin(ph)))
     set_rot("head", qa(HEAD_FWD, 0.06 * math.sin(ph + 0.6)) @ qa(HEAD_UP, 0.14 * math.sin(ph * 2 + 0.3)))
 make_action("idle", 96, f_idle, HB)
 def f_peck(t):
     k = math.sin(math.pi * t) ** 2
-    set_rot("neck", qa((0, 1, 0), 0.35 * k))
+    set_rot("neck", qa((0, 1, 0), 0.18 * k)); set_rot("neck2", qa((0, 1, 0), 0.17 * k))
     set_rot("head", qa((0, 1, 0), 0.45 * k))
 make_action("peck", 24, f_peck, HB)
 def balance_d(t, k=0.4):
@@ -462,6 +503,12 @@ if opt("--render"):
         cam.location = ctr + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * dist
         cam.rotation_euler = (ctr - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = f"{opt('--render')}_{k}.png"; bpy.ops.render.render(write_still=True)
+        # v11: де на кадрі лапки (для точного постера над «b»): частки ширини/висоти від лівого верхнього кута
+        from bpy_extras.object_utils import world_to_camera_view
+        bpy.context.view_layer.update()
+        fw = sum(((ao.matrix_world @ ao.pose.bones["foot." + sd].tail) for sd in "LR"), Vector()) / 2
+        fp = world_to_camera_view(sc, cam, fw)
+        with open(f"{opt('--render')}_{k}.json", "w") as fj: json.dump({"x": fp.x, "y": 1 - fp.y}, fj)
     OUT = None
 if OUT:
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)

@@ -2787,128 +2787,7 @@ h2 {
   --k3d-text-glow: 0 0 16px rgba(255, 190, 110, 0.75), 0 0 48px rgba(255, 140, 60, 0.5);
 }
 
-/* ---------- Шапка: лого · навігація-пігулка · бриф ---------- */
-.header-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.site-header:not(.is-stuck) .header-tools {
-  display: none;
-}
-
-.site-header.is-stuck .header-tools {
-  animation: k3d-tools-in 0.28s ease both;
-}
-
-@keyframes k3d-tools-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
-}
-
-body:has([data-k3d]) .site-header:not(.is-stuck) {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
-  border-bottom-color: transparent;
-}
-
-@media (min-width: 981px) {
-  .header-end {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .header-end > .nav {
-    margin: 0 auto;
-    gap: 2px;
-    padding: 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--paper) 66%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-    box-shadow: 0 1px 2px rgba(92, 58, 32, 0.05), 0 8px 24px rgba(92, 58, 32, 0.08);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
-  .header-end > .nav > a {
-    padding: 9px 16px;
-    border-radius: 999px;
-    font-weight: 600;
-    transition: background-color 0.18s ease, color 0.18s ease;
-  }
-
-  .header-end > .nav > a::after {
-    display: none;
-  }
-
-  .header-end > .nav > a:hover {
-    background: color-mix(in srgb, var(--paper) 92%, transparent);
-    color: var(--ink);
-  }
-
-  .header-end > .nav > a.is-here {
-    background: var(--ink);
-    color: var(--bg);
-  }
-
-  .header-end > .header-cta {
-    min-height: 40px;
-    padding: 10px 18px;
-  }
-}
-
-@media (min-width: 1240px) {
-  .header-inner {
-    position: relative;
-  }
-
-  .header-end > .nav {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    margin: 0;
-  }
-
-  .header-end > .header-cta {
-    margin-left: auto;
-  }
-}
-
-@media (min-width: 981px) and (max-width: 1239px) {
-  .header-end > .nav > a {
-    padding: 8px 12px;
-  }
-
-  .site-header.is-stuck .header-tools {
-    display: none;
-  }
-}
-
-@media (max-width: 980px) {
-  .header-tools {
-    display: none !important;
-  }
-
-  .header-end > .header-cta {
-    display: inline-flex;
-    min-height: 38px;
-    padding: 8px 14px;
-    font-size: 13px;
-  }
-
-  .nav-lang {
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 10px;
-  }
-}
-
+/* v11: правила шапки — у блоці «v11» наприкінці файлу */
 @media (max-width: 400px) {
   .site-header .brand small {
     display: none;
@@ -3119,9 +2998,10 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
 .k3d-copy > .k3d-sub { animation-delay: 0.12s; }
 .k3d-copy > .k3d-actions { animation-delay: 0.22s; }
 
+/* v11: текст видно з першого кадру (без opacity 0 — LCP не чекає анімації), лише легкий підйом */
 @keyframes k3d-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(10px); }
+  to { transform: none; }
 }
 
 /* Текст «проблема -> рішення»: обидва варіанти в одній клітинці сітки (без зсуву розкладки).
@@ -3142,16 +3022,22 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   user-select: none;
 }
 
+.k3d-live:not(.k3d-ready) .k3d:not(.is-solved) .k3d-q {
+  animation: k3d-autohide 0.01s linear 9s forwards;
+}
+
 .k3d-live .k3d:not(.is-solved) .k3d-q {
   opacity: 1;
   pointer-events: auto;
   user-select: auto;
-  animation: k3d-autohide 0.01s linear 9s forwards;
 }
 
 .k3d-live .k3d:not(.is-solved) .k3d-a {
   opacity: 0;
   pointer-events: none;
+}
+
+.k3d-live:not(.k3d-ready) .k3d:not(.is-solved) .k3d-a {
   animation: k3d-autoshow 0.01s linear 9s forwards;
 }
 
@@ -3557,4 +3443,305 @@ html.lenis body {
   .k3d-copy > * {
     animation: none;
   }
+}
+
+/* =====================================================================
+   v11: прозора фіксована шапка · тумблер анімації · напис «burcob» на всю ширину ·
+   стрілка «гортай» · тонкий скролбар
+   ===================================================================== */
+:root {
+  --teal: #1f6f6b;
+  --sb-thumb: #1f6f6b;
+}
+
+:root[data-theme="dark"] {
+  --sb-thumb: #3f9a94;
+}
+
+/* тонкий скролбар під стиль проєкту */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: var(--sb-thumb);
+}
+
+/* шапка: фіксована, без фону, рамок і тіней; рухається разом зі скролом */
+body:has(> .site-header) {
+  padding-top: var(--header-h);
+}
+
+.site-header,
+.site-header.is-stuck {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.site-header .header-inner,
+.site-header.is-stuck .header-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: var(--header-h);
+  border-bottom: 0;
+}
+
+.site-header.is-stuck .header-inner {
+  height: 64px;
+}
+
+.site-header .brand,
+.site-header .anim-toggle,
+.site-header .header-tools {
+  pointer-events: auto;
+}
+
+.site-header .brand {
+  justify-self: start;
+}
+
+.header-tools,
+.site-header.is-stuck .header-tools {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-tools .lang-switch {
+  margin-left: 0;
+}
+
+.anim-toggle {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.anim-toggle:hover,
+.anim-toggle:focus-visible {
+  color: var(--ink);
+}
+
+.anim-switch {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: 0.85;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.anim-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.anim-toggle[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.anim-toggle[aria-pressed="true"] .anim-switch {
+  border-color: var(--teal);
+  background: var(--teal);
+  opacity: 1;
+}
+
+.anim-toggle[aria-pressed="true"] .anim-switch::after {
+  background: #fff;
+  transform: translateX(12px);
+}
+
+@media (max-width: 560px) {
+  .anim-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .site-header .brand small {
+    display: none;
+  }
+}
+
+/* hero: текст угорі, напис «burcob» на всю ширину внизу; птах сідає на останню «b» */
+.k3d {
+  container-type: inline-size;
+  align-items: flex-start;
+  padding: calc(var(--header-h) + clamp(16px, 5vh, 64px)) 0 0;
+  --wm-pad: clamp(10px, 2.2vw, 36px);
+  --wm-fs: min(calc((100cqw - 2 * var(--wm-pad)) / 3.13), 52svh);
+  --wm-gap: clamp(8px, 1.6vw, 24px);
+}
+
+:root {
+  --k3d-big: #e9dbc6;
+}
+
+:root[data-theme="dark"] {
+  --k3d-big: #3a271d;
+}
+
+.k3d-bigtype,
+.k3d-bigtype.k3d-bigtype {
+  left: 50%;
+  bottom: calc(var(--wm-gap) - 0.115em);
+  transform: translateX(-50%);
+  filter: none;
+  font-family: Manrope, Arial, "Liberation Sans", sans-serif;
+  font-size: var(--wm-fs);
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+/* без 3D (немає WebGL / анімацію вимкнено): постер стоїть над «b» (main.js уточнює за реальними межами літери) */
+.k3d-fallback,
+.k3d-off .k3d-fallback,
+:root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+  position: absolute;
+  z-index: 1;
+  top: auto;
+  /* без JS: лапки (x 39%, y 90.5% кадру постера) приблизно на «ніжці» b; з JS — точно (main.js) */
+  --pz-h: min(clamp(150px, calc(100svh - var(--wm-fs) * 0.72 - var(--header-h) - 70px), 520px), 62vw);
+  right: max(4px, calc(var(--wm-pad) + var(--wm-fs) * 0.44 - 0.61 * 0.905 * var(--pz-h)));
+  bottom: calc(var(--wm-gap) + var(--wm-fs) * 0.72 - 0.095 * var(--pz-h));
+  order: 0;
+  width: auto;
+  height: var(--pz-h);
+  max-width: none;
+  margin: 0;
+}
+
+/* стрілка «гортай далі»: тонка бірюзова лінія, пульсує; зникає, щойно почався скрол */
+.k3d-down {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(10px, 2.2vh, 22px);
+  display: block;
+  width: 24px;
+  height: 52px;
+  margin-left: -12px;
+  padding: 4px;
+  color: var(--teal);
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+
+:root[data-theme="dark"] .k3d-down {
+  color: #4fb0a8;
+}
+
+.k3d-down svg {
+  display: block;
+  width: 16px;
+  height: 44px;
+  animation: k3d-down-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes k3d-down-pulse {
+  0%, 100% { transform: translateY(-3px); opacity: 0.45; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+.has-scrolled .k3d-down,
+.k3d.is-pulled .k3d-down {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k3d-down svg {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 650px) {
+  .k3d,
+  .k3d-off .k3d,
+  :root:not(.k3d-live):not(.k3d-static) .k3d {
+    flex-direction: row;
+    padding-bottom: 0;
+  }
+
+  .k3d-bigtype,
+  .k3d-bigtype.k3d-bigtype {
+    font-size: var(--wm-fs);
+  }
+
+  .k3d-off .k3d-fallback,
+  :root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+    display: block;
+  }
+}
+
+/* v11: без фону шапка зливається з контентом секцій (перевірено скріншотами) — тому, лише коли сторінку
+   прокручено, під шапкою ледь помітне безбарвне розмиття; низ розчиняється маскою, тож межі не видно */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px;
+  z-index: -1;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.site-header.is-stuck::before {
+  opacity: 1;
+}
+
+/* і м'який ореол кольору сторінки довкола написів шапки — читається і над світлими картками в темній темі,
+   і над темним блоком у світлій (без жодної плашки) */
+.site-header.is-stuck .brand-name,
+.site-header.is-stuck .anim-toggle,
+.site-header.is-stuck .lang-switch,
+.site-header.is-stuck .icon-btn {
+  filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 2.5px var(--bg)) drop-shadow(0 0 10px var(--bg));
 }

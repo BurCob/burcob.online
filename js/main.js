@@ -17,6 +17,8 @@
   initNav();
   initLangSwitch();
   initHeader();
+  initAnimToggle();
+  initPoster();
   initReveal();
   initRotator();
   initSlider();
@@ -157,9 +159,119 @@
     if (!header) return;
     var onScroll = function () {
       header.classList.toggle("is-stuck", window.scrollY > 8);
+      // v11: стрілка «гортай» у hero ховається, щойно почався скрол
+      if (window.scrollY > 10) document.documentElement.classList.add("has-scrolled");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // v11: тумблер «анімація вимк.» у шапці; вибір — у localStorage ("burcob-anim"),
+  // без вибору — за prefers-reduced-motion (див. ранній скрипт у <head>)
+  function initAnimToggle() {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll("[data-anim-toggle]");
+    if (!buttons.length) return;
+    var sync = function () {
+      var off = root.classList.contains("anim-off");
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", off ? "true" : "false"); });
+    };
+    sync();
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener("click", function () {
+        var off = !root.classList.contains("anim-off");
+        try { localStorage.setItem("burcob-anim", off ? "off" : "on"); } catch (error) {}
+        if (off) {
+          root.classList.add("anim-off");
+          sync();
+          // живу сцену зупиняє hero3d.js (постер + фінальний текст)
+          document.dispatchEvent(new CustomEvent("burcob:anim-off"));
+          if (!root.classList.contains("k3d-ready")) {
+            root.classList.remove("k3d-live", "k3d-static");
+            root.classList.add("k3d-off");
+          }
+          placePoster();
+        } else {
+          root.classList.remove("anim-off");
+          sync();
+          location.reload();
+        }
+      });
+    });
+  }
+
+  // v11: постер без WebGL / з вимкненою анімацією — лапками точно на верхівці останньої «b»
+  function placePoster() {
+    var img = document.querySelector(".k3d-fallback");
+    var b = document.querySelector(".k3d-perch");
+    var hero = document.querySelector("[data-k3d]");
+    if (!img || !b || !hero) return;
+    var root = document.documentElement;
+    if ((root.classList.contains("k3d-live") || root.classList.contains("k3d-static")) && !root.classList.contains("k3d-off")) return;
+    var cs = getComputedStyle(b);
+    var fs = parseFloat(cs.fontSize);
+    var ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx || !fs) return;
+    ctx.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+    var m = ctx.measureText("b");
+    var r = b.getBoundingClientRect();
+    var hr = hero.getBoundingClientRect();
+    var asc = m.fontBoundingBoxAscent || fs * 0.92;
+    var desc = m.fontBoundingBoxDescent || fs * 0.24;
+    var baseline = r.top + (r.height - (asc + desc)) / 2 + asc;
+    var ink = glyphInk(cs, fs);
+    var topY = baseline - (ink ? ink.asc : (m.actualBoundingBoxAscent || fs * 0.72)) - hr.top;
+    var stemX = (ink ? r.left + ink.stem : r.left + fs * 0.068) - hr.left;
+    var fx = parseFloat(img.getAttribute("data-feet-x")) || 0.5;
+    var fy = parseFloat(img.getAttribute("data-feet-y")) || 1;
+    var ratio = (img.naturalWidth || img.width) / (img.naturalHeight || img.height) || 1;
+    // висота: від низу шапки до верхівки «b», не ширше за простір праворуч від тексту
+    var hdr = document.querySelector(".site-header");
+    var topLimit = (hdr ? hdr.getBoundingClientRect().bottom - hr.top : 80) + 16;
+    var copy = hero.querySelector(".k3d-sub");
+    if (copy && window.innerWidth < 700) topLimit = Math.max(topLimit, copy.getBoundingClientRect().bottom - hr.top + 16);
+    var h = Math.max(110, Math.min(520, (topY - topLimit) / fy));
+    var w = h * ratio;
+    var right = hr.width - 8;
+    if (stemX + (1 - fx) * w > right) { w = (right - stemX) / (1 - fx); h = w / ratio; }
+    img.style.height = h.toFixed(1) + "px";
+    img.style.right = "auto";
+    img.style.bottom = "auto";
+    img.style.left = (stemX - fx * w).toFixed(1) + "px";
+    img.style.top = (topY - fy * h).toFixed(1) + "px";
+  }
+
+  // верх і «ніжка» літери «b» за пікселями (canvas), як у hero3d.js
+  function glyphInk(cs, fs) {
+    try {
+      var S = Math.min(fs, 360), k = fs / S;
+      var c = document.createElement("canvas");
+      c.width = Math.ceil(S * 1.4); c.height = Math.ceil(S * 1.5);
+      var g = c.getContext("2d");
+      g.font = cs.fontWeight + " " + S + "px " + cs.fontFamily;
+      var ox = S * 0.2, base = S * 1.2;
+      g.fillText("b", ox, base);
+      var d = g.getImageData(0, 0, c.width, c.height).data, w = c.width, top = -1, x, y;
+      for (y = 0; y < c.height && top < 0; y++) for (x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { top = y; break; }
+      if (top < 0) return null;
+      var row = Math.round(top + S * 0.1), x0 = -1, x1 = -1;
+      for (x = 0; x < w; x++) {
+        var on = d[(row * w + x) * 4 + 3] > 127;
+        if (on && x0 < 0) x0 = x;
+        if (!on && x0 >= 0) { x1 = x; break; }
+      }
+      return { asc: (base - top) * k, stem: ((x0 + x1) / 2 - ox) * k };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function initPoster() {
+    placePoster();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePoster);
+    window.addEventListener("resize", placePoster);
+    window.addEventListener("load", placePoster);
+    document.addEventListener("burcob:k3d-off", placePoster);
   }
 
   function initReveal() {
@@ -355,7 +467,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=10.1";
+    script.src = "/js/hero3d.js?v=11";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -363,6 +475,7 @@
       if (root.classList.contains("k3d-ready")) return;
       root.classList.remove("k3d-live", "k3d-static");
       root.classList.add("k3d-off");
+      placePoster();
     }
   }
 })();

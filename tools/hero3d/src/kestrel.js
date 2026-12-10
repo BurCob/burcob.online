@@ -159,9 +159,18 @@ export async function loadKestrel(url, opts = {}) {
 
     // голова: bind-голова вже «рівна» для тіла з нахилом PB
     const hp = (p.headPitch || 0) + PB;
-    addRot("neck", qa.setFromAxisAngle(AZ, hp * 0.55));
-    qa.setFromAxisAngle(AZ, hp * 0.45);
-    qb.setFromAxisAngle(HEAD_UP, p.headYaw || 0);
+    // v11: поворот розподілено по двох кістках шиї й голові (раніше вся «яв» — лише на голові -> складки);
+    // кут обмежено, щоб шия не перекручувалась
+    const yaw = Math.max(-0.95, Math.min(0.95, p.headYaw || 0));
+    const two = !!bones.neck2;
+    const NK = two ? [["neck", 0.3, 0.25], ["neck2", 0.3, 0.35]] : [["neck", 0.55, 0]];
+    for (const [n, fp, fy] of NK) {
+      qa.setFromAxisAngle(AZ, hp * fp);
+      qb.setFromAxisAngle(HEAD_UP, yaw * fy);
+      addRot(n, qa.multiply(qb));
+    }
+    qa.setFromAxisAngle(AZ, hp * (two ? 0.4 : 0.45));
+    qb.setFromAxisAngle(HEAD_UP, yaw * (two ? 0.4 : 1));
     qa.multiply(qb);
     qb.setFromAxisAngle(HEAD_FWD, p.headTilt || 0);
     qa.multiply(qb);

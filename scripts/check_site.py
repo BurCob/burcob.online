@@ -160,7 +160,9 @@ need("пропозицію з етапами та бюджетом" in index, "�
 for stale in ("400&nbsp;₴/год", "400&nbsp;₴/hour", "400 ₴/год", "від 5&nbsp;000", "from 5&nbsp;000", "від 9&nbsp;000", "from 9&nbsp;000", "Студія випускників GoIT", "A studio of GoIT graduates"):
     need(stale not in index and stale not in english, f"застарілий фрагмент лишився: {stale}")
 
-need(">Продукт<" in index and ">Product<" in english, "навігація не перейменована на Продукт")
+# v11: меню з шапки прибрано на прохання власника (якорі секцій лишились); якщо меню є — пункт «Продукт»
+need(all('id="site-nav"' not in page or label in page for page, label in ((index, ">Продукт<"), (english, ">Product<"))), "навігація не перейменована на Продукт")
+need('data-anim-toggle' in index and 'data-anim-toggle' in english, "немає тумблера анімації в шапці")
 need(">Кейс<" not in index and ">Case<" not in english, "пункт навігації Кейс лишився")
 need("Кейси додаємо лише за згодою замовника" in index, "немає фрази про згоду на кейси")
 need("We add case studies only with the client’s consent." in english, "немає англійської фрази про згоду на кейси")

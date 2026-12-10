@@ -227,6 +227,9 @@ async function boot() {
 
   const title = $("[data-bulb]", hero);
   const skipBtn = $("[data-k3d-skip]", hero);
+  const downBtn = $("[data-k3d-down]", hero);
+  // v11: постамент («камінець») прибрано з hero; модель і код лишились — увімкнути: ?perch=1
+  const SHOW_PERCH = params.get("perch") === "1";
   const perch = $(".k3d-perch", hero);
   const stage = $(".k3d-story-stage");
   const tiles = [...document.querySelectorAll("[data-k3d-tile]")];
@@ -330,7 +333,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=10.1", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=11", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -346,7 +349,7 @@ async function boot() {
     const g = new Group(); g.add(block); block = g;
     block.userData = { h: 0.36, r: 0.32 };
   }
-  const BLOCK_H = block.userData.h, BLOCK_R = block.userData.r;
+  const BLOCK_H = SHOW_PERCH ? block.userData.h : 0, BLOCK_R = block.userData.r;
   block.receiveShadow = true;
   scene.add(block);
 
@@ -415,24 +418,50 @@ async function boot() {
     return window.scrollY || docEl.scrollTop || 0;
   }
 
+  // v11: реальні межі «b» — растеризуємо літеру в канвасі тим самим шрифтом і шукаємо чорнило
+  // (actualBoundingBoxAscent у Chrome завищує верх на ~1.4% em, а нам треба лапки точно на літері)
+  function glyphInk(cs, fs, ch) {
+    const S = Math.min(fs, 360), k = fs / S;
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(S * 1.4); c.height = Math.ceil(S * 1.5);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
+    g.fillStyle = "#000";
+    const ox = S * 0.2, base = S * 1.2;
+    g.fillText(ch, ox, base);
+    const d = g.getImageData(0, 0, c.width, c.height).data, w = c.width;
+    let top = -1;
+    for (let y = 0; y < c.height && top < 0; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { top = y; break; }
+    if (top < 0) return null;
+    // «ніжка» b: перший відрізок чорнила в рядку трохи нижче верхівки
+    const row = Math.round(top + S * 0.1);
+    let x0 = -1, x1 = -1;
+    for (let x = 0; x < w; x++) {
+      const on = d[(row * w + x) * 4 + 3] > 127;
+      if (on && x0 < 0) x0 = x;
+      if (!on && x0 >= 0) { x1 = x; break; }
+    }
+    // верх ніжки з урахуванням антиаліасингу (частка покриття верхнього рядка)
+    const cov = d[(top * w + Math.round((x0 + x1) / 2)) * 4 + 3] / 255;
+    return { asc: (base - top - cov + 1) * k, stem: ((x0 + x1) / 2 - ox) * k };
+  }
   function measurePerch() {
-    const alt = mobile && $(".k3d-perch-m", hero);
-    const el = alt || perch;
-    const ch = alt ? "c" : "b";
+    const el = perch;
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     const fs = parseFloat(cs.fontSize);
     const ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-    const m = ctx.measureText(ch);
+    const m = ctx.measureText("b");
     const asc = m.fontBoundingBoxAscent || fs * 0.92;
-    const glyphTop = asc - (m.actualBoundingBoxAscent || fs * (alt ? 0.53 : 0.72));
     const contentTop = r.top + (r.height - (asc + (m.fontBoundingBoxDescent || fs * 0.24))) / 2;
+    const baseline = contentTop + asc;
     const s = scrollY();
-    const inkLeft = r.left - (m.actualBoundingBoxLeft || 0);
-    const inkW = (m.actualBoundingBoxRight || m.width) + (m.actualBoundingBoxLeft || 0);
-    M.perchX = alt ? inkLeft + inkW * 0.42 : inkLeft + fs * 0.1;
-    M.perchY = contentTop + glyphTop + s;
+    const ink = glyphInk(cs, fs, "b");
+    const glyphAsc = ink ? ink.asc : (m.actualBoundingBoxAscent || fs * 0.72);
+    const stemX = ink ? r.left + ink.stem : r.left - (m.actualBoundingBoxLeft || 0) + fs * 0.068;
+    M.perchX = SHOW_PERCH ? r.left - (m.actualBoundingBoxLeft || 0) + fs * 0.1 : stemX;
+    M.perchY = baseline - glyphAsc + s;
   }
 
   function textRight() {
@@ -463,38 +492,17 @@ async function boot() {
     M.heroTop = hr.top + s;
     M.heroH = hr.height;
     measurePerch();
-    // розмір птаха в спокої: висока «продуктова» фігура
-    const act = $(".k3d-actions", hero);
-    const topLimit = mobile && act ? act.getBoundingClientRect().bottom + 18 : 84;
+    // v11: напис «burcob» на всю ширину й нерухомий; птах масштабується під місце над «b»
+    REST = restFor(perchFace());
+    hero.style.removeProperty("--k3d-shift");
+    hero.style.removeProperty("--k3d-lift");
+    const hdr = $(".site-header");
+    const hdrB = hdr ? hdr.getBoundingClientRect().bottom : 72;
+    const subEl = $(".k3d-sub", hero);
+    const topLimit = mobile && subEl ? subEl.getBoundingClientRect().bottom + 14 : Math.max(84, hdrB + 8);
     const below = Math.max(0.01, REST.h - REST.above);
     const upU = REST.above + BLOCK_H;                 // від літери до маківки (у одиницях моделі)
     const downU = Math.max(0, below - BLOCK_H);       // хвіст нижче літери
-    if (mobile) {
-      // піднімаємо великий напис так, щоб птах на постаменті займав вільне місце під CTA
-      hero.style.setProperty("--k3d-lift", "0px");
-      measurePerch();
-      const a = upU / (upU + downU);
-      const want = topLimit + a * (H - 10 - topLimit);
-      const lift = Math.max(0, Math.min(H * 0.3, M.perchY - s - want));
-      hero.style.setProperty("--k3d-lift", lift.toFixed(1) + "px");
-      measurePerch();
-    } else {
-      hero.style.removeProperty("--k3d-lift");
-      // десктоп: хвіст іде праворуч від лапок — за потреби зсуваємо великий напис ліворуч,
-      // щоб птах у спокої був ~0.68 висоти екрана й хвіст не обрізався
-      hero.style.setProperty("--k3d-shift", "0px");
-      measurePerch();
-      // ставимо лапки так, щоб птах ~0.66H стояв між текстом і правим краєм
-      const kW = (H * 0.66) / REST.h;
-      const tr = textRight();
-      const lo = tr + 20 + kW * REST.left * 1.04;
-      const hi = W - 16 - kW * REST.right * 1.06;
-      const want = hi >= lo ? Math.min(hi, Math.max(lo, (lo + hi) / 2)) : (lo + hi) / 2;
-      const shift = Math.max(-W * 0.3, Math.min(W * 0.14, M.perchX - want));
-      hero.style.setProperty("--k3d-shift", shift.toFixed(1) + "px");
-      measurePerch();
-    }
-    if (mobile) hero.style.removeProperty("--k3d-shift");
     const perchVp = M.perchY - s;
     // k — пікселів на одиницю моделі; обмеження: маківка нижче topLimit, хвіст і постамент — у кадрі
     const kTop = Math.max(120, perchVp - topLimit) / upU;
@@ -502,16 +510,13 @@ async function boot() {
     // мобільний: запас більший — у 3/4-ракурсі хвіст ближче до камери й у перспективі виглядає довшим
     // мобільний (v10): трохи зсуваємо постамент ліворуч, щоб птах був більшим і не торкався правого краю
     M.perchShift = 0;
-    if (mobile) {
-      const kW = (W - 22) / (REST.left * 1.06 + REST.right * 1.2);
-      M.perchShift = MathUtils.clamp(11 + REST.left * 1.06 * kW - M.perchX, -W * 0.1, 0);
-    }
     const px0 = M.perchX + M.perchShift;
-    const kRight = Math.max(80, W - px0 - (mobile ? 12 : 16)) / (REST.right * (mobile ? 1.2 : 1.06));
+    const kRight = Math.max(40, W - px0 - (mobile ? 8 : 16)) / (REST.right * (mobile ? 1.12 : 1.06));
     const kLeft = Math.max(60, px0 - 8) / (REST.left * 1.06);
     const kMax = (mobile ? H * 0.66 : H * 0.68) / REST.h;
     // десктоп: дзьоб/груди не заходять на заголовок і лід
     const kText = mobile ? Infinity : Math.max(60, M.perchX - textRight() - 20) / (REST.left * 1.04);
+    leapCache = null;
     const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, mobile ? Infinity : (W * 0.5) / REST.w);
     const restPx = k * REST.h;
     birdScale = restPx / (REST.h * unitPx());
@@ -537,7 +542,9 @@ async function boot() {
   const PERCH_PITCH = 0.72;
   // профіль ліворуч із легким поворотом 3/4 — як на референсі (і на мобільному теж)
   const PERCH_L = Math.PI + 0.2;
-  const perchFace = () => PERCH_L;
+  // v11: на «b» біля правого краю хвосту мало місця — птах сидить у 3/4 (хвіст іде вглиб), на мобільному — ще більше
+  const PERCH_L3 = Math.PI + 0.8, PERCH_M3 = Math.PI + 1.3;
+  const perchFace = () => (SHOW_PERCH ? PERCH_L : mobile ? PERCH_M3 : PERCH_L3);
 
   function resetPose() {
     pose.x = 0; pose.y = 0; pose.z = 0; pose.yaw = 0; pose.pitch = 0; pose.roll = 0;
@@ -548,16 +555,17 @@ async function boot() {
   resetPose();
 
   // габарити птаха в позі «сидить» (у одиницях моделі)
-  const REST = (() => {
+  function restFor(yaw) {
     perchPoseRaw(0);
     pose.scale = 1;
-    pose.yaw = PERCH_L;
+    pose.yaw = yaw;
     bird.apply(pose);
     const box = new Box3().setFromObject(bird.root, true);
     bird.footWorld(v);
     // right/left — скільки фігура виступає праворуч/ліворуч від лапок (дивиться ліворуч, хвіст праворуч)
     return { h: box.max.y - box.min.y, w: box.max.x - box.min.x, above: box.max.y - v.y, right: box.max.x - v.x, left: v.x - box.min.x };
-  })();
+  }
+  let REST = restFor(PERCH_L);
 
   // Ставить птаха так, щоб лапки були в точці (px, py) екрана
   function placeFeet(px, py) {
@@ -650,6 +658,7 @@ async function boot() {
     const lift = (mobile ? 0.035 : 0.05) * H;
     // поза у верхній точці стрибка
     perchPose(0);
+    pose.yaw = lerp(perchFace(), PERCH_L, 0.6);
     const hs = hopShape(LEAP.c + 0.5 * (1 - LEAP.c - LEAP.l), LEAP);
     pose.pitch += hs.pitch; pose.squash = hs.squash; pose.tail = hs.tail; pose.legs = hs.legs; pose.legReach = hs.legReach; pose.balance = hs.balance;
     leapHead(1);
@@ -678,8 +687,11 @@ async function boot() {
   const T = {
     hop1: [0.12, 0.82], hop2: [1.08, 2.0],
     cordDrop: [2.4, 2.95], leap: [3.1, 4.5], tug2: [4.62, 5.0], swap: 4.25, release: [5.05, 5.27],
-    retract: [5.15, 5.9], end: 7.0
+    retract: [5.15, 5.9], end: 7.0,
+    // v11: після посадки й падіння шнурка інтро чекає першого скролу (wait), тоді — смик і зміна тексту
+    wait: 3.02
   };
+  const gate = { waiting: false, pulled: false };
   function introSpots(sy) {
     const ps = perchSpot(sy);
     const k = birdScale * unitPx();
@@ -710,6 +722,12 @@ async function boot() {
     pose.legs = 1;
     let fx, fy, grounded = 1, hs = null;
     const [a0, a1] = T.hop1, [b0, b1] = T.hop2;
+    // v11: заходить у профіль, у другому стрибку розвертається на «b» у 3/4 до глядача;
+    // у польоті до шнурка — знову трохи боком (до намистини), сідає вже в 3/4
+    const settle = E.io2(seg(t, b0 + 0.25 * (b1 - b0), b1 - 0.05));
+    const side = E.io2(seg(t, T.leap[0] + 0.32, T.leap[0] + 0.62)) * (1 - E.io2(seg(t, T.leap[1] - 0.5, T.leap[1] - 0.12)));
+    pose.yaw = lerp(lerp(PERCH_L, perchFace(), settle), PERCH_L, 0.6 * side);
+    const yawNow = pose.yaw;
     if (t < b0) {
       hs = hopShape(seg(t, a0, a1), { c: 0.14, twitch: 0.4 });
       fx = lerp(S.x0, S.xA, hs.air);
@@ -735,7 +753,13 @@ async function boot() {
       pose.squash *= 1 + id.breath * 0.006;
     }
     const h = saccade(INTRO_HEAD, t);
-    headWorld(h.yaw, h.pitch, h.tilt);
+    if (gate.waiting && t >= T.wait - 0.05) {
+      // чекає скролу: розглядає намистину й поглядає на глядача, дихає, зрідка змахує хвостом
+      const id = idleAt(now);
+      const look = 0.5 + 0.5 * Math.sin(now * 0.55);
+      headWorld(lerp(h.yaw, 0.18, look * 0.6) + id.head.yaw * 0.5, h.pitch + id.head.pitch * 0.5, h.tilt * (1 - look) + id.head.tilt * 0.6);
+      pose.tail += 0.18 * id.flick;
+    } else headWorld(h.yaw, h.pitch, h.tilt);
     // стрибок до шнурка: уліво-вгору, хап у верхній точці, вагою тягне вниз, назад на постамент
     if (t >= T.leap[0] && t <= T.release[1] + 0.3) {
       const G = leapGeom();
@@ -764,10 +788,11 @@ async function boot() {
     return grounded;
   }
 
-  const actionsEl = $(".k3d-actions", hero);
+  const subTextEl = $(".k3d-sub", hero);
   function cordTopPx(sy) {
-    // десктоп — з-під шапки; мобільний — з-під кнопок, щоб шнурок не перетинав текст і CTA
-    if (mobile && actionsEl) return actionsEl.getBoundingClientRect().bottom + 10;
+    // v11: мобільний — з-під підзаголовка (шнурок не перетинає текст); десктоп — з-за верхнього краю,
+    // верх розчиняється (cordFade) ще до рівня прозорої шапки
+    if (mobile && subTextEl) return subTextEl.getBoundingClientRect().bottom + 10;
     // десктоп: від самого верху вікна; верхня частина розчиняється (cordFade) ще до рівня шапки
     return Math.max(M.heroTop - sy, 0) - 12;
   }
@@ -1042,7 +1067,9 @@ async function boot() {
       pose.scale = sc;
       const goingRight = B[0] > A[0] + 4;
       const turn = goingRight ? E.snapOut(seg(hu, 0.04, 0.22)) * (1 - E.snapOut(seg(hu, 0.86, 1))) : 0;
-      pose.yaw = lerp(FACE_L, Math.PI * 2 + FACE_R, turn);
+      // v11: з 3/4 на «b» плавно розвертається в профіль на першому стрибку
+      const y0 = hi === 0 ? lerp(perchFace(), FACE_L, E.io2(seg(hu, 0, 0.35))) : FACE_L;
+      pose.yaw = lerp(y0, Math.PI * 2 + FACE_R, turn);
       pose.fold = 1;
       pose.squash = hs.squash;
       pose.pitch = PERCH_PITCH + hs.pitch;
@@ -1095,7 +1122,7 @@ async function boot() {
       block.position.set(wx(bxp), wy(byp), 0);
       block.scale.setScalar(bs);
       block.rotation.y = PERCH_L;
-      block.visible = byp > -H * 0.2 && byp < H * 1.4;
+      block.visible = SHOW_PERCH && byp > -H * 0.2 && byp < H * 1.4;
       blockShadow.visible = block.visible;
       // м'яка темна контактна тінь під основою постаменту
       blockShadow.position.set(wx(bxp) + BLOCK_R * bs * 0.12, wy(byp) - 0.012 * bs, -0.6);
@@ -1164,11 +1191,17 @@ async function boot() {
     tiles.forEach((el) => el.removeAttribute("style"));
     if (stage) stage.style.removeProperty("--fin");
     if (skipBtn) skipBtn.hidden = true;
+    scrollHold = () => false;
     ScrollTrigger.refresh();
+    document.dispatchEvent(new CustomEvent("burcob:k3d-off"));
   }
+  document.addEventListener("burcob:anim-off", () => giveUp());
 
   // ---------- старт ----------
+  // v11: літеру міряємо вже фірмовим шрифтом (інакше лапки «висять» над «b»)
+  try { await Promise.race([document.fonts.load(`700 100px ${getComputedStyle(perch).fontFamily}`, "b"), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
   measure();
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => measure());
   let tl = null;
 
   // ---------- кадрова зйомка (?k3d=capture): віртуальний годинник крок за кроком ----------
@@ -1180,9 +1213,12 @@ async function boot() {
 
   // ---------- плавний скрол: Lenis + ScrollTrigger на одному тікері GSAP ----------
   let lenis = null;
+  // v11: «тримання» скролу на час смику шнурка — без lenis.stop() (той ховає смугу прокрутки й зсуває сторінку)
+  let scrollHold = () => false;
   if (live) {
     try {
-      lenis = new Lenis({ autoRaf: false, lerp: 0.085, smoothWheel: true, anchors: true, allowNestedScroll: true });
+      lenis = new Lenis({ autoRaf: false, lerp: 0.085, smoothWheel: true, anchors: true, allowNestedScroll: true,
+        virtualScroll: (d) => !scrollHold(d) });
       lenis.on("scroll", ScrollTrigger.update);
       if (!capture) {
         gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -1261,33 +1297,93 @@ async function boot() {
     tl.to(camRig, { dolly: -0.03, yaw: 0, duration: 1.0, ease: "sine.inOut" }, T.leap[0] + 0.3);
     tl.to(camRig, { dolly: 0, duration: 1.6, ease: "sine.inOut" }, T.release[1]);
 
+    // v11: інтро стоїть на паузі (T.wait), доки людина не почне скролити; перший скрол — смик шнурка,
+    // зміна тексту; на час переходу скрол коротко «тримаємо», далі — звичайний.
+    gate.waiting = true;
+    tl.addPause(T.wait);
+    let locked = false;
+    const lockOn = () => { locked = true; };
+    const lockOff = () => { locked = false; };
+    scrollHold = (d) => locked || (!gate.pulled && !intro.done && (!d || d.deltaY > 0) && scrollY() < 40);
+    tl.call(lockOff, null, T.swap + 1.0);
+    const pull = () => {
+      if (gate.pulled || intro.done) return;
+      gate.pulled = true;
+      gate.waiting = false;
+      hero.classList.add("is-pulled");
+      docEl.classList.add("has-scrolled");
+      lockOn();
+      if (tl.time() < T.wait - 0.01) {
+        // ще не сів: не чекаємо паузи й трохи пришвидшуємо посадку
+        tl.removePause(T.wait);
+        tl.timeScale(1.6);
+        tl.call(() => tl.timeScale(1), null, T.leap[0]);
+      } else tl.play();
+    };
     const skip = () => {
       if (intro.done) return;
+      gate.pulled = true; gate.waiting = false;
+      hero.classList.add("is-pulled");
+      tl.removePause(T.wait);
       tl.progress(1);
       finishIntro();
+      lockOff();
     };
+    const SCROLL_KEYS = ["ArrowDown", "PageDown", " ", "Spacebar", "End"];
     const onKey = (e) => {
-      if (["Tab", "Shift", "Alt", "Control", "Meta"].includes(e.key)) return;
-      skip();
+      if (e.key === "Escape") { skip(); return; }
+      if (!SCROLL_KEYS.includes(e.key)) return;
+      if (e.target && e.target.closest && e.target.closest("input, textarea, select, button, [contenteditable]")) return;
+      if (!gate.pulled) { e.preventDefault(); pull(); }
+      else if (locked) e.preventDefault();
     };
-    const onWheel = () => skip();
-    const onScroll = () => { if (scrollY() > 40) skip(); };
+    const onWheel = (e) => {
+      if (!gate.pulled) {
+        if (e.deltaY > 0 && scrollY() < 40) { e.preventDefault(); pull(); }
+        else if (e.deltaY > 0) skip();
+      } else if (locked) e.preventDefault();
+    };
+    let touchY = null;
+    const onTouchStart = (e) => { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
+    const onTouch = (e) => {
+      const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+      const up = touchY != null && y != null && touchY - y > 6;   // палець угору = скрол униз
+      if (!gate.pulled) {
+        if (up && e.cancelable) e.preventDefault();
+        if (up) pull();
+      } else if (locked && e.cancelable) e.preventDefault();
+    };
+    const onScroll = () => {
+      const y = scrollY();
+      if (!gate.pulled && y > 2) {
+        // скрол без колеса/тачу (смуга прокрутки, якір): далеко — одразу фінал, близько — смик
+        if (y > 120) skip(); else pull();
+      }
+      else if (gate.pulled && !locked && y > 40) skip();   // смик позаду — далі звичайна історія скролу
+    };
+    const onDown = (e) => {
+      if (!gate.pulled) { e.preventDefault(); e.stopPropagation(); pull(); }
+    };
     function removeSkipListeners() {
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchmove", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouch);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
+      if (downBtn) downBtn.removeEventListener("click", onDown);
+      lockOff();
     }
-    window.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("touchmove", onWheel, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: false });
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (skipBtn) {
-      skipBtn.hidden = false;
-      skipBtn.addEventListener("click", skip);
-    }
+    if (downBtn) downBtn.addEventListener("click", onDown);
+    gate.pull = pull;
+    gate.skip = skip;
     if (scrollY() > 40) skip();
   } else {
+    hero.classList.add("is-pulled");
     lightUp();
     window.addEventListener("scroll", () => { dirty = true; }, { passive: true });
   }
@@ -1337,7 +1433,7 @@ async function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => tl && tl.progress(1) };
+  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale };
 }
 
 boot().catch((err) => {
