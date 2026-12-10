@@ -355,7 +355,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=10";
+    script.src = "/js/hero3d.js?v=10.1";
     script.onerror = giveUp;
     document.head.appendChild(script);
 

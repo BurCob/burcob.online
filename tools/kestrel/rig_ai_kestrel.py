@@ -251,6 +251,15 @@ def sstep(a, b, x):
     t = max(0.0, min(1.0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
 IXF = XF.inverted()
+# площина основи голови (сидячі координати, висота птаха 1): потилиця -> горло під дзьобом
+NECK_A = (float(opt("--neck-ax", "-0.01")), float(opt("--neck-az", "0.80")))
+NECK_B = (float(opt("--neck-bx", "0.28")), float(opt("--neck-bz", "0.70")))
+LEG_TOP = float(opt("--leg-top", "0.30"))
+def head_d(p):
+    # знакова відстань над лінією NECK_A -> NECK_B у площині x-z (додатна — голова)
+    ax, az = NECK_A; bx, bz = NECK_B
+    tx, tz = bx - ax, bz - az; L = math.hypot(tx, tz)
+    return ((p.x - ax) * (-tz) + (p.z - az) * tx) / L * (1 if tx > 0 else -1)
 mv = me.vertices
 side_attr = me.attributes["side"].data
 SIDE = [a.value for a in side_attr]
@@ -271,19 +280,27 @@ for i, v in enumerate(mv):
         w["sh." + side] = 1 - a; w["fa." + side] = a - b; w["hd." + side] = b
     else:
         side = "L" if p.y > 0 else "R"
-        head = sstep(0.775, 0.81, p.z) * sstep(-0.12, -0.04, p.x)
-        neck = sstep(0.69, 0.75, p.z) * sstep(-0.1, 0.0, p.x) * (1 - head)
+        # v10.1: голова — жорстка зона над похилою площиною «потилиця -> під дзьобом» (NECK_A -> NECK_B у сидячих x,z),
+        # тож дзьоб, око й щоки йдуть разом із кісткою голови (раніше горизонтальний зріз лишав дзьоб на шиї/грудях).
+        d = head_d(p)
+        head = sstep(-0.03, 0.004, d) * sstep(-0.16, -0.1, p.x)
+        neck = sstep(-0.13, -0.05, d) * sstep(-0.14, -0.06, p.x) * (1 - head)
         tail = sstep(-0.33, -0.43, p.x) * (1 - sstep(0.46, 0.52, p.z))
+        # лапи — лише тонкі «гомілки» нижче черева (раніше в зону лап потрапляв низ черева -> він «плив» зі стрибком)
         leg = 0.0
-        if -0.2 < p.x < 0.16 and p.z < 0.37:
-            leg = 1 - sstep(0.33, 0.37, p.z)
-        foot = leg * (1 - sstep(0.24, 0.265, p.z))
+        if -0.2 < p.x < 0.16 and p.z < LEG_TOP:
+            leg = 1 - sstep(LEG_TOP - 0.035, LEG_TOP, p.z)
+        foot = leg * (1 - sstep(0.24, 0.262, p.z))
         leg -= foot
         chest = sstep(0.0, 0.09, p.x) * sstep(0.4, 0.48, p.z) * (1 - sstep(0.62, 0.7, p.z)) * 0.7 * (1 - leg - foot)
         rest = max(0.0, 1 - head - neck - tail - leg - foot - chest)
         w = {"head": head, "neck": neck, "tail": tail, "leg." + side: leg, "foot." + side: foot, "chest": chest, "body": rest}
+    # не більше 4 кісток на вершину, без крихітних ваг, сума = 1 (порожнє -> тіло)
+    w = dict(sorted(((n, x) for n, x in w.items() if x >= 0.02), key=lambda kv: -kv[1])[:4])
+    tot = sum(w.values())
+    if tot <= 0: w = {"body": 1.0}; tot = 1.0
     for n, x in w.items():
-        if x > 0.001: vg(n).add([i], x, "REPLACE")
+        vg(n).add([i], x / tot, "REPLACE")
 bird.parent = ao
 mod = bird.modifiers.new("rig", "ARMATURE"); mod.object = ao
 perch.parent = None
@@ -415,6 +432,8 @@ if opt("--render"):
     sc = scene; sc.render.engine = "BLENDER_WORKBENCH"
     sc.display.shading.light = "STUDIO"; sc.display.shading.color_type = "TEXTURE"
     sc.display.shading.show_cavity = False
+    if opt("--colortype"):   # QA: напр. VERTEX для розфарбовки ваг (див. --dbg)
+        sc.display.shading.color_type = opt("--colortype")
     sc.render.resolution_x = sc.render.resolution_y = int(opt("--res", "640"))
     sc.render.film_transparent = False
     sc.world = bpy.data.worlds.new("w"); sc.world.color = (0.9, 0.62, 0.5)
@@ -437,6 +456,7 @@ if opt("--render"):
             lo = bpy.data.objects.new(nm, L); sc.collection.objects.link(lo); lo.location = loc
             lo.rotation_euler = (Vector((0, 0, 0.5)) - lo.location).to_track_quat("-Z", "Y").to_euler()
     ctr = Vector((0, 0, 0.25 * S)); dist = float(opt("--dist", "1.5")) * LENGTH
+    if opt("--ctr"): ctr = Vector([float(x) for x in opt("--ctr").split(",")])   # QA: точка, на яку дивиться камера
     for k, vw in enumerate(opt("--views", "180,5").split(";")):
         az, el = [math.radians(float(x)) for x in vw.split(",")]
         cam.location = ctr + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * dist

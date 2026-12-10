@@ -250,17 +250,17 @@ async function boot() {
   // м'яке «студійне» світло як на референсі: ключ згори-ліворуч, заповнювальне, контрове, оточення
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 0.97;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   {
     const pm = new PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.5;
+    scene.environmentIntensity = 0.4;
     pm.dispose();
   }
-  const hemi = new HemisphereLight(0xfff4ea, 0x806050, 0.5);
-  const key = new DirectionalLight(0xfff1e2, 2.6);
+  const hemi = new HemisphereLight(0xfff4ea, 0x806050, 0.38);
+  const key = new DirectionalLight(0xfff1e2, 3.0);
   key.position.set(-5, 7, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -330,7 +330,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=10", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=10.1", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();

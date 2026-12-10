@@ -42,7 +42,7 @@ export async function loadKestrel(url, opts = {}) {
   // на слабких пристроях (мобільний) sheen вимкнено: стандартний матеріал дешевший, обідок лишається
   const base = { map, roughness: 0.82, metalness: 0, side: DoubleSide, envMapIntensity: 0.8 };
   const mat = addRim(opts.sheen === false ? new MeshStandardMaterial(base)
-    : new MeshPhysicalMaterial({ ...base, sheen: 0.22, sheenRoughness: 0.38, sheenColor: new Color(0xfff4e6) }), 0.08, true);
+    : new MeshPhysicalMaterial({ ...base, sheen: 0.22, sheenRoughness: 0.38, sheenColor: new Color(0xfff4e6) }), 0.08, true, 1.18);
   mesh.material = mat;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -132,7 +132,8 @@ export async function loadKestrel(url, opts = {}) {
     root.position.set(p.x, p.y, p.z || 0);
     root.rotation.set(p.roll || 0, p.yaw, p.pitch);
     const s = p.scale;
-    root.scale.set(s, s * (p.squash || 1), s);
+    // v10.1: «сквош» приглушено вдвічі — паперовий птах не має тягнутися, як гума
+    root.scale.set(s, s * (1 + ((p.squash || 1) - 1) * 0.5), s);
 
     const f = clamp01(p.fold);
     const A = clamp01(p.amp || 0);

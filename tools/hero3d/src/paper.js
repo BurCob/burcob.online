@@ -96,9 +96,19 @@ export class Builder {
   }
 }
 
-export function addRim(mat, strength = 0.32, lit = false) {
+export function addRim(mat, strength = 0.32, lit = false, sat = 1) {
   // lit: обідок сильніший згори (світло «з-за спини» падає на верхні краї пір'я), знизу майже нуль
+  // sat: насиченість кольору текстури (v10.1: птах «блідий» -> трохи насиченіше, темні плями глибші)
   mat.onBeforeCompile = (sh) => {
+    if (sat !== 1) {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+         float lumK = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+         diffuseColor.rgb = max(mix(vec3(lumK), diffuseColor.rgb, ${sat.toFixed(2)}), 0.0);
+         diffuseColor.rgb *= mix(0.8, 1.0, smoothstep(0.015, 0.09, lumK));`
+      );
+    }
     sh.fragmentShader = sh.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float rimK = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.6);
