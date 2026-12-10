@@ -262,18 +262,23 @@ async function boot() {
     scene.environmentIntensity = 0.4;
     pm.dispose();
   }
-  const hemi = new HemisphereLight(0xfff4ea, 0x806050, 0.38);
-  const key = new DirectionalLight(0xfff1e2, 3.0);
+  // v12: «студійніше» світло: м'якший ключ (ширша півтінь), прохолодніше заповнення для об'єму,
+  // теплий контровий обрис з двох боків і ледь бірюзовий відбиток знизу від напису «burcob»
+  const hemi = new HemisphereLight(0xfff4ea, 0x4f6a62, 0.36);
+  const key = new DirectionalLight(0xfff0dc, 2.75);
   key.position.set(-5, 7, 6);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 4;
+  key.shadow.mapSize.set(isMobileDev ? 1024 : 2048, isMobileDev ? 1024 : 2048);
+  key.shadow.radius = 7;
+  key.shadow.blurSamples = 12;
   key.shadow.bias = -0.0004;
-  const fill = new DirectionalLight(0xffe2cc, 0.55);
+  const fill = new DirectionalLight(0xe6edf2, 0.5);
   fill.position.set(6, 1, 5);
-  const rim = new DirectionalLight(0xffe9d2, 1.6);
+  const rim = new DirectionalLight(0xffc690, 2.3);
   rim.position.set(3, 5, -7);
-  scene.add(hemi, key, key.target, fill, rim);
+  const rim2 = new DirectionalLight(0xffd7a8, 0.9);
+  rim2.position.set(-5, 3, -6);
+  scene.add(hemi, key, key.target, fill, rim, rim2);
   const KEY_DIR = key.position.clone().normalize().multiplyScalar(12);
 
   // ---------- постобробка (pmndrs/postprocessing) ----------
@@ -333,7 +338,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=11", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=12", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -543,7 +548,7 @@ async function boot() {
   // профіль ліворуч із легким поворотом 3/4 — як на референсі (і на мобільному теж)
   const PERCH_L = Math.PI + 0.2;
   // v11: на «b» біля правого краю хвосту мало місця — птах сидить у 3/4 (хвіст іде вглиб), на мобільному — ще більше
-  const PERCH_L3 = Math.PI + 0.8, PERCH_M3 = Math.PI + 1.3;
+  const PERCH_L3 = Math.PI + 0.55, PERCH_M3 = Math.PI + 1.1;
   const perchFace = () => (SHOW_PERCH ? PERCH_L : mobile ? PERCH_M3 : PERCH_L3);
 
   function resetPose() {
@@ -1145,9 +1150,10 @@ async function boot() {
     if (grounded > 0 && bird.root.visible && !onBlock) {
       const sc = pose.scale * bird.LENGTH * 0.3;
       shadow.visible = true;
-      shadow.position.set(v.x + sc * 0.08, v.y + 0.005, -0.35);
-      shadow.scale.set(sc, sc * 0.18, 1);
-      shadow.material.opacity = 0.7 * grounded;
+      // v12: контактна тінь — пласка й щільніша під самими лапками, центр трохи нижче верху літери
+      shadow.position.set(v.x + sc * 0.06, v.y - sc * 0.03, -0.35);
+      shadow.scale.set(sc * 0.95, sc * 0.16, 1);
+      shadow.material.opacity = 0.85 * grounded;
     } else shadow.visible = false;
     applyCamera();
     if (composer && fxOn) composer.render(); else renderer.render(scene, camera);
@@ -1433,7 +1439,7 @@ async function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale };
+  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
 }
 
 boot().catch((err) => {

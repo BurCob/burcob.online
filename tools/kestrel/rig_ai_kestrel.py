@@ -18,7 +18,7 @@ TEXQ = int(opt("--texq", "86"))
 WN = float(opt("--wn", "0.1"))       # мінімальна «назовнішність» нормалі грані крила
 WELD = float(opt("--weld", "0.006"))       # зварювання копії крила
 WCLEAN = opt("--wclean", "1") == "1"       # v11: чистка рваних країв копії крила
-WTHIN = float(opt("--wthin", "0.12")); WPASS = int(opt("--wpass", "5"))
+WTHIN = float(opt("--wthin", "0.12")); WPASS = int(opt("--wpass", "5")); WISL = float(opt("--wisl", "0.08")); WOPEN = int(opt("--wopen", "2"))
 PB = 0.72            # нахил тіла, коли сидить (== PB у kestrel.js і PERCH_PITCH у hero3d.js)
 LENGTH = 2.7         # довжина птаха (дзьоб—хвіст) у bind-позі, одиниці сцени
 
@@ -62,7 +62,7 @@ for s in (1, -1):
         nv = [v for v in nv if v.is_valid]; nf = [f for f in nf if f.is_valid]
     # v11: чистимо рвані краї копії: дрібні острівці, тонкі «шипи» й завернуті грані на межі, потім згладжуємо контур
     if WCLEAN:
-        fs = set(nf); seen = set(); small = []
+        fs = set(nf); seen = set(); small = []; isls = []
         for f0 in nf:
             if f0 in seen: continue
             isl = []; stack = [f0]; seen.add(f0)
@@ -71,7 +71,13 @@ for s in (1, -1):
                 for e in f.edges:
                     for g in e.link_faces:
                         if g in fs and g not in seen: seen.add(g); stack.append(g)
-            if len(isl) < 12: small += isl
+            isls.append(isl)
+        # v12: окрім дрібних — і вузькі довгі «смужки»-острівці (видно ззаду на напіврозкритому крилі):
+        # лишаємо тільки острівці з площею >= WISL від найбільшого
+        areas = [sum(f.calc_area() for f in isl) for isl in isls]
+        amax = max(areas) if areas else 0
+        for isl, ar in zip(isls, areas):
+            if len(isl) < 12 or ar < WISL * amax: small += isl
         def bnd(f): return any(sum(1 for g in e.link_faces if g in fs) == 1 for e in f.edges)
         def thin(f):
             m = max(e.calc_length() for e in f.edges)
@@ -82,6 +88,21 @@ for s in (1, -1):
             if not cand: break
             bad.update(cand); fs.difference_update(cand)
         fs.difference_update(bad)
+        # v12: морфологічне «відкриття» по сусідству граней: k разів зрізаємо край, потім k разів нарощуємо назад;
+        # що не повернулось — вузькі смужки-пір'їни, які ззаду виглядають темними нитками
+        if WOPEN > 0:
+            def nbrs(f):
+                return {g for e in f.edges for g in e.link_faces if g is not f}
+            core = set(fs)
+            for it in range(WOPEN):
+                edge = {f for f in core if any(g not in core for g in nbrs(f)) or any(len(e.link_faces) == 1 for e in f.edges)}
+                core -= edge
+            grown = set(core)
+            for it in range(WOPEN + 1):
+                grown |= {g for f in grown for g in nbrs(f) if g in fs}
+            thin_strips = fs - grown
+            bad.update(thin_strips); fs -= thin_strips
+            print("wing open", s, "strip faces", len(thin_strips))
         bmesh.ops.delete(bm, geom=list(bad), context="FACES")
         nf = [f for f in nf if f.is_valid]; nv = [v for v in nv if v.is_valid]
         fs = set(nf)
@@ -93,7 +114,7 @@ for s in (1, -1):
                     a, b = be[0].other_vert(v).co, be[1].other_vert(v).co
                     moved[v] = v.co * 0.5 + (a + b) * 0.25
             for v, c in moved.items(): v.co = c
-        print("wing clean", s, "removed", len(bad))
+        print("wing clean", s, "removed", len(bad), "islands", len(isls), "areas", sorted((round(a / amax, 3) for a in areas), reverse=True)[:8])
     # трохи назовні, щоб у спокої копія лежала поверх оригіналу без z-fighting
     for v in nv:
         nn = Vector()

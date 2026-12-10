@@ -9,9 +9,9 @@ mkdir -p out
 npm run -s compress
 if [[ "${1:-}" == "--poster" ]]; then
   # статичний постер (фолбек без WebGL / reduced motion): Cycles, прозорий фон, та сама поза, що в спокої на сайті
-  # v11: без постаменту (птах сидить на літері «b»), ракурс 3/4 (до глядача) як у hero; лапки -> data-feet-x/y у <img>
+  # v12: ракурс 158 (як PERCH_L3 = PI+0.55 на десктопі). v11: без постаменту (птах сидить на літері «b»), ракурс 3/4 (до глядача) як у hero; лапки -> data-feet-x/y у <img>
   "$BLENDER" -b --factory-startup -P rig_ai_kestrel.py -- --in assets-src/kestrel-ai.glb --glb "" \
-    --render out/poster --views "146,6" --res 1400 --dist 1.6 --perch 0 --pitch 0.72 --psamples 64
+    --render out/poster --views "158,6" --res 1400 --dist 1.6 --perch 0 --pitch 0.72 --psamples 64
   python3 - <<'PY'
 import json
 from PIL import Image

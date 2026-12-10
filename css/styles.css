@@ -3745,3 +3745,73 @@ body:has(> .site-header) {
 .site-header.is-stuck .icon-btn {
   filter: drop-shadow(0 0 1.5px var(--bg)) drop-shadow(0 0 2.5px var(--bg)) drop-shadow(0 0 10px var(--bg));
 }
+
+/* =====================================================================
+   v12: напис «burcob» — головний бренд-акцент: насичений teal із легкою глибиною
+   ===================================================================== */
+.k3d-bigtype,
+.k3d-bigtype.k3d-bigtype {
+  color: #1f6f6b;
+  background: linear-gradient(180deg, #2a8a83 0%, #1f6f6b 52%, #185a56 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.012em 0 rgba(12, 52, 49, 0.28)) drop-shadow(0 0.05em 0.08em rgba(31, 111, 107, 0.16));
+}
+
+:root[data-theme="dark"] .k3d-bigtype,
+:root[data-theme="dark"] .k3d-bigtype.k3d-bigtype {
+  color: #4fb0a8;
+  background-image: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%);
+  filter: drop-shadow(0 0.012em 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0.05em 0.1em rgba(79, 176, 168, 0.14));
+}
+
+/* мобільний: напис трохи вужчий і притиснутий ліворуч — праворуч від «b» лишається місце для хвоста,
+   тож птах на «b» більший (~200+ px) і не обрізається */
+/* v12: і на десктопі праворуч від «b» невеликий запас — птах у ракурсі ближче до профілю (як на референсі)
+   не впирається хвостом у край */
+.k3d {
+  --wm-r: clamp(40px, 6vw, 110px);
+  --wm-fs: min(calc((100cqw - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh);
+}
+
+.k3d-bigtype,
+.k3d-bigtype.k3d-bigtype {
+  left: var(--wm-pad);
+  transform: none;
+}
+
+.k3d-fallback,
+.k3d-off .k3d-fallback,
+:root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+  right: max(4px, calc(var(--wm-r) + var(--wm-fs) * 0.44 - 0.61 * 0.905 * var(--pz-h)));
+}
+
+@media (max-width: 650px) {
+  .k3d {
+    --wm-r: 60px;
+    --wm-fs: min(calc((100cqw - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh);
+  }
+
+  .k3d-bigtype,
+  .k3d-bigtype.k3d-bigtype {
+    left: var(--wm-pad);
+    transform: none;
+  }
+
+  .k3d-fallback,
+  .k3d-off .k3d-fallback,
+  :root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+    right: max(4px, calc(var(--wm-r) + var(--wm-fs) * 0.44 - 0.61 * 0.905 * var(--pz-h)));
+  }
+}
+
+/* стрілка — над «rc» (між x-висотою та верхом «b»), щоб не губилась на бірюзовому написі */
+.k3d-down {
+  bottom: calc(var(--wm-gap) + var(--wm-fs) * 0.56);
+}
+
+/* напис — над молочними плямами фону (.k3d-bg::before/::after), щоб не вицвітав ліворуч */
+.k3d-bg .k3d-bigtype {
+  z-index: 1;
+}
