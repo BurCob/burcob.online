@@ -135,11 +135,13 @@ export async function loadKestrel(url) {
     const open = 1 - f;
     const ph = p.phase || 0;
     const flapT = (((ph / (Math.PI * 2)) % 1) + 1) % 1;
-    const now = performance.now() / 1000;
+    const now = p.time != null ? p.time : performance.now() / 1000;
+    const bal = clamp01(p.balance || 0);
     setA("flare", open * sp, ((now * 1.6) % 1) * dur.flare);
     setA("flap", open * (1 - sp) * A, flapT * dur.flap);
     setA("glide", open * (1 - sp) * (1 - A), (now * 0.5 % 1) * dur.glide);
-    setA("fold", f, Math.min(f, 0.999) * dur.fold);
+    setA("fold", f * (1 - bal), Math.min(f, 0.999) * dur.fold);
+    setA("balance", f * bal, ((now * 2.4) % 1) * (dur.balance || 1));
     const pk = clamp01(p.peck || 0);
     setA("idle", 1 - pk, (now % dur.idle));
     setA("peck", pk, 0.5 * dur.peck);

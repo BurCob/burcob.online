@@ -369,6 +369,14 @@ def f_peck(t):
     set_rot("neck", qa((0, 1, 0), 0.35 * k))
     set_rot("head", qa((0, 1, 0), 0.45 * k))
 make_action("peck", 24, f_peck, HB)
+def balance_d(t, k=0.4):
+    # «баланс» у стрибку: крила трохи відходять від тіла (напіврозкриті) і злегка тріпочуть
+    s = math.sin(2 * math.pi * t)
+    return {"sh": sh_q(0.1 + 0.07 * s, SW, k + 0.05 * s), "fa": seg_q(0.05 + 0.04 * math.sin(2 * math.pi * t - 0.7)),
+            "hd": seg_q(0.08 + 0.06 * math.sin(2 * math.pi * t - 1.3), -0.04)}
+def f_balance(t):
+    wings(balance_d(t))
+make_action("balance", 24, f_balance, WB)
 reset_pose(); scene.frame_set(0)
 
 # ---------------- текстура 1024 + експорт ----------------
@@ -378,7 +386,7 @@ if opt("--pose"):
     # швидкий перегляд пози для QA: --pose flap:0.25
     nm, tt = opt("--pose").split(":")
     ao.animation_data_clear()
-    reset_pose(); {"flap": f_flap, "glide": f_glide, "flare": f_flare, "fold": f_fold, "peck": f_peck, "idle": f_idle}[nm](float(tt))
+    reset_pose(); {"flap": f_flap, "glide": f_glide, "flare": f_flare, "fold": f_fold, "peck": f_peck, "idle": f_idle, "balance": f_balance}[nm](float(tt))
 if opt("--dbg"): exec(open(opt("--dbg")).read())
 if opt("--render"):
     # QA: робочий рендер (workbench, текстура) кількох ракурсів: --render prefix --views "az,elev;az,elev"

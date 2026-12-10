@@ -4,15 +4,23 @@ import {
   TextureLoader, RepeatWrapping, NoColorSpace, Vector3, Mesh, Group, PlaneGeometry,
   CylinderGeometry, OctahedronGeometry, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils, Box3,
-  PMREMGenerator, NeutralToneMapping, PCFShadowMap, SRGBColorSpace, Vector2
+  PMREMGenerator, NeutralToneMapping, PCFShadowMap, SRGBColorSpace, Vector2, HalfFloatType
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { CustomEase } from "gsap/CustomEase";
+import Lenis from "lenis";
+import { EffectComposer, RenderPass, EffectPass, SMAAEffect, BloomEffect, VignetteEffect, NoiseEffect, BlendFunction } from "postprocessing";
 import { Builder, PAL, makePaperTextures } from "./paper.js";
 import { loadKestrel } from "./kestrel.js";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+// «кіношні» криві: м'який старт і довгий хвіст
+CustomEase.create("film", "M0,0 C0.25,0.1 0.18,1 1,1");
+CustomEase.create("filmIO", "M0,0 C0.45,0 0.2,1 1,1");
+const AXY = new Vector3(0, 1, 0);
 
 const docEl = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -108,7 +116,8 @@ async function boot() {
   const still = docEl.classList.contains("k3d-static");
   if (!live && !still) return;
   const params = new URLSearchParams(location.search);
-  const forced = params.get("k3d") === "force";
+  const capture = params.get("k3d") === "capture";
+  const forced = params.get("k3d") === "force" || capture;
 
   const title = $("[data-bulb]", hero);
   const skipBtn = $("[data-k3d-skip]", hero);
@@ -119,7 +128,10 @@ async function boot() {
   const body = document.body;
 
   // ---------- рендер ----------
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  // десктоп — постобробка (SMAA + м'який bloom + віньєтка + зерно) з адаптивним вимкненням; мобільний — MSAA без неї
+  const isMobileDev = window.innerWidth < 700 || matchMedia("(pointer: coarse)").matches;
+  const wantFx = !isMobileDev && params.get("fx") !== "0";
+  const renderer = new WebGLRenderer({ antialias: !wantFx, alpha: true, stencil: false, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.className = "k3d-canvas";
@@ -155,6 +167,51 @@ async function boot() {
   scene.add(hemi, key, key.target, fill, rim);
   const KEY_DIR = key.position.clone().normalize().multiplyScalar(12);
 
+  // ---------- постобробка (pmndrs/postprocessing) ----------
+  // канвас прозорий поверх сторінки: усе дешеве й «у межах птаха» (зерно премультиплікується на колір)
+  let composer = null, fxOn = false, fxPass = null;
+  if (wantFx) {
+    try {
+      composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, alpha: true });
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new BloomEffect({ luminanceThreshold: 0.82, luminanceSmoothing: 0.2, intensity: 0.28, mipmapBlur: true, radius: 0.55 });
+      const vign = new VignetteEffect({ offset: 0.32, darkness: 0.32 });
+      const grain = new NoiseEffect({ blendFunction: BlendFunction.SOFT_LIGHT, premultiply: true });
+      grain.blendMode.opacity.value = 0.18;
+      fxPass = new EffectPass(camera, new SMAAEffect(), bloom, vign, grain);
+      composer.addPass(fxPass);
+      fxOn = true;
+    } catch (e) {
+      console.warn("[k3d] fx off", e);
+      composer = null;
+    }
+  }
+
+  // ---------- монітор продуктивності: ковзне середнє часу кадру -> DPR і FX ----------
+  const perf = { ft: 16.7, dprMax: 1.75, dpr: 1.75, fx: !!composer, log: [], t0: 0 };
+  function setDpr(d) {
+    perf.dpr = d;
+    renderer.setPixelRatio(d);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    if (composer) composer.setSize(window.innerWidth, window.innerHeight, false);
+  }
+  let perfCool = 0;
+  function perfSample(dtMs) {
+    if (capture || dtMs <= 0 || dtMs > 250) return;
+    perf.ft += (dtMs - perf.ft) * 0.05;
+    if (perf.log.length < 600) perf.log.push(Math.round(dtMs * 10) / 10);
+    if (--perfCool > 0) return;
+    if (perf.ft > 24) {
+      // повільно: спершу знижуємо DPR, потім вимикаємо постобробку
+      if (perf.dpr > 1.01) setDpr(Math.max(1, perf.dpr - 0.25));
+      else if (fxOn) { fxOn = false; perf.fx = false; renderer.setPixelRatio(perf.dpr); }
+      perfCool = 45;
+    } else if (perf.ft < 12.5 && perf.dpr < perf.dprMax - 0.01) {
+      setDpr(Math.min(perf.dprMax, perf.dpr + 0.25));
+      perfCool = 120;
+    }
+  }
+
   let dirty = true;
   // папір: процедурні волокна (колір + нормалі), без завантажень
   const ptx = makePaperTextures(256);
@@ -167,7 +224,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=6");
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=7");
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -276,8 +333,12 @@ async function boot() {
     W = window.innerWidth;
     H = window.innerHeight;
     mobile = W < 700;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75));
+    perf.dprMax = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+    if (!perf.t0) { perf.dpr = perf.dprMax; perf.t0 = 1; }
+    perf.dpr = Math.min(perf.dpr, perf.dprMax);
+    renderer.setPixelRatio(perf.dpr);
     renderer.setSize(W, H, false);
+    if (composer) composer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     visH = 2 * 16 * Math.tan(MathUtils.degToRad(15));
@@ -420,13 +481,15 @@ async function boot() {
       setTimeout(() => title.classList.remove("is-flicker"), 800);
     }
   }
+  // тягнеться до шнурка: голова в профіль ліворуч і трохи вгору — дзьоб хапає шнурок над намистиною
+  const REACH_YAW = -0.25, REACH_HP = -0.42;
   function reachPose(k, t) {
     perchPose(t);
-    pose.headYaw *= 1 - k;
+    pose.headYaw = lerp(pose.headYaw, REACH_YAW, k);
     pose.headTilt *= 1 - k;
-    pose.pitch = PERCH_PITCH + 0.22 * k;
-    pose.headPitch = lerp(pose.headPitch, -0.15, k);
-    pose.squash = 1 + 0.05 * k;
+    pose.pitch = PERCH_PITCH + 0.12 * k;
+    pose.headPitch = lerp(pose.headPitch, REACH_HP, k);
+    pose.squash = 1 + 0.04 * k;
   }
   // місце посадки: на мобільному зсуваємо так, щоб дзьоб дотягувався до шнурка біля правого краю
   function perchSpot(sy) {
@@ -455,79 +518,99 @@ async function boot() {
     M.perchShift = MathUtils.clamp(shiftPx, -W * 0.5, W * 0.2);
   }
 
-  // траєкторія тримається нижче тексту й CTA, щоб не перекривати їх
-  const PATH = () => (mobile
-    ? { s: [-0.35 * W, 0.86 * H], c1: [0.25 * W, 1.0 * H], c2: [0.55 * W, 0.86 * H] }
-    : { s: [-0.2 * W, 0.82 * H], c1: [0.3 * W, 1.0 * H], c2: [0.66 * W, 0.72 * H] });
+  // ---------- інтро: стрибок справа на постамент ----------
+  // таймінг (с): вистрибує з-за правого краю на «підлогу» (низ екрана) -> присід -> стрибок на постамент ->
+  // посадка (squash/settle, хвіст балансує) -> заголовок (SplitText) -> шнурок, смик, лампа
+  const T = {
+    hopA: [0.12, 0.6], lookUp: [0.75, 1.15], crouch: [1.0, 1.3], jump: [1.3, 1.82], land: [1.82, 2.25],
+    title: 2.15, cord: 3.15, end: 5.3
+  };
+  const CORD_SHIFT = T.cord - 2.55;   // зсув старого таймінгу шнурка
+  const bump = (t, a, b) => Math.sin(seg(t, a, b) * Math.PI);
+  function introSpots(sy) {
+    const ps = perchSpot(sy);
+    const k = birdScale * unitPx();
+    const floorY = H - (mobile ? 4 : 6);
+    const x0 = W + REST.left * k + 24;
+    const xA = Math.min(W - REST.left * k * 0.25, ps.x + Math.max(REST.right * k * 0.9, W * (mobile ? 0.3 : 0.2)));
+    return { px: ps.x, py: ps.y, floorY, x0, xA };
+  }
   function introPose(t, now) {
     const sy = scrollY();
-    const ps = perchSpot(sy);
-    const px = ps.x, py = ps.y;
-    const appX = px - (mobile ? 0.18 : 0.05) * W, appY = py - (mobile ? 0.05 : 0.2) * H;
-    const fScale = birdScale * (mobile ? 0.42 : 0.46);
-    // 0–2.0 політ: помахи -> ковзання -> помахи
-    if (t < 2.0) {
-      const k = ease.io(seg(t, 0, 2.0));
-      const P = PATH();
-      const ax = bez(P.s[0], P.c1[0], P.c2[0], appX, k);
-      const ay = bez(P.s[1], P.c1[1], P.c2[1], appY, k);
-      const ay2 = bez(P.s[1], P.c1[1], P.c2[1], appY, Math.min(1, k + 0.01));
-      resetPose();
-      pose.scale = fScale;
-      pose.yaw = FACE_R + 0.08 * Math.sin(t * 1.3);
-      pose.roll = 0.62 + 0.1 * Math.sin(t * 2.0);
-      pose.pitch = MathUtils.clamp((ay - ay2) / (H * 0.012), -0.35, 0.45);
-      pose.fold = 1 - seg(t, 0, 0.22);
-      const glide = seg(t, 0.85, 1.05) * (1 - seg(t, 1.45, 1.65));
-      pose.amp = 1 - 0.9 * glide;
-      pose.phase = flapPhase(now, 10.5);
-      pose.dihedral = 0.1 + 0.12 * glide;
-      pose.legs = 0;
-      pose.tail = -0.05;
-      pose.headPitch = -pose.pitch * 0.7;
-      pose.headTilt = -0.3;
-      placeFeet(ax, ay);
-      return;
-    }
-    // 2.0–2.8 гальмування: крила широко, хвіст віялом, лапки вперед; розворот і посадка
-    if (t < 2.8) {
-      const k = seg(t, 2.0, 2.8);
-      const kk = ease.o(k);
-      resetPose();
-      pose.scale = lerp(fScale, birdScale, ease.i(k));
-      pose.yaw = lerp(FACE_R, perchFace() - Math.PI * 2, ease.io(seg(k, 0.0, 0.7)));
-      pose.roll = lerp(0.62, 0, ease.io(seg(k, 0, 0.5)));
-      pose.pitch = lerp(0.2, PERCH_PITCH, ease.o(seg(k, 0, 0.45))) + 0.25 * Math.sin(seg(k, 0.1, 0.8) * Math.PI);
-      const fl = Math.sin(seg(k, 0, 0.85) * Math.PI);
-      pose.spread = fl;
-      pose.fan = Math.sin(seg(k, 0, 0.95) * Math.PI);
-      pose.fold = ease.io(seg(k, 0.68, 1));
-      pose.amp = 0.45 * (1 - seg(k, 0.5, 0.75));
-      pose.phase = flapPhase(now, 15);
-      pose.dihedral = 0.35 * fl;
-      pose.legs = seg(k, 0.05, 0.4);
-      pose.legReach = 0.6 * (1 - seg(k, 0.6, 0.95));
-      pose.tail = -0.25 * fl;
-      pose.headPitch = -pose.pitch * 0.85;
-      pose.squash = 1 - 0.06 * Math.sin(seg(k, 0.82, 1) * Math.PI);
-      placeFeet(lerp(appX, px, kk), lerp(appY, py, kk));
-      return;
-    }
-    // 2.8–4.6 сидить, тягнеться до шнурка, смикає, відпускає
+    const S = introSpots(sy);
     perchPose(now);
-    const reach = seg(t, 3.0, 3.25) * (1 - seg(t, 3.6, 3.9));
-    const tug = Math.sin(seg(t, 3.3, 3.6) * Math.PI);
+    let fx, fy, grounded = 1;
+    const [a0, a1] = T.hopA, [j0, j1] = T.jump;
+    if (t < j0) {
+      // підскок із-за краю на «підлогу»
+      const k = seg(t, a0, a1);
+      fx = lerp(S.x0, S.xA, ease.o(k) * 0.35 + k * 0.65);
+      fy = S.floorY - 4 * (mobile ? 0.05 : 0.07) * H * k * (1 - k);
+      grounded = k > 0 && k < 1 ? 0 : 1;
+      const air = k > 0 && k < 1 ? 1 : 0;
+      pose.pitch = PERCH_PITCH - 0.22 * bump(t, a0, a1) + 0.1 * bump(t, a1, a1 + 0.22);
+      pose.squash = 1 - 0.1 * bump(t, a1, a1 + 0.2) - 0.05 * bump(t, a0 - 0.1, a0) + 0.04 * air * bump(t, a0, a1);
+      pose.tail = -0.18 * bump(t, a0, a1) + 0.14 * bump(t, a1, a1 + 0.3);
+      pose.balance = 0.6 * bump(t, a0, a1 + 0.1);
+      pose.legs = 1 - 0.35 * air;
+      // оглядається на постамент і присідає перед стрибком
+      const look = smooth(seg(t, T.lookUp[0], T.lookUp[1]));
+      pose.headPitch += 0.3 * look;
+      pose.headYaw = lerp(pose.headYaw, 0.12, look);
+      const cr = smooth(seg(t, T.crouch[0], T.crouch[1]));
+      pose.squash -= 0.12 * cr;
+      pose.pitch += 0.16 * cr;
+      pose.tail -= 0.1 * cr;
+      pose.legReach = -0.2 * cr;
+    } else if (t < j1) {
+      // стрибок: параболічна дуга, крила трохи розкриті для рівноваги, хвіст кермує, лапки підібрані й виносяться вперед
+      const k = seg(t, j0, j1);
+      const peak = Math.max(0.08 * H, (S.floorY - S.py) * 0.35);
+      fx = lerp(S.xA, S.px, k * 0.85 + ease.io(k) * 0.15);
+      fy = lerp(S.floorY, S.py, k) - 4 * peak * k * (1 - k);
+      grounded = 0;
+      pose.pitch = PERCH_PITCH + 0.16 * (1 - smooth(seg(k, 0, 0.18))) - 0.32 * bump(k, 0.1, 0.85) + 0.1 * smooth(seg(k, 0.75, 1));
+      pose.squash = 1 - 0.12 * (1 - smooth(seg(k, 0, 0.12))) + 0.07 * bump(k, 0.08, 0.5);
+      pose.balance = smooth(seg(k, 0.02, 0.25));
+      pose.tail = -0.22 * bump(k, 0, 0.6) + 0.24 * smooth(seg(k, 0.55, 1));
+      pose.legs = 1 - 0.7 * bump(k, 0.05, 0.75);
+      pose.legReach = 0.45 * smooth(seg(k, 0.6, 0.95));
+      pose.headPitch += 0.3 * (1 - smooth(seg(k, 0, 0.5))) - 0.1 * bump(k, 0.3, 0.9);
+      pose.headYaw = 0.12 * (1 - smooth(seg(k, 0, 0.4)));
+    } else {
+      // посадка й затухання
+      const [l0, l1] = T.land;
+      fx = S.px;
+      fy = S.py;
+      const k = seg(t, l0, l1);
+      const dmp = Math.exp(-4.5 * k);
+      pose.squash = 1 - 0.13 * bump(t, l0, l0 + 0.18) + 0.035 * bump(t, l0 + 0.16, l0 + 0.36) - 0.01 * bump(t, l0 + 0.34, l1);
+      pose.pitch = PERCH_PITCH + 0.1 * (1 - smooth(k)) + 0.14 * bump(t, l0, l0 + 0.3) * dmp;
+      pose.balance = 1 - smooth(seg(t, l0, l0 + 0.38));
+      pose.tail = 0.24 * (1 - smooth(seg(t, l0, l0 + 0.15))) * 1 + 0.18 * Math.sin(seg(t, l0, l1 + 0.3) * Math.PI * 3) * Math.exp(-3.5 * seg(t, l0, l1 + 0.3));
+      pose.legReach = 0.45 * (1 - smooth(seg(t, l0, l0 + 0.12)));
+      pose.headPitch -= 0.12 * bump(t, l0, l0 + 0.35);
+    }
+    // шнурок: тягнеться, смикає, відпускає
+    const c = CORD_SHIFT;
+    const reach = seg(t, 3.0 + c, 3.25 + c) * (1 - seg(t, 3.6 + c, 3.9 + c));
+    const tug = Math.sin(seg(t, 3.3 + c, 3.6 + c) * Math.PI);
     if (reach > 0) {
+      const keep = { tail: pose.tail };
       reachPose(ease.io(reach), now);
+      pose.tail = keep.tail;
       pose.pitch -= 0.12 * tug;
       pose.headPitch -= 0.35 * tug;
       pose.squash -= 0.06 * tug;
     }
-    placeFeet(px, py);
+    pose.scale = birdScale;
+    placeFeet(fx, fy);
+    return grounded;
   }
 
   function updateCord(t) {
-    if (!live || t < 2.55 || t > 4.6) {
+    const c = CORD_SHIFT;
+    if (!live || t < 2.55 + c || t > 4.6 + c) {
       cord.visible = bead.visible = false;
       return;
     }
@@ -537,18 +620,33 @@ async function boot() {
     const cg = cordGeom();
     const restY = cg.y + 0.05 * birdScale;
     let beadY;
-    if (t < 3.05) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, 2.55, 3.05)));
-    else if (t < 3.6) {
+    if (t < 3.05 + c) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, 2.55 + c, 3.05 + c)));
+    else if (t < 3.6 + c) {
       bird.beakWorld(v);
-      const grab = seg(t, 3.05, 3.28);
-      beadY = lerp(restY, v.y + 0.04, grab);
-    } else if (t < 4.05) beadY = lerp(restY - 0.12 * birdScale, restY, ease.el(seg(t, 3.6, 4.05)));
-    else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, 4.05, 4.6)));
+      const grab = seg(t, 3.05 + c, 3.28 + c);
+      beadY = lerp(restY, v.y - 0.02 * birdScale, grab);
+    } else if (t < 4.05 + c) beadY = lerp(restY - 0.12 * birdScale, restY, ease.el(seg(t, 3.6 + c, 4.05 + c)));
+    else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, 4.05 + c, 4.6 + c)));
     const bx = cg.x;
     cord.position.set(bx, topY, 0.4);
     cord.scale.y = Math.max(0.001, topY - beadY);
     bead.position.set(bx, beadY - 0.1, 0.4);
     bead.rotation.y = t * 2;
+  }
+
+  // ---------- камера: легкий «кінематографічний» рух навколо точки постаменту ----------
+  // точка постаменту лишається на місці екрана, тож DOM-розкладка (літера, текст) не «пливе»
+  const camRig = { dolly: 0, yaw: 0 };
+  const camA = new Vector3(), camO = new Vector3();
+  function applyCamera() {
+    const sy = scrollY();
+    const ps = perchSpot(sy);
+    camA.set(wx(ps.x), wy(ps.y), 0);
+    camO.set(0, 0, 16).sub(camA).multiplyScalar(1 + camRig.dolly);
+    camO.applyAxisAngle(AXY, camRig.yaw);
+    camera.position.copy(camA).add(camO);
+    camera.quaternion.setFromAxisAngle(AXY, camRig.yaw);
+    camera.updateMatrixWorld();
   }
 
   // ---------- скрол-історія ----------
@@ -780,11 +878,11 @@ async function boot() {
 
   function render(now) {
     if (dead) return;
+    pose.time = now;
     const s = scrollY();
     let grounded = 1;
     if (live && !intro.done) {
-      introPose(intro.t, now);
-      grounded = intro.t > 2.6 ? 1 : 0;
+      grounded = introPose(intro.t, now);
       updateCord(intro.t);
     } else if (live) {
       cord.visible = bead.visible = false;
@@ -827,18 +925,26 @@ async function boot() {
       shadow.scale.set(sc, sc * 0.18, 1);
       shadow.material.opacity = 0.7 * grounded;
     } else shadow.visible = false;
-    renderer.render(scene, camera);
+    applyCamera();
+    if (composer && fxOn) composer.render(); else renderer.render(scene, camera);
   }
 
   function tick() {
-    if (dead) return;
+    if (dead || capture) return;
     const now = performance.now() / 1000;
     if (live && lastNow) {
       frames++;
+      perfSample((now - lastNow) * 1000);
       if (frames > 8 && frames <= 40) slowAcc += now - lastNow;
       if (frames === 40 && !forced && slowAcc / 32 > 0.045) {
-        giveUp();
-        return;
+        // спершу пробуємо без постобробки й з DPR 1, і лише потім — статичний постер
+        if (fxOn || perf.dpr > 1) {
+          fxOn = false; perf.fx = false; setDpr(1);
+          frames = 8; slowAcc = 0;
+        } else {
+          giveUp();
+          return;
+        }
       }
     }
     lastNow = now;
@@ -868,6 +974,33 @@ async function boot() {
   measure();
   let tl = null;
 
+  // ---------- кадрова зйомка (?k3d=capture): віртуальний годинник крок за кроком ----------
+  let vt = 0, capBase = 0;
+  if (capture) {
+    gsap.ticker.remove(gsap.updateRoot);
+    capBase = gsap.ticker.time;
+  }
+
+  // ---------- плавний скрол: Lenis + ScrollTrigger на одному тікері GSAP ----------
+  let lenis = null;
+  if (live) {
+    try {
+      lenis = new Lenis({ autoRaf: false, lerp: 0.085, smoothWheel: true, anchors: true, allowNestedScroll: true });
+      lenis.on("scroll", ScrollTrigger.update);
+      if (!capture) {
+        gsap.ticker.add((t) => lenis.raf(t * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+      // меню блокує прокрутку body — тоді зупиняємо Lenis
+      new MutationObserver(() => {
+        if (body.classList.contains("nav-locked")) lenis.stop(); else lenis.start();
+      }).observe(body, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {
+      console.warn("[k3d] lenis off", e);
+      lenis = null;
+    }
+  }
+
   if (live) {
     st = ScrollTrigger.create({
       trigger: stage,
@@ -879,15 +1012,39 @@ async function boot() {
       invalidateOnRefresh: true
     });
 
+    // заголовок: прихований CSS до посадки, потім SplitText — слова виринають із масок рядків
+    let split = null;
+    try {
+      split = SplitText.create(title, { type: "lines,words", mask: "lines", aria: "auto" });
+      gsap.set(split.words, { yPercent: 115, opacity: 0, rotate: 3 });
+    } catch (e) { split = null; }
+    title.classList.add("is-in");
+    let titleDone = false;
+    const titleShown = () => {
+      if (titleDone) return;
+      titleDone = true;
+      if (split) { split.revert(); split = null; }
+      gsap.set(title, { clearProps: "opacity" });
+    };
+    const revealTitle = () => (split
+      ? gsap.to(split.words, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.95, ease: "film", stagger: 0.055, onComplete: titleShown })
+      : gsap.from(title, { opacity: 0, y: 14, duration: 0.8, ease: "film", onComplete: titleShown }));
+
     const finishIntro = () => {
       intro.done = true;
+      titleShown();
       lightUp();
       if (skipBtn) skipBtn.hidden = true;
       removeSkipListeners();
     };
     tl = gsap.timeline({ onComplete: finishIntro });
-    tl.to(intro, { t: 4.6, duration: 4.6, ease: "none" });
-    tl.call(lightUp, null, 3.45);
+    tl.to(intro, { t: T.end, duration: T.end, ease: "none" }, 0);
+    tl.add(revealTitle(), T.title);
+    tl.call(lightUp, null, 3.45 + CORD_SHIFT);
+    // камера: повільний наїзд разом зі стрибком, легкий push-in на посадці й повернення в нуль
+    tl.fromTo(camRig, { dolly: 0.07, yaw: 0.04 }, { dolly: 0, yaw: 0, duration: T.jump[1], ease: "filmIO" }, 0);
+    tl.to(camRig, { dolly: -0.03, duration: 0.45, ease: "film" }, T.land[0] - 0.04);
+    tl.to(camRig, { dolly: 0, duration: 1.6, ease: "filmIO" }, T.land[0] + 0.7);
 
     const skip = () => {
       if (intro.done) return;
@@ -920,6 +1077,31 @@ async function boot() {
     window.addEventListener("scroll", () => { dirty = true; }, { passive: true });
   }
 
+  if (capture) {
+    const seenA = new WeakSet();
+    const freeze = (dtMs) => {
+      for (const a of document.getAnimations()) {
+        if (!seenA.has(a)) { seenA.add(a); a.pause(); }
+        else if (dtMs) a.currentTime = (a.currentTime || 0) + dtMs;
+      }
+    };
+    window.__k3dCap = {
+      step(dt = 1 / 30) {
+        vt += dt;
+        const t = capBase + vt;
+        freeze(dt * 1000);
+        gsap.updateRoot(t);
+        if (lenis) lenis.raf(t * 1000);
+        ScrollTrigger.update();
+        render(t);
+        freeze(0);
+        return vt;
+      },
+      scroll(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo(0, y); },
+      time: () => vt
+    };
+  }
+
   // пауза поза кадром
   const watched = [hero, stage ? stage.closest("[data-k3d-story]") || stage : null].filter(Boolean);
   const seen = new Map();
@@ -940,7 +1122,7 @@ async function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, skip: () => tl && tl.progress(1) };
+  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => tl && tl.progress(1) };
 }
 
 boot().catch((err) => {
