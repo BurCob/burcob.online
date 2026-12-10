@@ -3,7 +3,7 @@
   "private": true,
   "description": "Збірка GLB-моделі кобчика: AI-модель + Blender-риг (rig_ai_kestrel.py) -> gltf-transform (meshopt + quantize) -> assets/k3d/kestrel.glb",
   "scripts": {
-    "compress": "gltf-transform optimize out/kestrel-raw.glb ../../assets/k3d/kestrel.glb --compress meshopt --texture-compress false --simplify false --weld false --join false --instance false --palette false --flatten false --prune true --resample true"
+    "compress": "gltf-transform webp out/kestrel-raw.glb out/kestrel-webp.glb --quality 82 && gltf-transform optimize out/kestrel-webp.glb ../../assets/k3d/kestrel.glb --compress meshopt --texture-compress false --simplify false --weld false --join false --instance false --palette false --flatten false --prune true --resample true"
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.2.1"

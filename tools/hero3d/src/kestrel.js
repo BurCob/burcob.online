@@ -3,7 +3,7 @@
 // apply(pose) -> корінь (x, y, yaw, pitch, roll, scale, squash) + ваги кліпів і кістки.
 import {
   Group, Object3D, Vector3, Quaternion, Matrix4, AnimationMixer, LoopRepeat,
-  MeshStandardMaterial, DoubleSide, Box3
+  MeshStandardMaterial, MeshPhysicalMaterial, DoubleSide, Box3, Color
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -16,7 +16,7 @@ const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), AZ = new Vector3(0, 
 const HEAD_FWD = new Vector3(Math.cos(PB), -Math.sin(PB), 0);
 const HEAD_UP = new Vector3(Math.sin(PB), Math.cos(PB), 0);
 
-export async function loadKestrel(url) {
+export async function loadKestrel(url, opts = {}) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(url);
@@ -37,7 +37,12 @@ export async function loadKestrel(url) {
   mesh.frustumCulled = false;
   // оригінальна текстура моделі; папір матовий, крила — тонкі листи (DoubleSide)
   const map = mesh.material.map;
-  const mat = addRim(new MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, side: DoubleSide, envMapIntensity: 0.8 }), 0.06);
+  // v10: «преміальний папір» — м'який sheen (оксамитовий відблиск на скоса) і теплий контровий обідок
+  map.anisotropy = 8;
+  // на слабких пристроях (мобільний) sheen вимкнено: стандартний матеріал дешевший, обідок лишається
+  const base = { map, roughness: 0.82, metalness: 0, side: DoubleSide, envMapIntensity: 0.8 };
+  const mat = addRim(opts.sheen === false ? new MeshStandardMaterial(base)
+    : new MeshPhysicalMaterial({ ...base, sheen: 0.22, sheenRoughness: 0.38, sheenColor: new Color(0xfff4e6) }), 0.08, true);
   mesh.material = mat;
   mesh.castShadow = true;
   mesh.receiveShadow = true;

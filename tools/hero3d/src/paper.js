@@ -96,11 +96,13 @@ export class Builder {
   }
 }
 
-export function addRim(mat, strength = 0.32) {
+export function addRim(mat, strength = 0.32, lit = false) {
+  // lit: обідок сильніший згори (світло «з-за спини» падає на верхні краї пір'я), знизу майже нуль
   mat.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace(
       "#include <opaque_fragment>",
       `float rimK = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.6);
+       ${lit ? "rimK *= 0.35 + 0.65 * clamp(normal.y * 0.5 + 0.5, 0.0, 1.0);" : ""}
        outgoingLight += vec3(1.0, 0.93, 0.82) * rimK * ${strength.toFixed(2)};
        #include <opaque_fragment>`
     );

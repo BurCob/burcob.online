@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BLENDER="${BLENDER:-blender}"
 mkdir -p out
-"$BLENDER" -b --factory-startup -P rig_ai_kestrel.py -- --in assets-src/kestrel-ai.glb --glb out/kestrel-raw.glb
+"$BLENDER" -b --factory-startup -P rig_ai_kestrel.py -- --in assets-src/kestrel-ai.glb --glb out/kestrel-raw.glb --tex 2048
 npm run -s compress
 if [[ "${1:-}" == "--poster" ]]; then
   # статичний постер (фолбек без WebGL / reduced motion): Cycles, прозорий фон, та сама поза, що в спокої на сайті

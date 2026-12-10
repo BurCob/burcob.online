@@ -256,11 +256,11 @@ async function boot() {
   {
     const pm = new PMREMGenerator(renderer);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.55;
+    scene.environmentIntensity = 0.5;
     pm.dispose();
   }
-  const hemi = new HemisphereLight(0xfff4ea, 0x8a6a58, 0.55);
-  const key = new DirectionalLight(0xfff3e6, 2.3);
+  const hemi = new HemisphereLight(0xfff4ea, 0x806050, 0.5);
+  const key = new DirectionalLight(0xfff1e2, 2.6);
   key.position.set(-5, 7, 6);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -268,7 +268,7 @@ async function boot() {
   key.shadow.bias = -0.0004;
   const fill = new DirectionalLight(0xffe2cc, 0.55);
   fill.position.set(6, 1, 5);
-  const rim = new DirectionalLight(0xfff6ec, 1.1);
+  const rim = new DirectionalLight(0xffe9d2, 1.6);
   rim.position.set(3, 5, -7);
   scene.add(hemi, key, key.target, fill, rim);
   const KEY_DIR = key.position.clone().normalize().multiplyScalar(12);
@@ -330,7 +330,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=9");
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=10", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -364,7 +364,15 @@ async function boot() {
   scene.add(blockShadow);
 
   // шнурок-вимикач
-  const cordMat = new MeshStandardMaterial({ color: "#3b2a20", roughness: 0.7 });
+  // v10: верх шнурка м'яко розчиняється (альфа-градієнт), тож він «виходить» з-за верхнього краю, а не стирчить біля меню
+  const cordFade = (() => {
+    const c = document.createElement("canvas"); c.width = 4; c.height = 128;
+    const g = c.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, "#000"); gr.addColorStop(0.3, "#000"); gr.addColorStop(0.72, "#fff"); gr.addColorStop(1, "#fff");
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 128);
+    return new CanvasTexture(c);
+  })();
+  const cordMat = new MeshStandardMaterial({ color: "#3b2a20", roughness: 0.7, alphaMap: cordFade, transparent: true, depthWrite: false });
   const cordGeo = new CylinderGeometry(0.014, 0.014, 1, 6);
   cordGeo.translate(0, -0.5, 0);
   const cord = new Mesh(cordGeo, cordMat);
@@ -491,8 +499,16 @@ async function boot() {
     // k — пікселів на одиницю моделі; обмеження: маківка нижче topLimit, хвіст і постамент — у кадрі
     const kTop = Math.max(120, perchVp - topLimit) / upU;
     const kBot = downU > 0.01 ? Math.max(60, H - perchVp - (mobile ? 8 : 14)) / (downU * 1.1) : Infinity;
-    const kRight = Math.max(80, W - M.perchX - (mobile ? 8 : 16)) / (REST.right * 1.06);
-    const kLeft = Math.max(60, M.perchX - 8) / (REST.left * 1.06);
+    // мобільний: запас більший — у 3/4-ракурсі хвіст ближче до камери й у перспективі виглядає довшим
+    // мобільний (v10): трохи зсуваємо постамент ліворуч, щоб птах був більшим і не торкався правого краю
+    M.perchShift = 0;
+    if (mobile) {
+      const kW = (W - 22) / (REST.left * 1.06 + REST.right * 1.2);
+      M.perchShift = MathUtils.clamp(11 + REST.left * 1.06 * kW - M.perchX, -W * 0.1, 0);
+    }
+    const px0 = M.perchX + M.perchShift;
+    const kRight = Math.max(80, W - px0 - (mobile ? 12 : 16)) / (REST.right * (mobile ? 1.2 : 1.06));
+    const kLeft = Math.max(60, px0 - 8) / (REST.left * 1.06);
     const kMax = (mobile ? H * 0.66 : H * 0.68) / REST.h;
     // десктоп: дзьоб/груди не заходять на заголовок і лід
     const kText = mobile ? Infinity : Math.max(60, M.perchX - textRight() - 20) / (REST.left * 1.04);
@@ -610,7 +626,7 @@ async function boot() {
   }
   // шнурок висить у проміжку між текстом і птахом; птах дістає його коротким стрибком уліво-вгору
   // (хапає у верхній точці, вагою тягне шнурок униз і повертається на постамент)
-  const LEAP = { c: 0.28, l: 0.26 };
+  const LEAP = { c: 0.3, l: 0.3 };   // v10: довший (1.4 с), з довшим присіданням і м'якою посадкою
   function leapHead(k) {
     pose.headYaw = lerp(pose.headYaw, REACH_YAW, k);
     pose.headTilt *= 1 - k;
@@ -629,8 +645,8 @@ async function boot() {
     bird.beakWorld(v);
     const beakPx = (v.x / visW + 0.5) * W;
     // ціль — ~45% проміжку від правого краю тексту до дзьоба (на мобільному — трохи вліво від дзьоба)
-    const target = mobile ? beakPx - W * 0.1 : lerp(textRight() + 24, beakPx, 0.45);
-    const D = MathUtils.clamp(beakPx - target, W * 0.03, mobile ? W * 0.14 : W * 0.16);
+    const target = mobile ? Math.max(beakPx - W * 0.09, W * 0.07) : lerp(textRight() + 24, beakPx, 0.45);
+    const D = MathUtils.clamp(beakPx - target, mobile ? 0 : W * 0.03, mobile ? W * 0.14 : W * 0.16);
     const lift = (mobile ? 0.035 : 0.05) * H;
     // поза у верхній точці стрибка
     perchPose(0);
@@ -646,8 +662,7 @@ async function boot() {
   }
   const blockPx = () => BLOCK_H * birdScale * unitPx();
   function fitMobilePerch() {
-    M.perchShift = 0;
-    return;
+    return;   // зсув на мобільному рахує measure()
     reachPose(1, 0);
     placeFeet(M.perchX, M.perchY);
     bird.beakWorld(v);
@@ -662,8 +677,8 @@ async function boot() {
   // два смики тілом -> лампа розігрівається, текст змінюється; відпустив, крок назад, задоволений нахил голови.
   const T = {
     hop1: [0.12, 0.82], hop2: [1.08, 2.0],
-    cordDrop: [2.4, 2.95], leap: [3.1, 4.15], tug2: [4.25, 4.6], swap: 3.95, release: [4.65, 4.85],
-    retract: [4.75, 5.45], end: 6.6
+    cordDrop: [2.4, 2.95], leap: [3.1, 4.5], tug2: [4.62, 5.0], swap: 4.25, release: [5.05, 5.27],
+    retract: [5.15, 5.9], end: 7.0
   };
   function introSpots(sy) {
     const ps = perchSpot(sy);
@@ -681,9 +696,9 @@ async function boot() {
     [2.55, -0.12, 0.22, 0.0],      // помітив шнурок
     [2.95, -0.05, 0.1, 0.22],      // придивляється (нахил)
     [3.3, -0.2, 0.3, 0.0],         // ціль — намистина
-    [4.85, -0.05, 0.05, 0.0],      // відпустив
-    [5.45, 0.1, 0.02, -0.3],       // задоволений нахил
-    [6.1, -0.04, 0.0, 0.0]
+    [5.25, -0.05, 0.05, 0.0],      // відпустив
+    [5.85, 0.1, 0.02, -0.3],       // задоволений нахил
+    [6.5, -0.04, 0.0, 0.0]
   ];
   function introPose(t, now) {
     const sy = scrollY();
@@ -725,7 +740,7 @@ async function boot() {
     if (t >= T.leap[0] && t <= T.release[1] + 0.3) {
       const G = leapGeom();
       const u = seg(t, T.leap[0], T.leap[1]);
-      const g = hopShape(u, { ...LEAP, twitch: 1.2 });
+      const g = hopShape(u, { ...LEAP, twitch: 0.7 });
       const k = g.air;
       const out = Math.sin(Math.PI * Math.min(1, k));
       if (u > 0 && u < 1) {
@@ -749,13 +764,12 @@ async function boot() {
     return grounded;
   }
 
-  const headerEl = $(".site-header");
   const actionsEl = $(".k3d-actions", hero);
   function cordTopPx(sy) {
     // десктоп — з-під шапки; мобільний — з-під кнопок, щоб шнурок не перетинав текст і CTA
     if (mobile && actionsEl) return actionsEl.getBoundingClientRect().bottom + 10;
-    const hb = headerEl ? headerEl.getBoundingClientRect().bottom : 0;
-    return Math.max(M.heroTop - sy, hb);
+    // десктоп: від самого верху вікна; верхня частина розчиняється (cordFade) ще до рівня шапки
+    return Math.max(M.heroTop - sy, 0) - 12;
   }
   const tGrab = () => T.leap[0] + (LEAP.c + 0.5 * (1 - LEAP.c - LEAP.l)) * (T.leap[1] - T.leap[0]);
   function updateCord(t) {

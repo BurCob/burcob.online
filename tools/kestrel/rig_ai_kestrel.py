@@ -14,6 +14,9 @@ def opt(name, default=None):
 SRC = opt("--in", "assets-src/kestrel-ai.glb")
 OUT = opt("--glb", "out/kestrel-raw.glb")
 TEX = int(opt("--tex", "1024"))
+TEXQ = int(opt("--texq", "86"))
+WN = float(opt("--wn", "0.1"))       # мінімальна «назовнішність» нормалі грані крила
+WELD = float(opt("--weld", "0.006"))       # зварювання копії крила
 PB = 0.72            # нахил тіла, коли сидить (== PB у kestrel.js і PERCH_PITCH у hero3d.js)
 LENGTH = 2.7         # довжина птаха (дзьоб—хвіст) у bind-позі, одиниці сцени
 
@@ -45,12 +48,16 @@ wing_faces = {1: [], -1: []}
 for f in bm.faces:
     c = f.calc_center_median(); n = f.normal
     for s in (1, -1):
-        if c.y * s > 0.03 and n.y * s > -0.15 and inside(c.x, c.z):
+        if c.y * s > 0.03 and n.y * s > WN and inside(c.x, c.z):
             wing_faces[s].append(f)
 for s in (1, -1):
     res = bmesh.ops.duplicate(bm, geom=wing_faces[s])
     nv = [g for g in res["geom"] if isinstance(g, bmesh.types.BMVert)]
     nf = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)]
+    # v10: зварюємо копію (окремі «острівці» генерованого меша), щоб при розкритті не з'являлись щілини
+    if WELD > 0:
+        bmesh.ops.remove_doubles(bm, verts=nv, dist=WELD)
+        nv = [v for v in nv if v.is_valid]; nf = [f for f in nf if f.is_valid]
     # трохи назовні, щоб у спокої копія лежала поверх оригіналу без z-fighting
     for v in nv:
         nn = Vector()
@@ -141,7 +148,7 @@ def clean_perch():
         c = f.calc_center_median()
         if c.z > ztop - 0.012 and abs(f.normal.z) < 0.5 and f not in bad: bad.append(f)
     bmesh.ops.delete(bmp, geom=bad, context="FACES")
-    res = bmesh.ops.holes_fill(bmp, edges=bmp.edges, sides=64)
+    res = bmesh.ops.holes_fill(bmp, edges=bmp.edges, sides=0)
     # нові грані беруть UV найближчої «чистої» грані верху
     def brown(f):
         r, g, b_ = col(f)
@@ -166,6 +173,20 @@ def clean_perch():
         g = min(good2, key=lambda q: (q.calc_center_median() - c).length)
         guv = sum((l[uv].uv for l in g.loops), Vector((0, 0))) / len(g.loops)
         for l in f.loops: l[uv].uv = guv
+    # v10: темні плями/залишки пальців на верхній грані — теж на UV найближчої чистої грані
+    def darkish(f):
+        r, g, b_ = col(f)
+        return max(r, g, b_) < 0.3 or yel_any(f)
+    good3 = [f for f in bmp.faces if f.calc_center_median().z > zplane - 0.015 and f.normal.z > 0.85 and brown(f) and not darkish(f)]
+    nre = 0
+    for f in bmp.faces:
+        c = f.calc_center_median()
+        if c.z > zplane - 0.015 and f.normal.z > 0.6 and darkish(f) and good3:
+            g = min(good3, key=lambda q: (q.calc_center_median() - c).length)
+            guv = sum((l[uv].uv for l in g.loops), Vector((0, 0))) / len(g.loops)
+            for l in f.loops: l[uv].uv = guv
+            nre += 1
+    print("perch top recoloured", nre)
     bmp.to_mesh(pm); bmp.free()
     print("perch spikes flattened", len(hit), "plane", round(zplane, 4))
     print("perch cleaned", len(bad), "filled", len(res["faces"]))
@@ -428,7 +449,7 @@ if OUT:
     bpy.ops.export_scene.gltf(
         filepath=OUT, export_format="GLB", export_animations=True, export_animation_mode="ACTIONS",
         export_force_sampling=True, export_frame_step=1, export_skins=True, export_def_bones=True,
-        export_normals=True, export_texcoords=True, export_image_format="WEBP", export_image_quality=86,
+        export_normals=True, export_texcoords=True, export_image_format="WEBP", export_image_quality=TEXQ,
         export_optimize_animation_size=True, export_optimize_animation_keep_anim_armature=False, export_anim_slide_to_zero=True, export_reset_pose_bones=True,
         export_yup=True, export_apply=False, export_materials="EXPORT", export_extras=True, export_attributes=False)
     print("exported", OUT, os.path.getsize(OUT))
