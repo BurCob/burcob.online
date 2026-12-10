@@ -2762,8 +2762,12 @@ h2 {
    3D-hero «кобчик» (прототип): шапка, сцена, історія послуг
    ===================================================================== */
 :root {
-  --k3d-bg: #f4caa0;
-  --k3d-big: #efbb8b;
+  --k3d-bg: #f7f1e8;
+  --k3d-big: #ebdfcd;
+  --k3d-blob-a: rgba(244, 196, 150, 0.55);
+  --k3d-blob-b: rgba(31, 111, 107, 0.1);
+  --k3d-blob-c: rgba(255, 252, 246, 0.9);
+  --k3d-hl-bg: rgba(244, 190, 140, 0.55);
   --k3d-ink: #24160f;
   --k3d-dim: #87573a;
   --k3d-glow: rgba(255, 214, 150, 0.85);
@@ -2772,7 +2776,11 @@ h2 {
 
 :root[data-theme="dark"] {
   --k3d-bg: #22150e;
-  --k3d-big: #2f1d13;
+  --k3d-big: #33221a;
+  --k3d-blob-a: rgba(255, 150, 70, 0.14);
+  --k3d-blob-b: rgba(60, 160, 150, 0.1);
+  --k3d-blob-c: rgba(255, 220, 180, 0.05);
+  --k3d-hl-bg: rgba(255, 176, 136, 0.18);
   --k3d-ink: #fff1de;
   --k3d-dim: #8f705c;
   --k3d-glow: rgba(255, 170, 90, 0.32);
@@ -2937,7 +2945,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   z-index: 0;
   background: url("/assets/k3d/paper.webp") 0 0 / 256px 256px;
   mix-blend-mode: multiply;
-  opacity: 0.55;
+  opacity: 0.32;
   pointer-events: none;
 }
 
@@ -2953,12 +2961,53 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   pointer-events: none;
 }
 
+/* молочний фон із м'якими розфокусованими плямами (бокех), щоб птах і текст «виступали» */
+.k3d-bg::before,
+.k3d-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(56px);
+  will-change: transform;
+}
+
+.k3d-bg::before {
+  right: -8%;
+  top: 6%;
+  width: 62vw;
+  height: 62vw;
+  max-width: 900px;
+  max-height: 900px;
+  background: radial-gradient(closest-side, var(--k3d-blob-a), transparent 72%);
+  animation: k3d-drift-a 26s ease-in-out infinite alternate;
+}
+
+.k3d-bg::after {
+  left: -14%;
+  bottom: -18%;
+  width: 70vw;
+  height: 54vw;
+  background:
+    radial-gradient(closest-side at 35% 45%, var(--k3d-blob-c), transparent 70%),
+    radial-gradient(closest-side at 70% 60%, var(--k3d-blob-b), transparent 75%);
+  animation: k3d-drift-b 32s ease-in-out infinite alternate;
+}
+
+@keyframes k3d-drift-a {
+  to { transform: translate(-3vw, 2vw) scale(1.06); }
+}
+
+@keyframes k3d-drift-b {
+  to { transform: translate(3vw, -2vw) scale(1.04); }
+}
+
 .k3d-bigtype {
   position: absolute;
   left: 50%;
   bottom: -0.14em;
   transform: translate(calc(-50% - var(--k3d-shift, 0px)), calc(-1 * var(--k3d-lift, 0px)));
   color: var(--k3d-big);
+  filter: blur(3px);
   font-size: clamp(120px, 24vw, 380px);
   font-weight: 800;
   letter-spacing: -0.065em;
@@ -2975,7 +3024,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   height: 90%;
   background: radial-gradient(closest-side, var(--k3d-glow), transparent 75%);
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transition: opacity 1.8s cubic-bezier(0.3, 0, 0.2, 1);
 }
 
 .k3d.is-lit .k3d-glow,
@@ -2992,7 +3041,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
 .k3d-title {
   max-width: 10.5em;
   color: var(--k3d-ink);
-  font-size: clamp(36px, 4.7vw, 74px);
+  font-size: clamp(36px, 5.1vw, 82px);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.03;
@@ -3019,15 +3068,13 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   bottom: 0.06em;
   height: 0.3em;
   border-radius: 3px;
-  background: color-mix(in srgb, #fff3e2 70%, transparent);
+  background: var(--k3d-hl-bg);
   transform: rotate(-1.2deg) scaleX(1);
   transform-origin: left;
-  transition: transform 0.5s ease 0.1s;
+  transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-:root[data-theme="dark"] .k3d-hl::before {
-  background: rgba(255, 176, 136, 0.18);
-}
+
 
 .k3d-sub {
   max-width: 34em;
@@ -3140,17 +3187,32 @@ html.lenis body {
   overflow: clip;
 }
 
-.k3d-live .k3d-title:not(.is-lit) .k3d-hl {
+.k3d-hl {
+  transition: color 0.8s ease;
+}
+
+.k3d-live .k3d:not(.is-hl) .k3d-hl {
   color: inherit;
 }
 
-.k3d-live .k3d-title:not(.is-lit) .k3d-hl::before {
+.k3d-live .k3d:not(.is-hl) .k3d-hl::before {
   transform: rotate(-1.2deg) scaleX(0);
 }
 
 .k3d-title.is-lit {
   text-shadow: var(--k3d-text-glow);
-  transition: color 0.12s ease, text-shadow 0.4s ease;
+  transition: color 0.8s ease, text-shadow 1.4s ease;
+}
+
+.k3d-live .k3d-title.is-warm {
+  animation: k3d-warm 1.8s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes k3d-warm {
+  0% { text-shadow: none; }
+  32% { text-shadow: 0 0 10px rgba(255, 196, 120, 0.6), 0 0 26px rgba(255, 150, 70, 0.25); }
+  42% { text-shadow: 0 0 4px rgba(255, 196, 120, 0.25); }
+  100% { text-shadow: var(--k3d-text-glow); }
 }
 
 .k3d-title.is-lit {
