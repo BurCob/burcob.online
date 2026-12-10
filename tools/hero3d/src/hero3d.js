@@ -20,6 +20,11 @@ gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
 // «кіношні» криві: м'який старт і довгий хвіст
 CustomEase.create("film", "M0,0 C0.25,0.1 0.18,1 1,1");
 CustomEase.create("filmIO", "M0,0 C0.45,0 0.2,1 1,1");
+// органіка птаха: різкі «пташині» криві
+CustomEase.create("snapOut", "M0,0 C0.1,0.7 0.28,1 1,1");          // швидкий старт, жорстка зупинка
+CustomEase.create("snapIn", "M0,0 C0.62,0 0.9,0.35 1,1");           // набір перед поштовхом
+CustomEase.create("sacc", "M0,0 C0.16,0.92 0.3,1.13 0.52,1.05 C0.72,0.98 0.84,1 1,1"); // саккада голови з малим перельотом
+CustomEase.create("hopX", "M0,0 C0.22,0.28 0.6,0.92 1,1");          // горизонталь стрибка: майже рівномірно, гальмує на посадці
 const AXY = new Vector3(0, 1, 0);
 
 const docEl = document.documentElement;
@@ -37,6 +42,104 @@ const ease = {
   back: gsap.parseEase("back.out(2.2)"),
   el: gsap.parseEase("elastic.out(1, 0.35)")
 };
+
+const E = {
+  smooth: (t) => t * t * (3 - 2 * t), lin: (t) => t,
+  snapOut: gsap.parseEase("snapOut"), snapIn: gsap.parseEase("snapIn"), sacc: gsap.parseEase("sacc"),
+  hopX: gsap.parseEase("hopX"), o2: gsap.parseEase("power2.out"), i2: gsap.parseEase("power2.in"), io2: gsap.parseEase("power2.inOut")
+};
+// трек ключів [[t, v, ease]]: ease діє на відрізку, що закінчується цим ключем
+function track(keys) {
+  return (t) => {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      const k1 = keys[i];
+      if (t <= k1[0]) {
+        const k0 = keys[i - 1];
+        const u = (t - k0[0]) / ((k1[0] - k0[0]) || 1);
+        return k0[1] + (k1[1] - k0[1]) * (E[k1[2] || "smooth"])(u);
+      }
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+// Один стрибок обома лапами, u ∈ [0,1]: присід (0..c) -> політ (c..1-l) -> посадка (1-l..1).
+// Повертає зсуви пози; позицію рахує викликач за air ∈ [0,1].
+const HOP = { c: 0.26, l: 0.24 };
+function hopShape(u, opt = {}) {
+  const c = opt.c ?? HOP.c, l = opt.l ?? HOP.l;
+  const out = { air: 0, squash: 1, pitch: 0, tail: 0, legs: 1, legReach: 0, balance: 0, phase: 0 };
+  if (u <= 0) return out;
+  if (u >= 1) { out.air = 1; return out; }
+  if (u < c) {
+    const k = E.snapIn(u / c);
+    out.squash = 1 - 0.14 * k; out.pitch = 0.2 * k; out.tail = -0.16 * k; out.legReach = -0.25 * k;
+    out.phase = 0;
+  } else if (u < 1 - l) {
+    const k = (u - c) / (1 - l - c);
+    out.air = E.hopX(k);
+    out.phase = 1;
+    // поштовх: розтяг, потім компактна дуга; лапки підібрані, перед посадкою — вперед
+    out.squash = 1 + 0.08 * Math.max(0, 1 - k / 0.3) * Math.min(1, k / 0.06) - 0.02 * Math.sin(k * Math.PI);
+    out.pitch = 0.2 * (1 - E.snapOut(Math.min(1, k / 0.25))) - 0.16 * Math.sin(k * Math.PI) + 0.1 * E.i2(k);
+    out.tail = -0.16 * (1 - Math.min(1, k / 0.3)) + 0.2 * Math.sin(k * Math.PI);
+    out.legs = 1 - 0.55 * Math.sin(Math.min(1, k * 1.15) * Math.PI);
+    out.legReach = 0.4 * E.smooth(Math.max(0, (k - 0.55) / 0.45));
+    out.balance = 0.15 * Math.sin(k * Math.PI);
+  } else {
+    const k = (u - (1 - l)) / l;
+    out.air = 1;
+    out.phase = 2;
+    // посадка: швидкий squash, малий відскок, хвіст угору-вниз (противага), коротке «смикання» крил
+    out.squash = 1 - 0.12 * Math.sin(Math.min(1, k / 0.45) * Math.PI) * (k < 0.45 ? 1 : 0) + 0.025 * Math.sin(Math.max(0, (k - 0.45) / 0.55) * Math.PI);
+    out.pitch = 0.14 * Math.sin(Math.min(1, k / 0.6) * Math.PI);
+    out.tail = 0.26 * Math.sin(Math.min(1, k / 0.5) * Math.PI) - 0.08 * Math.sin(Math.max(0, (k - 0.5) / 0.5) * Math.PI);
+    out.legReach = 0.4 * (1 - E.snapOut(Math.min(1, k / 0.3)));
+    out.balance = 0.5 * Math.sin(Math.min(1, k / 0.7) * Math.PI) * (opt.twitch ?? 1);
+  }
+  return out;
+}
+// саккади голови: ключі [t, yaw, pitch, tilt]; перехід ~85 мс з малим перельотом, далі — нерухомо
+function saccade(keys, t, dur = 0.085) {
+  let i = 0;
+  while (i + 1 < keys.length && keys[i + 1][0] <= t) i++;
+  const cur = keys[i];
+  if (t < cur[0] || i === 0) return { yaw: cur[1], pitch: cur[2], tilt: cur[3] };
+  const prev = keys[i - 1];
+  const k = E.sacc(Math.min(1, (t - cur[0]) / dur));
+  return { yaw: prev[1] + (cur[1] - prev[1]) * k, pitch: prev[2] + (cur[2] - prev[2]) * k, tilt: prev[3] + (cur[3] - prev[3]) * k };
+}
+// розклад «живих» дрібниць у спокої (детермінований): фіксації голови, нахили, змах хвостом, струшування
+const IDLE = (() => {
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const heads = [[0, 0, 0, 0]], flicks = [], ruffles = [];
+  for (let t = 0.9; t < 300;) {
+    const cock = r() < 0.3;
+    heads.push([t, -0.32 + r() * 0.55, -0.1 + r() * 0.24, cock ? (r() < 0.5 ? -1 : 1) * (0.22 + r() * 0.16) : (r() - 0.5) * 0.08]);
+    t += 0.6 + r() * 1.7;
+  }
+  for (let t = 3.5; t < 300; t += 4.5 + r() * 5) flicks.push(t);
+  for (let t = 9; t < 300; t += 11 + r() * 8) ruffles.push(t);
+  return { heads, flicks, ruffles };
+})();
+function nearestPast(arr, t) {
+  let lo = 0, hi = arr.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m] <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans < 0 ? -1e9 : arr[ans];
+}
+function idleAt(t) {
+  const tt = ((t % 300) + 300) % 300;
+  let lo = 0, hi = IDLE.heads.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (IDLE.heads[m][0] <= tt) lo = m; else hi = m - 1; }
+  const h = saccade(IDLE.heads.slice(Math.max(0, lo - 1), lo + 1), tt);
+  const fl = tt - nearestPast(IDLE.flicks, tt);
+  const flick = fl < 0.22 ? Math.sin((fl / 0.22) * Math.PI) * (fl < 0.11 ? 1 : 0.6) : 0;
+  const rf = tt - nearestPast(IDLE.ruffles, tt);
+  const ruffle = rf < 0.42 ? Math.sin((rf / 0.42) * Math.PI) : 0;
+  const shake = rf < 0.42 ? Math.sin(rf * 2 * Math.PI * 9) * Math.exp(-rf * 6) : 0;
+  return { head: h, flick, ruffle, shake, breath: Math.sin(tt * 2.4) };
+}
 
 function bez(p0, p1, p2, p3, t) {
   const u = 1 - t;
@@ -174,7 +277,7 @@ async function boot() {
     try {
       composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType, alpha: true });
       composer.addPass(new RenderPass(scene, camera));
-      const bloom = new BloomEffect({ luminanceThreshold: 0.82, luminanceSmoothing: 0.2, intensity: 0.28, mipmapBlur: true, radius: 0.55 });
+      const bloom = new BloomEffect({ luminanceThreshold: 0.97, luminanceSmoothing: 0.05, intensity: 0.12, mipmapBlur: true, radius: 0.4 });
       const vign = new VignetteEffect({ offset: 0.32, darkness: 0.32 });
       const grain = new NoiseEffect({ blendFunction: BlendFunction.SOFT_LIGHT, premultiply: true });
       grain.blendMode.opacity.value = 0.18;
@@ -246,12 +349,13 @@ async function boot() {
 
   // тінь під лапками
   const shadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({
-    map: radialTexture([[0, "rgba(60,30,15,0.55)"], [0.55, "rgba(60,30,15,0.18)"], [1, "rgba(60,30,15,0)"]]),
+    // чорний колір: постобробка кодує sRGB уже премультипліковані значення, і будь-який інший відтінок світлішає
+    map: radialTexture([[0, "rgba(0,0,0,0.42)"], [0.5, "rgba(0,0,0,0.16)"], [1, "rgba(0,0,0,0)"]]),
     transparent: true, depthWrite: false
   }));
   scene.add(shadow);
   const blockShadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({
-    map: radialTexture([[0, "rgba(70,40,25,0.5)"], [0.5, "rgba(70,40,25,0.2)"], [1, "rgba(70,40,25,0)"]]),
+    map: radialTexture([[0, "rgba(0,0,0,0.5)"], [0.35, "rgba(0,0,0,0.3)"], [0.7, "rgba(0,0,0,0.08)"], [1, "rgba(0,0,0,0)"]]),
     transparent: true, depthWrite: false, toneMapped: false
   }));
   scene.add(blockShadow);
@@ -447,17 +551,25 @@ async function boot() {
     bird.apply(pose);
   }
 
+  // голову тримаємо стабільно у світі: компенсуємо нахил/крен тіла (як справжні птахи)
+  function headWorld(yaw, pitch, tilt, lock = 0.92) {
+    pose.headPitch = -PERCH_PITCH - 0.05 + pitch - (pose.pitch - PERCH_PITCH) * lock;
+    pose.headYaw = yaw;
+    pose.headTilt = tilt - pose.roll * lock;
+  }
   function perchPoseRaw(t) {
     resetPose();
     pose.yaw = perchFace();
     pose.pitch = PERCH_PITCH;
     pose.fold = 1;
     pose.legs = 1;
-    pose.squash = 1 + Math.sin(t * 2.1) * 0.01;
-    pose.headPitch = -PERCH_PITCH - 0.05 + Math.sin(t * 0.9 + 0.5) * 0.05;
-    pose.headYaw = Math.sin(t * 0.6) * 0.1 + Math.sin(t * 1.7) * 0.03;
-    pose.headTilt = Math.sin(t * 0.47 + 1) * 0.08;
-    pose.tail = Math.sin(t * 1.1) * 0.03;
+    const id = idleAt(t);
+    // дихання ледь помітне; струшування — короткий «тремор» пір'я; змах хвостом
+    pose.squash = 1 + id.breath * 0.006 + 0.035 * id.ruffle;
+    pose.roll = 0.05 * id.shake;
+    pose.pitch += 0.03 * id.ruffle;
+    pose.tail = 0.22 * id.flick + 0.06 * id.shake;
+    headWorld(id.head.yaw, id.head.pitch, id.head.tilt + 0.08 * id.shake);
   }
   function perchPose(t) {
     perchPoseRaw(t);
@@ -518,90 +630,86 @@ async function boot() {
     M.perchShift = MathUtils.clamp(shiftPx, -W * 0.5, W * 0.2);
   }
 
-  // ---------- інтро: стрибок справа на постамент ----------
-  // таймінг (с): вистрибує з-за правого краю на «підлогу» (низ екрана) -> присід -> стрибок на постамент ->
-  // посадка (squash/settle, хвіст балансує) -> заголовок (SplitText) -> шнурок, смик, лампа
+  // ---------- інтро: два короткі стрибки справа на постамент ----------
+  // таймінг (с). Стрибок 1: з-за правого краю на «підлогу» (низ екрана); коротка пауза; стрибок 2: на постамент.
   const T = {
-    hopA: [0.12, 0.6], lookUp: [0.75, 1.15], crouch: [1.0, 1.3], jump: [1.3, 1.82], land: [1.82, 2.25],
-    title: 2.15, cord: 3.15, end: 5.3
+    hop1: [0.08, 0.5], hop2: [0.62, 1.08],
+    cordDrop: [1.75, 2.2], snap: 2.3, grab: [2.4, 2.56], tug1: [2.6, 2.8], tug2: [2.86, 3.06], release: [3.1, 3.24],
+    cock: 3.42, retract: [3.45, 3.95], swap: 2.98, end: 4.3
   };
-  const CORD_SHIFT = T.cord - 2.55;   // зсув старого таймінгу шнурка
-  const bump = (t, a, b) => Math.sin(seg(t, a, b) * Math.PI);
   function introSpots(sy) {
     const ps = perchSpot(sy);
     const k = birdScale * unitPx();
     const floorY = H - (mobile ? 4 : 6);
-    const x0 = W + REST.left * k + 24;
-    const xA = Math.min(W - REST.left * k * 0.25, ps.x + Math.max(REST.right * k * 0.9, W * (mobile ? 0.3 : 0.2)));
+    const x0 = W + REST.left * k + 30;
+    // на підлозі — правіше постаменту, але так, щоб голова й більша частина тіла були в кадрі
+    const xA = Math.min(W - REST.left * k * 0.2 - 30, ps.x + Math.max(REST.right * k * 0.75, W * (mobile ? 0.28 : 0.17)));
     return { px: ps.x, py: ps.y, floorY, x0, xA };
   }
+  // голова в інтро: фіксації (саккади) — на постамент, у камеру, на шнурок, «задоволений» нахил
+  const INTRO_HEAD = [
+    [0, 0.05, 0.02, 0],
+    [0.52, -0.18, 0.2, 0.05],      // зиркнув на постамент
+    [1.16, 0.15, 0.0, 0.0],        // сів — глянув у бік глядача
+    [1.5, -0.1, 0.05, 0.28],       // нахил голови
+    [1.85, -0.2, 0.28, 0.0],       // помітив шнурок
+    [3.24, -0.05, 0.05, 0.0],      // відпустив
+    [3.42, 0.08, 0.02, -0.32],     // задоволений нахил
+    [3.95, -0.05, 0.0, 0.0]
+  ];
   function introPose(t, now) {
     const sy = scrollY();
     const S = introSpots(sy);
-    perchPose(now);
-    let fx, fy, grounded = 1;
-    const [a0, a1] = T.hopA, [j0, j1] = T.jump;
-    if (t < j0) {
-      // підскок із-за краю на «підлогу»
-      const k = seg(t, a0, a1);
-      fx = lerp(S.x0, S.xA, ease.o(k) * 0.35 + k * 0.65);
-      fy = S.floorY - 4 * (mobile ? 0.05 : 0.07) * H * k * (1 - k);
-      grounded = k > 0 && k < 1 ? 0 : 1;
-      const air = k > 0 && k < 1 ? 1 : 0;
-      pose.pitch = PERCH_PITCH - 0.22 * bump(t, a0, a1) + 0.1 * bump(t, a1, a1 + 0.22);
-      pose.squash = 1 - 0.1 * bump(t, a1, a1 + 0.2) - 0.05 * bump(t, a0 - 0.1, a0) + 0.04 * air * bump(t, a0, a1);
-      pose.tail = -0.18 * bump(t, a0, a1) + 0.14 * bump(t, a1, a1 + 0.3);
-      pose.balance = 0.6 * bump(t, a0, a1 + 0.1);
-      pose.legs = 1 - 0.35 * air;
-      // оглядається на постамент і присідає перед стрибком
-      const look = smooth(seg(t, T.lookUp[0], T.lookUp[1]));
-      pose.headPitch += 0.3 * look;
-      pose.headYaw = lerp(pose.headYaw, 0.12, look);
-      const cr = smooth(seg(t, T.crouch[0], T.crouch[1]));
-      pose.squash -= 0.12 * cr;
-      pose.pitch += 0.16 * cr;
-      pose.tail -= 0.1 * cr;
-      pose.legReach = -0.2 * cr;
-    } else if (t < j1) {
-      // стрибок: параболічна дуга, крила трохи розкриті для рівноваги, хвіст кермує, лапки підібрані й виносяться вперед
-      const k = seg(t, j0, j1);
-      const peak = Math.max(0.08 * H, (S.floorY - S.py) * 0.35);
-      fx = lerp(S.xA, S.px, k * 0.85 + ease.io(k) * 0.15);
-      fy = lerp(S.floorY, S.py, k) - 4 * peak * k * (1 - k);
-      grounded = 0;
-      pose.pitch = PERCH_PITCH + 0.16 * (1 - smooth(seg(k, 0, 0.18))) - 0.32 * bump(k, 0.1, 0.85) + 0.1 * smooth(seg(k, 0.75, 1));
-      pose.squash = 1 - 0.12 * (1 - smooth(seg(k, 0, 0.12))) + 0.07 * bump(k, 0.08, 0.5);
-      pose.balance = smooth(seg(k, 0.02, 0.25));
-      pose.tail = -0.22 * bump(k, 0, 0.6) + 0.24 * smooth(seg(k, 0.55, 1));
-      pose.legs = 1 - 0.7 * bump(k, 0.05, 0.75);
-      pose.legReach = 0.45 * smooth(seg(k, 0.6, 0.95));
-      pose.headPitch += 0.3 * (1 - smooth(seg(k, 0, 0.5))) - 0.1 * bump(k, 0.3, 0.9);
-      pose.headYaw = 0.12 * (1 - smooth(seg(k, 0, 0.4)));
+    resetPose();
+    pose.yaw = perchFace();
+    pose.pitch = PERCH_PITCH;
+    pose.fold = 1;
+    pose.legs = 1;
+    let fx, fy, grounded = 1, hs = null;
+    const [a0, a1] = T.hop1, [b0, b1] = T.hop2;
+    if (t < b0) {
+      const u = seg(t, a0, a1);
+      hs = hopShape(u, { c: 0.12, twitch: 0.4 });           // присід за кадром — короткий
+      fx = lerp(S.x0, S.xA, hs.air);
+      fy = S.floorY - 4 * 0.035 * H * hs.air * (1 - hs.air) * (hs.phase === 1 ? 1 : 0);
+      grounded = hs.phase === 1 ? 0 : 1;
     } else {
-      // посадка й затухання
-      const [l0, l1] = T.land;
-      fx = S.px;
-      fy = S.py;
-      const k = seg(t, l0, l1);
-      const dmp = Math.exp(-4.5 * k);
-      pose.squash = 1 - 0.13 * bump(t, l0, l0 + 0.18) + 0.035 * bump(t, l0 + 0.16, l0 + 0.36) - 0.01 * bump(t, l0 + 0.34, l1);
-      pose.pitch = PERCH_PITCH + 0.1 * (1 - smooth(k)) + 0.14 * bump(t, l0, l0 + 0.3) * dmp;
-      pose.balance = 1 - smooth(seg(t, l0, l0 + 0.38));
-      pose.tail = 0.24 * (1 - smooth(seg(t, l0, l0 + 0.15))) * 1 + 0.18 * Math.sin(seg(t, l0, l1 + 0.3) * Math.PI * 3) * Math.exp(-3.5 * seg(t, l0, l1 + 0.3));
-      pose.legReach = 0.45 * (1 - smooth(seg(t, l0, l0 + 0.12)));
-      pose.headPitch -= 0.12 * bump(t, l0, l0 + 0.35);
+      const u = seg(t, b0, b1);
+      hs = hopShape(u, { c: 0.27, l: 0.2 });
+      const rise = S.floorY - S.py;
+      const peak = Math.max(0.035 * H, rise * 0.12);
+      // низька щільна дуга з вершиною біля постаменту
+      const k = hs.air;
+      fx = lerp(S.xA, S.px, k);
+      fy = lerp(S.floorY, S.py, E.o2(k)) - 4 * peak * k * (1 - k) * (hs.phase === 1 ? 1 : 0);
+      grounded = hs.phase === 1 ? 0 : 1;
     }
-    // шнурок: тягнеться, смикає, відпускає
-    const c = CORD_SHIFT;
-    const reach = seg(t, 3.0 + c, 3.25 + c) * (1 - seg(t, 3.6 + c, 3.9 + c));
-    const tug = Math.sin(seg(t, 3.3 + c, 3.6 + c) * Math.PI);
-    if (reach > 0) {
-      const keep = { tail: pose.tail };
-      reachPose(ease.io(reach), now);
-      pose.tail = keep.tail;
-      pose.pitch -= 0.12 * tug;
-      pose.headPitch -= 0.35 * tug;
-      pose.squash -= 0.06 * tug;
+    pose.squash = hs.squash;
+    pose.pitch += hs.pitch;
+    pose.tail = hs.tail;
+    pose.legs = hs.legs;
+    pose.legReach = hs.legReach;
+    pose.balance = hs.balance;
+    // після посадки — життя в спокої (дихання, змах хвостом)
+    if (t > b1) {
+      const id = idleAt(now);
+      pose.squash *= 1 + id.breath * 0.006;
+    }
+    // шнурок: різкий поворот голови до шнурка (саккада), клюв-хап, два смики тілом, відпустив
+    const grab = E.snapOut(seg(t, T.grab[0], T.grab[1])) * (1 - E.snapOut(seg(t, T.release[0], T.release[1])));
+    const tug = Math.sin(seg(t, T.tug1[0], T.tug1[1]) * Math.PI) + 0.9 * Math.sin(seg(t, T.tug2[0], T.tug2[1]) * Math.PI);
+    const h = saccade(INTRO_HEAD, t);
+    headWorld(h.yaw, h.pitch, h.tilt);
+    if (grab > 0) {
+      pose.headYaw = lerp(pose.headYaw, REACH_YAW, grab);
+      pose.headTilt *= 1 - grab;
+      pose.headPitch = lerp(pose.headPitch, REACH_HP, grab);
+      pose.pitch += 0.1 * grab;
+      // смик: тіло просідає й нахиляється, голова тягне вниз; хвіст — противага
+      pose.pitch -= 0.14 * tug;
+      pose.headPitch -= 0.3 * tug;
+      pose.squash -= 0.07 * tug;
+      pose.tail += 0.12 * tug;
     }
     pose.scale = birdScale;
     placeFeet(fx, fy);
@@ -609,8 +717,7 @@ async function boot() {
   }
 
   function updateCord(t) {
-    const c = CORD_SHIFT;
-    if (!live || t < 2.55 + c || t > 4.6 + c) {
+    if (!live || t < T.cordDrop[0] || t > T.retract[1]) {
       cord.visible = bead.visible = false;
       return;
     }
@@ -620,13 +727,14 @@ async function boot() {
     const cg = cordGeom();
     const restY = cg.y + 0.05 * birdScale;
     let beadY;
-    if (t < 3.05 + c) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, 2.55 + c, 3.05 + c)));
-    else if (t < 3.6 + c) {
+    if (t < T.grab[0]) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, T.cordDrop[0], T.cordDrop[1])));
+    else if (t < T.release[0]) {
+      // у дзьобі: намистина висить під дзьобом і ходить разом із ним
       bird.beakWorld(v);
-      const grab = seg(t, 3.05 + c, 3.28 + c);
-      beadY = lerp(restY, v.y - 0.02 * birdScale, grab);
-    } else if (t < 4.05 + c) beadY = lerp(restY - 0.12 * birdScale, restY, ease.el(seg(t, 3.6 + c, 4.05 + c)));
-    else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, 4.05 + c, 4.6 + c)));
+      const g = E.snapOut(seg(t, T.grab[0], T.grab[1]));
+      beadY = lerp(restY, v.y - 0.02 * birdScale, g);
+    } else if (t < T.retract[0] + 0.15) beadY = lerp(restY - 0.14 * birdScale, restY, ease.el(seg(t, T.release[0], T.retract[0] + 0.15)));
+    else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, T.retract[0] + 0.15, T.retract[1])));
     const bx = cg.x;
     cord.position.set(bx, topY, 0.4);
     cord.scale.y = Math.max(0.001, topY - beadY);
@@ -695,20 +803,23 @@ async function boot() {
     pose.legs = 1;
     const to = tileSpot(i, s);
     const from = i > 0 ? tileSpot(i - 1, s) : to;
-    const hop = i > 0 ? seg(l, 0.12, 0.5) : 1;
+    const hop = i > 0 ? seg(l, 0.1, 0.48) : 1;
     if (hop < 1) {
-      const k = ease.io(hop);
-      const lift = Math.sin(k * Math.PI) * (mobile ? 0.05 : 0.07) * H;
-      pose.yaw = to.x < from.x ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, Math.sin(k * Math.PI) * 0.9);
-      const fl = Math.sin(k * Math.PI);
-      pose.fold = 1 - smooth(seg(k, 0, 0.14)) * (1 - smooth(seg(k, 0.86, 1)));
-      pose.amp = 1;
-      pose.phase = flapPhase(now, 14);
-      pose.pitch = lerp(PERCH_PITCH, 0.15, Math.min(1, fl * 1.3));
-      pose.roll = 0.45 * fl;
-      pose.headPitch = -pose.pitch * 0.85;
-      pose.fan = 0.6 * fl;
-      pose.legs = 1 - 0.6 * fl;
+      // короткий стрибок обома лапами між плитками (крила складені)
+      const hs = hopShape(hop, { c: 0.22, l: 0.22, twitch: 0.5 });
+      const k = hs.air;
+      const lift = 4 * (mobile ? 0.035 : 0.045) * H * k * (1 - k) * (hs.phase === 1 ? 1 : 0);
+      const right = to.x > from.x + 4;
+      // розворот у бік стрибка — різко під час присіду, назад — після посадки
+      const turn = right ? E.snapOut(seg(hop, 0.05, 0.24)) * (1 - E.snapOut(seg(hop, 0.84, 1))) : 0;
+      pose.yaw = lerp(FACE_L, Math.PI * 2 + FACE_R, turn);
+      pose.squash = hs.squash;
+      pose.pitch = PERCH_PITCH + hs.pitch;
+      pose.tail = hs.tail;
+      pose.legs = hs.legs;
+      pose.legReach = hs.legReach;
+      pose.balance = hs.balance;
+      headWorld(0, 0.05, 0);
       placeFeet(lerp(from.x, to.x, k), lerp(from.y, to.y, k) - lift);
       return 0;
     }
@@ -765,21 +876,31 @@ async function boot() {
       }
       coins.instanceMatrix.needsUpdate = true;
     }
-    // птах: летить до центру, кружляє й складається у вордмарк
-    const fly = ease.io(seg(f, 0.08, 0.34));
+    // птах: двома стрибками до центру (росте), потім крутиться й складається у вордмарк (крила складені)
+    const fly = seg(f, 0.08, 0.34);
     const spin = seg(f, 0.34, 0.62);
-    const px = lerp(last.x, cx, fly);
-    const py = lerp(last.y, bagY - bagH + 4, fly) - Math.sin(fly * Math.PI) * 0.12 * H;
-    pose.yaw = fly < 1 ? lerp(FACE_L, Math.PI * 2 + FACE_R, fly) + spin * Math.PI * 4 : FACE_R + spin * Math.PI * 4 * ease.i(spin);
-    pose.fold = fly > 0 && fly < 1 ? 1 - Math.sin(fly * Math.PI) : spin > 0 ? 1 - Math.sin(spin * Math.PI) * 0.8 : 1;
-    pose.amp = 1;
-    pose.phase = flapPhase(now, 13);
-    pose.roll = 0.4 * Math.sin(fly * Math.PI);
-    pose.pitch = lerp(0.85, 0.25, Math.sin(fly * Math.PI)) + 0.3 * spin;
-    pose.headPitch = -pose.pitch * 0.8;
-    pose.legs = 1 - Math.sin(fly * Math.PI) * 0.8;
-    pose.scale = storyScale * lerp(1, 1.5, fly) * (1 - ease.i(spin));
-    pose.squash = 1 - 0.6 * ease.i(spin);
+    const n2 = fly < 0.5 ? 0 : 1;
+    const hu = fly < 0.5 ? fly / 0.5 : (fly - 0.5) / 0.5;
+    const hs = hopShape(fly > 0 && fly < 1 ? hu : fly >= 1 ? 1 : 0, { c: 0.22, l: 0.22, twitch: 0.5 });
+    const endX = cx, endY = bagY - bagH + 4;
+    const sx = lerp(last.x, endX, n2 * 0.5), sy2 = lerp(last.y, endY, n2 * 0.5);
+    const ex = lerp(last.x, endX, (n2 + 1) * 0.5), ey = lerp(last.y, endY, (n2 + 1) * 0.5);
+    const ka = fly >= 1 ? 1 : hs.air;
+    const lift = 4 * 0.06 * H * ka * (1 - ka) * (hs.phase === 1 ? 1 : 0);
+    const px = fly >= 1 ? endX : lerp(sx, ex, ka);
+    const py = (fly >= 1 ? endY : lerp(sy2, ey, ka)) - lift;
+    const toRight = endX > last.x;
+    const turn = toRight ? E.snapOut(seg(fly, 0, 0.1)) : 0;
+    pose.yaw = lerp(FACE_L, Math.PI * 2 + FACE_R, turn) + spin * Math.PI * 4 * ease.i(spin);
+    pose.fold = 1;
+    pose.squash = hs.squash * (1 - 0.6 * ease.i(spin));
+    pose.pitch = PERCH_PITCH + hs.pitch + 0.3 * spin;
+    pose.tail = hs.tail;
+    pose.legs = hs.legs;
+    pose.legReach = hs.legReach;
+    pose.balance = hs.balance + 0.25 * Math.sin(spin * Math.PI);
+    headWorld(0, 0.05, 0);
+    pose.scale = storyScale * lerp(1, 1.5, E.smooth(fly)) * (1 - ease.i(spin));
     bird.root.visible = pose.scale > 0.001;
     placeFeet(lerp(px, cx, spin), lerp(py, cy, ease.io(spin)));
     // конфеті
@@ -836,26 +957,34 @@ async function boot() {
       return 1;
     }
     if (s < pinStart) {
-      // переліт із «b» до першої плитки: злітає вгору-вбік, швидко меншає, потім знижується
+      // із постаменту до першої плитки — трьома стрибками, птах «віддаляється» (меншає)
       const k = seg(s, a0, pinStart);
       const to = tileSpot(0, s);
-      const kk = ease.io(k);
       resetPose();
-      pose.scale = lerp(birdScale, storyScale, ease.o(seg(k, 0, 0.5)));
-      const fl = Math.sin(Math.min(1, k * 1.02) * Math.PI);
-      const goingLeft = to.x < px;
-      pose.yaw = goingLeft ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, fl);
-      pose.fold = 1 - smooth(seg(k, 0, 0.1)) * (1 - smooth(seg(k, 0.88, 1)));
-      pose.amp = 1 - 0.7 * smooth(seg(k, 0.35, 0.5)) * (1 - smooth(seg(k, 0.62, 0.75)));
-      pose.phase = flapPhase(now, 11);
-      pose.pitch = lerp(PERCH_PITCH, 0.12, Math.min(1, fl * 2.2));
-      pose.roll = 0.45 * fl;
-      pose.headPitch = -pose.pitch * 0.85;
-      pose.fan = 0.5 * fl;
-      pose.legs = 1 - Math.min(1, fl * 2);
+      const N = 3;
+      const hi = Math.min(N - 1, Math.floor(k * N));
+      const hu = k * N - hi;
       const x1 = px + (mobile ? 0.1 : 0.04) * W, y1 = py - 0.38 * H;
       const x2 = to.x + (mobile ? 0.2 : 0.22) * W, y2 = to.y - 0.32 * H;
-      placeFeet(bez(px, x1, x2, to.x, kk), bez(py, y1, y2, to.y, kk));
+      const P = (q) => [bez(px, x1, x2, to.x, q), bez(py, y1, y2, to.y, q)];
+      const A = P(hi / N), B = P((hi + 1) / N);
+      const hs = hopShape(hu, { c: 0.2, l: 0.22, twitch: 0.5 });
+      const ka = hs.air;
+      const sc = lerp(birdScale, storyScale, E.io2(Math.min(1, (hi + ka) / N)));
+      const lift = 4 * 0.05 * H * (sc / birdScale) ** 0.5 * ka * (1 - ka) * (hs.phase === 1 ? 1 : 0);
+      pose.scale = sc;
+      const goingRight = B[0] > A[0] + 4;
+      const turn = goingRight ? E.snapOut(seg(hu, 0.04, 0.22)) * (1 - E.snapOut(seg(hu, 0.86, 1))) : 0;
+      pose.yaw = lerp(FACE_L, Math.PI * 2 + FACE_R, turn);
+      pose.fold = 1;
+      pose.squash = hs.squash;
+      pose.pitch = PERCH_PITCH + hs.pitch;
+      pose.tail = hs.tail;
+      pose.legs = hs.legs;
+      pose.legReach = hs.legReach;
+      pose.balance = hs.balance;
+      headWorld(0, 0.05, 0);
+      placeFeet(lerp(A[0], B[0], ka), lerp(A[1], B[1], ka) - lift);
       resetStage();
       return 0;
     }
@@ -901,8 +1030,9 @@ async function boot() {
       block.rotation.y = PERCH_L;
       block.visible = byp > -H * 0.2 && byp < H * 1.4;
       blockShadow.visible = block.visible;
-      blockShadow.position.set(wx(bxp) + BLOCK_R * bs * 0.25, wy(byp) + 0.01 * bs, -0.6);
-      blockShadow.scale.set(BLOCK_R * bs * 3.4, BLOCK_R * bs * 0.55, 1);
+      // м'яка темна контактна тінь під основою постаменту
+      blockShadow.position.set(wx(bxp) + BLOCK_R * bs * 0.12, wy(byp) - 0.012 * bs, -0.6);
+      blockShadow.scale.set(BLOCK_R * bs * 2.7, BLOCK_R * bs * 0.36, 1);
     }
     // тіні від ключового світла: вікно тіньової камери — довкола птаха
     {
@@ -1012,39 +1142,44 @@ async function boot() {
       invalidateOnRefresh: true
     });
 
-    // заголовок: прихований CSS до посадки, потім SplitText — слова виринають із масок рядків
-    let split = null;
-    try {
-      split = SplitText.create(title, { type: "lines,words", mask: "lines", aria: "auto" });
-      gsap.set(split.words, { yPercent: 115, opacity: 0, rotate: 3 });
-    } catch (e) { split = null; }
-    title.classList.add("is-in");
-    let titleDone = false;
-    const titleShown = () => {
-      if (titleDone) return;
-      titleDone = true;
-      if (split) { split.revert(); split = null; }
-      gsap.set(title, { clearProps: "opacity" });
+    // текст: спершу проблема (видно одразу), на смик шнурка лампа блимає й текст змінюється на рішення
+    const qEls = [...hero.querySelectorAll("[data-k3d-q]")], aEls = [...hero.querySelectorAll("[data-k3d-a]")];
+    let solved = false;
+    const solveNow = () => {
+      hero.classList.add("is-solved");
+      hero.classList.remove("is-swapping");
     };
-    const revealTitle = () => (split
-      ? gsap.to(split.words, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.95, ease: "film", stagger: 0.055, onComplete: titleShown })
-      : gsap.from(title, { opacity: 0, y: 14, duration: 0.8, ease: "film", onComplete: titleShown }));
+    const swapText = () => {
+      if (solved) return;
+      solved = true;
+      lightUp();
+      let sq = [], sa = [];
+      try {
+        sq = qEls.map((el) => SplitText.create(el, { type: "lines,words", mask: "lines" }));
+        sa = aEls.map((el) => SplitText.create(el, { type: "lines,words", mask: "lines" }));
+      } catch (e) { solveNow(); return; }
+      sa.forEach((sp) => gsap.set(sp.words, { yPercent: 115, opacity: 0 }));
+      hero.classList.add("is-swapping");
+      const tw = gsap.timeline({
+        onComplete: () => { solveNow(); sq.concat(sa).forEach((sp) => sp.revert()); }
+      });
+      sq.forEach((sp, n) => tw.to(sp.words, { yPercent: -115, opacity: 0, duration: 0.3, ease: "power3.in", stagger: 0.022 }, n * 0.06));
+      sa.forEach((sp, n) => tw.to(sp.words, { yPercent: 0, opacity: 1, duration: 0.75, ease: "film", stagger: 0.045 }, 0.32 + n * 0.14));
+    };
 
     const finishIntro = () => {
       intro.done = true;
-      titleShown();
-      lightUp();
+      if (!solved) { solved = true; lightUp(); solveNow(); }
       if (skipBtn) skipBtn.hidden = true;
       removeSkipListeners();
     };
     tl = gsap.timeline({ onComplete: finishIntro });
     tl.to(intro, { t: T.end, duration: T.end, ease: "none" }, 0);
-    tl.add(revealTitle(), T.title);
-    tl.call(lightUp, null, 3.45 + CORD_SHIFT);
-    // камера: повільний наїзд разом зі стрибком, легкий push-in на посадці й повернення в нуль
-    tl.fromTo(camRig, { dolly: 0.07, yaw: 0.04 }, { dolly: 0, yaw: 0, duration: T.jump[1], ease: "filmIO" }, 0);
-    tl.to(camRig, { dolly: -0.03, duration: 0.45, ease: "film" }, T.land[0] - 0.04);
-    tl.to(camRig, { dolly: 0, duration: 1.6, ease: "filmIO" }, T.land[0] + 0.7);
+    tl.call(swapText, null, T.swap);
+    // камера: повільний наїзд разом зі стрибками, легкий push-in на посадці й повернення в нуль
+    tl.fromTo(camRig, { dolly: 0.06, yaw: 0.035 }, { dolly: 0, yaw: 0, duration: T.hop2[1], ease: "filmIO" }, 0);
+    tl.to(camRig, { dolly: -0.025, duration: 0.35, ease: "film" }, T.hop2[1] - 0.12);
+    tl.to(camRig, { dolly: 0, duration: 1.4, ease: "filmIO" }, T.hop2[1] + 0.6);
 
     const skip = () => {
       if (intro.done) return;

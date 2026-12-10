@@ -3077,19 +3077,49 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   to { opacity: 1; transform: none; }
 }
 
-.k3d-live .k3d-title:not(.is-lit) {
-  color: var(--k3d-dim);
-  /* у живому режимі заголовок з'являється після посадки птаха (SplitText); запобіжник — показати за 6.5 с */
-  animation: k3d-autoshow 0.01s linear 6.5s both, k3d-autolight 0.01s linear 8s forwards;
+/* Текст «проблема -> рішення»: обидва варіанти в одній клітинці сітки (без зсуву розкладки).
+   Типово (без JS, reduced motion, без WebGL) видно рішення; у живому режимі спершу проблема,
+   на смик шнурка hero3d.js міняє їх (SplitText). Запобіжник — рішення само з'являється за 9 с. */
+.k3d-swap {
+  display: grid;
 }
 
-.k3d-live .k3d-title.is-in:not(.is-lit) {
-  animation: k3d-autolight 0.01s linear 8s forwards;
+.k3d-swap > .k3d-q,
+.k3d-swap > .k3d-a {
+  grid-area: 1 / 1;
+}
+
+.k3d-q {
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.k3d-live .k3d:not(.is-solved) .k3d-q {
+  opacity: 1;
+  pointer-events: auto;
+  user-select: auto;
+  animation: k3d-autohide 0.01s linear 9s forwards;
+}
+
+.k3d-live .k3d:not(.is-solved) .k3d-a {
+  opacity: 0;
+  pointer-events: none;
+  animation: k3d-autoshow 0.01s linear 9s forwards;
+}
+
+.k3d-live .k3d.is-swapping .k3d-q,
+.k3d-live .k3d.is-swapping .k3d-a {
+  opacity: 1;
+  animation: none;
 }
 
 @keyframes k3d-autoshow {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  to { opacity: 1; pointer-events: auto; }
+}
+
+@keyframes k3d-autohide {
+  to { opacity: 0; pointer-events: none; }
 }
 
 /* Lenis (плавний скрол) */
@@ -3462,8 +3492,7 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .k3d-copy > *,
-  .k3d-live .k3d-title:not(.is-lit) {
+  .k3d-copy > * {
     animation: none;
   }
 }
