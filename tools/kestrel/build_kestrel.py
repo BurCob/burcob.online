@@ -24,13 +24,13 @@ def lin(h):
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 C = {k: lin(v) for k, v in dict(
-    slate="#7d8a9c", slateD="#647184", slateL="#97a3b3", slateTop="#8794a6",
-    mous="#3c4553", cream="#f2e8d7", creamS="#e7d9c2", buff="#ecd3ae", buffD="#ddbb8c",
-    ruf="#bf6d48", ruf2="#ad5f3c", rufL="#cc7d58", rufD="#9c5232", spot="#33241f",
-    prim="#4f5c71", primL="#637087", sec="#525a68", pcov="#465061",
-    under="#b8aea3", underC="#e7d6be",
-    tail="#7b8899", tailU="#aab3bf", band="#2b2e35", tip="#f0e7d9",
-    beak="#6f7d91", beakD="#2d3037", cere="#e9b23c", ring="#eaa832", eye="#141213",
+    slate="#62728b", slateD="#4f5d73", slateL="#7f8da2", slateTop="#5a6981",
+    mous="#3d4656", cream="#ece3d5", creamS="#ded5c7", creamG="#d0c8bb", buff="#e8dccb", buffD="#d8c9b4",
+    ruf="#c27a55", ruf2="#b46d4a", rufL="#cd8763", rufD="#a5603f", spot="#3a3330",
+    prim="#56677f", primL="#6a7a92", sec="#5d6c82", pcov="#4f5e75",
+    under="#c9c2b8", underC="#e8dfd2",
+    tail="#64748c", tailU="#9aa5b4", band="#55647a", tip="#efe8dc",
+    beak="#7d8694", beakD="#33363d", cere="#e9c76a", ring="#dba63c", eye="#141213",
     glint="#fffaf0", leg="#e8b03b", talon="#2a2522", lid="#6f7c8f").items()}
 
 def jit(col, j=0.012):
@@ -38,7 +38,8 @@ def jit(col, j=0.012):
     return tuple(min(1, c * k) for c in col)
 
 # ---------------- накопичувач геометрії ----------------
-VP, VF, VW, VC = [], [], [], []      # позиція, позиція fold, ваги, колір (на вершину)
+VP, VF, VW, VC, VT = [], [], [], [], []
+TAG = ["body"]   # body | feather | panel — для запікання AO      # позиція, позиція fold, ваги, колір (на вершину)
 
 def W(*pairs):
     if len(pairs) == 1 and isinstance(pairs[0], str):
@@ -56,7 +57,7 @@ def tri(a, b, c, col, w, fa=None, fb=None, fc=None, n=None, j=0.012):
         return
     cc = jit(col, j)
     for p, f, ww in zip(ps, fs, ws):
-        VP.append(p.copy()); VF.append(f.copy()); VW.append(ww); VC.append(cc)
+        VP.append(p.copy()); VF.append(f.copy()); VW.append(ww); VC.append(cc); VT.append(TAG[0])
 
 def mirror_all(start):
     """Дзеркалить вершини [start:] в -Y (L->R) і додає як нові трикутники."""
@@ -67,7 +68,7 @@ def mirror_all(start):
             p = VP[k]; f = VF[k]
             VP.append(Vector((p.x, -p.y, p.z))); VF.append(Vector((f.x, -f.y, f.z)))
             VW.append(tuple((b.replace(".L", ".R") if b.endswith(".L") else b.replace("L", "R", 1) if b.startswith("tL") else b, w) for b, w in VW[k]))
-            VC.append(VC[k])
+            VC.append(VC[k]); VT.append(VT[k])
 
 def rotY(a):
     return Matrix.Rotation(a, 3, "Y")
@@ -88,12 +89,12 @@ def ring_pts(center, R, ry, top, bot, cz, phase, sq=0.82):
 
 BODY = [  # x, cz, ry, top, bot
     (-0.60, 0.035, 0.08, 0.05, 0.05),
-    (-0.47, 0.02, 0.18, 0.13, 0.19),
-    (-0.29, 0.0, 0.26, 0.175, 0.29),
-    (-0.07, -0.01, 0.295, 0.19, 0.32),
-    (0.15, 0.0, 0.305, 0.19, 0.345),
-    (0.35, 0.03, 0.265, 0.18, 0.3),
-    (0.49, 0.075, 0.19, 0.15, 0.2),
+    (-0.47, 0.03, 0.15, 0.12, 0.12),
+    (-0.29, 0.01, 0.22, 0.16, 0.215),
+    (-0.07, -0.01, 0.255, 0.175, 0.305),
+    (0.15, 0.0, 0.27, 0.18, 0.345),
+    (0.35, 0.03, 0.245, 0.17, 0.315),
+    (0.49, 0.075, 0.18, 0.145, 0.215),
 ]
 def body_at(x):
     if x <= BODY[0][0]: return BODY[0]
@@ -104,18 +105,18 @@ def body_at(x):
     return BODY[-1]
 
 N0 = Vector((0.49, 0, 0.075))
-HK = 1.25                                    # додатковий масштаб голови (v4)
-HCw = R_BW @ N0 + Vector((0.0, 0, 0.2))    # центр голови у світі «сидить»
+HK = 0.98                                   # додатковий масштаб голови (v4)
+HCw = R_BW @ N0 + Vector((-0.04, 0, 0.165))    # центр голови у світі «сидить»
 HC = R_WB @ HCw                              # ... у тілі
 RH = R_WB                                    # осі голови в тілі (голова рівна, коли сидить)
 HS = 1.2 * HK
-HEAD_SQ = 0.95                               # голова кругліша (1.0 — еліпс)
+HEAD_SQ = 0.8                               # голова кругліша (1.0 — еліпс)
 HEAD = [tuple(v * HS for v in r) for r in [  # hx, cz, ry, top, bot
-    (-0.13, 0.0, 0.118, 0.125, 0.12),
-    (-0.055, 0.012, 0.142, 0.158, 0.138),
-    (0.035, 0.004, 0.138, 0.152, 0.132),
-    (0.108, -0.008, 0.108, 0.118, 0.108),
-    (0.163, -0.014, 0.07, 0.084, 0.07),
+    (-0.15, 0.01, 0.098, 0.118, 0.105),
+    (-0.07, 0.012, 0.125, 0.15, 0.13),
+    (0.025, 0.0, 0.12, 0.136, 0.125),
+    (0.1, -0.012, 0.094, 0.1, 0.1),
+    (0.158, -0.02, 0.062, 0.068, 0.066),
 ]]
 BEAK = [tuple(v * HS for v in r) for r in [
     (0.172, -0.02, 0.048, 0.054, 0.048),
@@ -147,9 +148,9 @@ for k, t in enumerate((0.36, 0.7)):
     Rm = q.to_matrix()
     c0 = N0 + Vector((0.06, 0, 0)); c1 = H2B(Vector((hb[0] - 0.02, 0, 0)))
     cen = c0.lerp(c1, t) + Vector((0, 0, 0.012 * math.sin(t * math.pi)))
-    ry = 0.19 + (hb[2] - 0.19) * t - 0.012 * math.sin(t * math.pi)
-    top = 0.15 + (hb[3] - 0.15) * t
-    bot = 0.2 + (hb[4] - 0.2) * t - 0.01
+    ry = 0.17 + (hb[2] - 0.17) * t - 0.012 * math.sin(t * math.pi)
+    top = 0.14 + (hb[3] - 0.14) * t
+    bot = 0.19 + (hb[4] - 0.19) * t - 0.01
     rings.append((ring_pts(cen, Rm, ry, top, bot, 0.0, ((len(rings)) % 2) * 0.5), "neck%d" % k))
 for (hx, cz, ry, top, bot) in HEAD:
     rings.append((ring_pts(HC + RH @ Vector((hx, 0, 0)), RH, ry, top, bot, cz, (len(rings) % 2) * 0.5, HEAD_SQ), "head"))
@@ -174,13 +175,13 @@ def loft_color(kind_a, kind_b, cen, zn, ia):
         h = to_head(cen)
         if kind_a == "head":
             return C["cere"]
-        if h.x > 0.214: return C["beakD"]
+        if h.x > 0.232: return C["beakD"]
         if h.z < -0.045 + (h.x - 0.19) * -0.2 and zn < -0.3: return C["creamS"]
         return C["beak"]
     if kind_a.startswith("head") or kind_a.startswith("neck") or kind_b.startswith("head") or kind_b.startswith("neck"):
         h = to_head(cen)
         # корона/потилиця — сизі; горло, щоки — кремові
-        lim = 0.022 - 0.3 * max(0.0, h.x - 0.09) - 0.9 * max(0.0, -h.x - 0.01)
+        lim = 0.045 - 0.3 * max(0.0, h.x - 0.1) - 1.5 * max(0.0, 0.03 - h.x)
         if kind_a.startswith("neck") and not kind_b.startswith("head"):
             return C["slate"] if zn > -0.15 else C["cream"]
         if h.z > lim + 0.01:
@@ -192,6 +193,7 @@ def loft_color(kind_a, kind_b, cen, zn, ia):
         if x > 0.38 or x < -0.33: return C["slate"]
         return C["ruf"] if ia % 2 else C["ruf2"]
     if zn > 0.1:
+        if x > 0.3 and zn > 0.25: return C["slate"]
         return C["buff"] if x > -0.4 else C["slateL"]
     return C["cream"] if abs(cen.y) < 0.13 else C["creamS"]
 
@@ -229,7 +231,7 @@ for j in range(N):
 A, _ = rings[-1]
 bt = H2B(BEAK_TIP_H)
 for j in range(N):
-    tri(A[j], A[(j + 1) % N], bt, C["beakD"], W("head"), n=(A[j] + A[(j + 1) % N]) / 2 - H2B(Vector((0.25, 0, -0.04)) * HK))
+    tri(A[j], A[(j + 1) % N], bt, C["beak"] if j % 3 else C["beakD"], W("head"), n=(A[j] + A[(j + 1) % N]) / 2 - H2B(Vector((0.25, 0, -0.04)) * HK))
 
 # ---------------- поверхневі накладки ----------------
 def body_surf(x, th, off=0.008):
@@ -259,8 +261,8 @@ def teardrop(c, n, u, s, col, w):
         tri(p[0], p[i], p[i + 1], col, w, n=n, j=0.0)
 # (старі дрібні цятки на лофті прибрано у v4 — тепер вони на щитку)
 # ---------------- «щиток» грудей (v4): кілька великих кремових площин поверх лофту ----------------
-SH_X = [0.47, 0.2, -0.1, -0.36]
-SH_TH = [-8, -36, -62, -90, -118, -144, -172]
+SH_X = [0.47, 0.16, -0.14, -0.38]
+SH_TH = [-6, -24, -40, -56, -72, -90, -108, -124, -140, -156, -174]
 SH_OFF = [[0.012] * len(SH_TH) for _ in SH_X]
 def _sh_grid():
     G = []
@@ -292,17 +294,20 @@ for _ in range(6):
         if d < 0.006:
             for (i, j) in t3:
                 SH_OFF[i][j] += (0.006 - d) * 0.7
+for j in range(len(SH_TH)):
+    SH_OFF[0][j] = min(SH_OFF[0][j], 0.008)
 P_ = _sh_pts()
 SH_COLS = [C["cream"], C["creamS"], C["cream"], C["cream"], C["creamS"]]
 for k, t3 in enumerate(_sh_tris()):
     ps = [P_[i][j] for (i, j) in t3]
     cen = sum(ps, Vector()) / 3
     _, cz, *_ = body_at(cen.x)
-    col = C["buff"] if cen.x < -0.2 else SH_COLS[k % len(SH_COLS)]
+    jj = min(j for (i, j) in t3); par = (k % 2)
+    col = [C["cream"], C["creamS"], C["creamG"], C["cream"], C["creamS"]][(jj * 2 + par) % 5]
     tri(ps[0], ps[1], ps[2], col, [ring_w("body", p) for p in ps], n=cen - Vector((cen.x, 0, cz)), j=0.0)
 # дрібні темні краплі на щитку
 for k, t3 in enumerate(_sh_tris()):
-    if k % 3 == 1 or k % 5 == 0: continue
+    if k % 4 != 1 and k % 7 != 3: continue
     ps = [P_[i][j] for (i, j) in t3]
     cen = sum(ps, Vector()) / 3
     if cen.x > 0.4: continue
@@ -325,13 +330,13 @@ eu = (RH @ Vector((1, 0, 0))); eu = (eu - en * eu.dot(en)).normalized(); ev = en
 def disc(c, r, k=8, rot=0.0):
     return [c + (eu * math.cos(rot + 2 * math.pi * i / k) + ev * math.sin(rot + 2 * math.pi * i / k)) * r for i in range(k)]
 # кільце навколо ока (жовте)
-outer = disc(ec + en * 0.006 * HK, 0.047 * HK, 10); inner = disc(ec + en * 0.009 * HK, 0.037 * HK, 10)
+outer = disc(ec + en * 0.006 * HK, 0.041 * HK, 10); inner = disc(ec + en * 0.009 * HK, 0.035 * HK, 10)
 for i in range(10):
     a, b = outer[i], outer[(i + 1) % 10]; c_, d = inner[i], inner[(i + 1) % 10]
     tri(a, b, d, C["ring"], W("head"), n=en); tri(a, d, c_, C["ring"], W("head"), n=en)
 # око — темний гранований купол
 apex = ec + (en * 0.028 + eu * 0.004) * HK
-ring_e = disc(ec + en * 0.009 * HK, 0.038 * HK, 9)
+ring_e = disc(ec + en * 0.009 * HK, 0.036 * HK, 9)
 for i in range(9):
     tri(ring_e[i], ring_e[(i + 1) % 9], apex, C["eye"], W("head"), n=en, j=0.01)
 g0 = ec + (en * 0.034 + eu * 0.013 + ev * 0.018) * HK
@@ -339,7 +344,7 @@ tri(g0, g0 + (eu * 0.012 + ev * 0.004) * HK, g0 + (ev * 0.013 - eu * 0.002) * HK
 # повіка для моргання: стиснута в 30 разів, кістка lid.L розтягує її
 LID_S = 1 / 30.0
 lid_c = ec + en * 0.035 * HK
-lid = disc(lid_c, 0.048 * HK, 9, 0.2)
+lid = disc(lid_c, 0.04 * HK, 9, 0.2)
 for i in range(9):
     a = lid_c + (lid[i] - lid_c) * LID_S; b = lid_c + (lid[(i + 1) % 9] - lid_c) * LID_S
     tri(a, b, lid_c + en * 0.004 * LID_S, C["lid"], W("lid.L"), n=en)
@@ -353,7 +358,7 @@ b4, _ = head_surf(0.06, math.radians(26), 0.016)
 # темна смужка за оком
 # (прибрано у v4)
 # «вуса» — темна смуга з-під ока донизу
-M = [(0.08, -16, 0.036, -16), (0.072, -36, 0.038, -38), (0.064, -56, 0.042, -57), (0.056, -74, 0.05, -74)]
+M = [(0.085, -14, 0.03, -14), (0.08, -34, 0.032, -36), (0.07, -56, 0.038, -58), (0.062, -78, 0.046, -80)]
 mp = []
 for (hx1, t1, hx2, t2) in M:
     a, n1 = head_surf(hx1, math.radians(t1), 0.007); b, _ = head_surf(hx2, math.radians(t2), 0.007)
@@ -362,10 +367,10 @@ for (a, b, n1), (c_, d, _) in zip(mp, mp[1:]):
     tri(a, b, d, C["mous"], W("head"), n=n1); tri(a, d, c_, C["mous"], W("head"), n=n1)
 mirror_all(start_head)
 # чубчик на потилиці (паперовий загин, як на референсі)
-cr0, _ = head_surf(-0.02, math.radians(90), 0.002)
-crL, _ = head_surf(-0.1, math.radians(76), 0.002)
-crR, _ = head_surf(-0.1, math.radians(104), 0.002)
-crA = H2B(Vector((-0.18, 0, 0.215)) * HK)
+cr0, _ = head_surf(0.01, math.radians(90), 0.002)
+crL, _ = head_surf(-0.11, math.radians(58), 0.002)
+crR, _ = head_surf(-0.11, math.radians(122), 0.002)
+crA = H2B(Vector((-0.235, 0, 0.19)) * HK)
 tri(cr0, crL, crA, C["slateD"], W("head"), n=RH @ Vector((0, 1, 0.3)))
 tri(cr0, crA, crR, C["slateTop"], W("head"), n=RH @ Vector((0, -1, 0.3)))
 # підборіддя/нижня щелепа
@@ -436,6 +441,7 @@ S = Vector((0.24, 0.16, 0.13)); E = Vector((0.12, 0.6, 0.15)); WR = Vector((0.26
 BONES_WING = dict(sh=(S, E), fa=(E, WR), hd=(WR, HN))
 
 start_wing = len(VP)
+TAG[0] = "feather"
 PRIM_L = [0.66, 0.75, 0.85, 0.95, 1.04, 1.1, 1.06]
 PRIM_A = [27, 35, 43, 50, 57, 63, 69]
 PRIM_ROWS = [(0, 0.45), (0.22, 0.95), (0.62, 0.9), (0.88, 0.5), (1.0, 0.0)]
@@ -532,6 +538,7 @@ for i in range(2):
     tri(LH[i], LH[i + 1], MH[i + 1], C["underC"], ws, LHf[i], LHf[i + 1], MHf[i + 1], n=Vector((0, 0, -1)))
     tri(LH[i], MH[i + 1], MH[i], C["underC"], ws, LHf[i], MHf[i + 1], MHf[i], n=Vector((0, 0, -1)))
 
+TAG[0] = "panel"
 # ---------------- руда панель крила (v4) ----------------
 # Великі паперові площини: у складеному крилі — широкий «щит» на боці, як на референсі;
 # у розкритому — лягає поверх покривних (чисті площини замість дрібних пер).
@@ -601,7 +608,7 @@ for i in range(PC - 1):
             tri(po[0] - Vector((0, 0, 0.004)), po[1] - Vector((0, 0, 0.004)), po[2] - Vector((0, 0, 0.004)), C["underC"],
                 [panel_w(ii) for (ii, jj) in idx], pf[0] - Vector((0, 0.004, 0)), pf[1] - Vector((0, 0.004, 0)), pf[2] - Vector((0, 0.004, 0)), n=Vector((0, 0, -1)), j=0.0)
 # темні ромби на панелі (у параметрах сітки)
-PAN_SPOTS = [(0.55, 1.15), (1.15, 0.7), (1.35, 1.5), (1.9, 1.05), (2.15, 0.45), (2.45, 1.55), (2.8, 0.95), (3.25, 0.6), (3.35, 1.3), (0.75, 0.45), (1.75, 1.75)]
+PAN_SPOTS = [(0.55, 1.15), (1.15, 0.7), (1.35, 1.5), (1.9, 1.05), (2.15, 0.45), (2.45, 1.55), (2.8, 0.95), (3.25, 0.6), (3.35, 1.3), (0.75, 0.45), (1.75, 1.75), (2.95, 1.6)]
 for (cf, rf) in PAN_SPOTS:
     sc_ = 1.0 - 0.18 * cf / 4
     dc, dr = 0.15 * sc_, 0.1 * sc_
@@ -611,7 +618,36 @@ for (cf, rf) in PAN_SPOTS:
     ww = panel_w(int(round(cf)))
     tri(po[0], po[1], po[2], C["spot"], ww, pf[0], pf[1], pf[2], n=Vector((0, 0, 1)), j=0.0)
     tri(po[0], po[2], po[3], C["spot"], ww, pf[0], pf[2], pf[3], n=Vector((0, 0, 1)), j=0.0)
+
+# лінії згинів на панелі: тонкі темніші смужки вздовж внутрішніх ребер
+def _crease(a, b):
+    (c0, r0), (c1, r1) = a, b
+    if c1 == PC - 1 and c0 == PC - 1: return
+    po = [GO[r0][c0], GO[r1][c1]]; pf = [GF[r0][c0], GF[r1][c1]]
+    def strip(P, out, lift):
+        d = (P[1] - P[0]); L = d.length
+        if L < 1e-6: return None
+        side = d.cross(out).normalized() * 0.0035
+        t0, t1 = 0.04, 0.96
+        A = P[0] + d * t0; B = P[0] + d * t1
+        o = out * lift
+        return [A - side + o, B - side + o, B + side + o, A + side + o]
+    so = strip(po, Vector((0, 0, 1)), 0.0022); sf = strip(pf, Vector((0, 1, 0)), 0.0022)
+    if not so or not sf: return
+    ww = [panel_w(c0), panel_w(c1), panel_w(c1), panel_w(c0)]
+    tri(so[0], so[1], so[2], C["rufD"], [ww[0], ww[1], ww[2]], sf[0], sf[1], sf[2], n=Vector((0, 0, 1)), j=0.0)
+    tri(so[0], so[2], so[3], C["rufD"], [ww[0], ww[2], ww[3]], sf[0], sf[2], sf[3], n=Vector((0, 0, 1)), j=0.0)
+_edges = set()
+for i in range(PC - 1):
+    for j in range(PR - 1):
+        if (i + j) % 2 == 0: _edges.add(((i, j), (i + 1, j + 1)))
+        else: _edges.add(((i + 1, j), (i, j + 1)))
+        if j > 0: _edges.add(((i, j), (i + 1, j)))
+        if i > 0: _edges.add(((i, j), (i, j + 1)))
+for e in sorted(_edges):
+    _crease(*e)
 mirror_all(start_wing)
+TAG[0] = "body"
 
 # ---------------- хвіст ----------------
 TAIL_BASE = Vector((-0.5, 0, 0.012))
@@ -621,15 +657,15 @@ for k in (3, 2, 1, 0):   # зовнішні знизу, центральне —
     for sgn in ((1, -1) if k else (1,)):
         name = "tC" if k == 0 else ("tL%d" % k if sgn > 0 else "tR%d" % k)
         base = TAIL_BASE + Vector((0.01 * k, sgn * 0.02 * k, -0.014 * k))
-        ang = sgn * (2.2 * k)
+        ang = sgn * (1.3 * k)
         fo = frame_open(base, 0, 0.0)
         a = math.radians(ang)
         u = Vector((-math.cos(a), math.sin(a), -0.02)).normalized(); wv = Vector((0, 0, 1)); wv = (wv - u * wv.dot(u)).normalized()
-        roll = Matrix.Rotation(sgn * 0.3 * k, 3, u)
+        roll = Matrix.Rotation(sgn * 0.12 * k, 3, u)
         wv = roll @ wv
         fo = (base, u, wv.cross(u), wv)
-        L = 1.06 - 0.025 * k
-        feather(fo, lambda a_, b_, c_, fo=fo: fo[0] + fo[1] * a_ + fo[2] * b_ + fo[3] * c_, L, 0.23, TAIL_ROWS, 0.06, W(name),
+        L = 0.92 - 0.025 * k
+        feather(fo, lambda a_, b_, c_, fo=fo: fo[0] + fo[1] * a_ + fo[2] * b_ + fo[3] * c_, L, 0.185, TAIL_ROWS, 0.06, W(name),
                 [C["tail"], C["tail"], C["band"], C["tip"], C["tip"]], [C["tailU"], C["tailU"], C["band"], C["tip"], C["tip"]], thick=0.005)
         TAIL_BONES.append((name, base, base + u * 0.25))
 # верхні (сизі) та нижні (кремові) покривні хвоста
@@ -650,7 +686,7 @@ for sgn in (1, -1):
 HIP_B = Vector((-0.06, 0.11, -0.24))
 start_leg = len(VP)
 hip_w = R_BW @ HIP_B
-ank_w = hip_w + Vector((0.03, 0.0, -0.22))
+ank_w = hip_w + Vector((0.03, 0.0, -0.18))
 ANKLE = R_WB @ ank_w
 FWD_B = R_WB @ Vector((1, 0, 0)); UP_B = R_WB @ Vector((0, 0, 1))
 def prism(a, b, ra, rb, col, w, k=6, rot=0.0):
@@ -667,7 +703,7 @@ def prism(a, b, ra, rb, col, w, k=6, rot=0.0):
 # цівка
 prism(R_WB @ (hip_w + Vector((0.0, 0, -0.06))), ANKLE, 0.024, 0.02, C["leg"], W("leg.L"), 6)
 # «штанці» (оперене стегно)
-pa, pb = prism(HIP_B + UP_B * 0.04, R_WB @ (hip_w + Vector((0.012, 0, -0.17))), 0.072, 0.032, C["buff"], W("leg.L"), 7, 0.3)
+pa, pb = prism(HIP_B + UP_B * 0.04, R_WB @ (hip_w + Vector((0.012, 0, -0.14))), 0.072, 0.032, C["buff"], W("leg.L"), 7, 0.3)
 for i in range(7):
     tri(pb[i], pb[(i + 1) % 7], R_WB @ (hip_w + Vector((0.014, 0, -0.2))), C["buffD"], W("leg.L"), n=-UP_B)
 # пальці: три вперед, один назад; кігті темні
@@ -684,6 +720,45 @@ mirror_all(start_leg)
 FOOT_PT = R_WB @ (ank_w + Vector((0.03, 0, -0.035)))
 
 print("triangles:", len(VP) // 3)
+
+# ---------------- AO (складене крило, «сидить») -> множник у колір грані ----------------
+# Промені з центру кожної грані по півсфері; один множник на грань — пласко, без шуму.
+def bake_ao(dist=0.2, rays=40, s_body=0.6, s_feather=0.2):
+    from mathutils.bvhtree import BVHTree
+    nt_ = len(VF) // 3
+    tree = BVHTree.FromPolygons([tuple(p) for p in VF], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(nt_)], epsilon=0.0)
+    rr = random.Random(3)
+    dirs = []
+    for k in range(rays):           # косинусний розподіл, фіксований набір
+        u1, u2 = (k + 0.5) / rays, rr.random()
+        r_ = math.sqrt(u1); phi = 2 * math.pi * (k * 0.618034 % 1.0)
+        dirs.append((r_ * math.cos(phi), r_ * math.sin(phi), math.sqrt(1 - u1)))
+    vals = []
+    for i in range(nt_):
+        a, b, c = VF[3 * i], VF[3 * i + 1], VF[3 * i + 2]
+        n = (b - a).cross(c - a)
+        if n.length < 1e-12:
+            vals.append(1.0); continue
+        n.normalize()
+        t1 = n.orthogonal().normalized(); t2 = n.cross(t1)
+        o = (a + b + c) / 3 + n * 0.003
+        hit = 0
+        for (x, y, z) in dirs:
+            d = t1 * x + t2 * y + n * z
+            loc, _, idx, dd = tree.ray_cast(o, d, dist)
+            if loc is not None and idx != i:
+                hit += 1 - (dd / dist) ** 2 * 0.5
+        vals.append(1 - hit / rays)
+    for i in range(nt_):
+        st = s_feather if VT[3 * i] == "feather" else s_body
+        f = 1 - st * (1 - vals[i])
+        for k in range(3):
+            c = VC[3 * i + k]
+            VC[3 * i + k] = (c[0] * f, c[1] * f, c[2] * f)
+    print("AO", round(min(vals), 3), round(sum(vals) / len(vals), 3))
+if not opt("--no-ao"):
+    bake_ao()
+
 
 # ---------------- Blender: меш, матеріал, арматура ----------------
 for o in list(bpy.data.objects):

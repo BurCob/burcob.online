@@ -107,3 +107,67 @@ export function addRim(mat, strength = 0.32) {
   };
   return mat;
 }
+
+// Процедурна фактура паперу (без завантажень): світла карта кольору з волокнами
+// і карта нормалей для ледь помітного рельєфу. Плитка безшовна.
+export function makePaperTextures(size = 256, seed = 5) {
+  const rnd = mulberry(seed);
+  const N = size;
+  const h = new Float32Array(N * N);
+  const at = (x, y) => ((y + N) % N) * N + ((x + N) % N);
+  // низькочастотна «хмарність» паперу
+  for (const [cell, amp] of [[32, 0.5], [16, 0.3], [8, 0.18]]) {
+    const g = N / cell;
+    const grid = [];
+    for (let i = 0; i < g * g; i++) grid.push(rnd());
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const fx = x / cell, fy = y / cell;
+        const x0 = Math.floor(fx), y0 = Math.floor(fy);
+        const tx = fx - x0, ty = fy - y0;
+        const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+        const v = (gx, gy) => grid[((gy % g + g) % g) * g + ((gx % g + g) % g)];
+        const a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * sx;
+        const b = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sx;
+        h[y * N + x] += (a + (b - a) * sy) * amp;
+      }
+    }
+  }
+  // волокна
+  for (let i = 0; i < 1400; i++) {
+    let x = rnd() * N, y = rnd() * N;
+    const ang = rnd() * Math.PI * 2, len = 4 + rnd() * 22, k = (rnd() < 0.5 ? 1 : -1) * (0.25 + rnd() * 0.5);
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    for (let s = 0; s < len; s++) {
+      h[at(Math.round(x), Math.round(y))] += k;
+      x += dx; y += dy;
+    }
+  }
+  // легке розмиття
+  const b = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let s = 0;
+    for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) s += h[at(x + ox, y + oy)] * (ox || oy ? 1 : 2);
+    b[y * N + x] = s / 10;
+  }
+  let lo = Infinity, hi = -Infinity;
+  for (const v of b) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const mk = () => { const c = document.createElement("canvas"); c.width = c.height = N; return c; };
+  const cm = mk(), cn = mk();
+  const im = cm.getContext("2d").createImageData(N, N), inn = cn.getContext("2d").createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, t = (b[i] - lo) / (hi - lo);
+    const c = Math.round(255 * (0.93 + 0.07 * t));
+    im.data[i * 4] = c; im.data[i * 4 + 1] = c; im.data[i * 4 + 2] = Math.round(c * 0.995); im.data[i * 4 + 3] = 255;
+    const gx = (b[at(x + 1, y)] - b[at(x - 1, y)]) / (hi - lo), gy = (b[at(x, y + 1)] - b[at(x, y - 1)]) / (hi - lo);
+    let nx = -gx * 6, ny = -gy * 6, nz = 1;
+    const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    inn.data[i * 4] = Math.round((nx * 0.5 + 0.5) * 255);
+    inn.data[i * 4 + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+    inn.data[i * 4 + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+    inn.data[i * 4 + 3] = 255;
+  }
+  cm.getContext("2d").putImageData(im, 0, 0);
+  cn.getContext("2d").putImageData(inn, 0, 0);
+  return { mapCanvas: cm, normalCanvas: cn };
+}

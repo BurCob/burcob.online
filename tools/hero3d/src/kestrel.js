@@ -3,7 +3,7 @@
 // apply(pose) -> корінь (x, y, yaw, pitch, roll, scale, squash) + ваги кліпів і кістки.
 import {
   Group, Object3D, Vector3, Quaternion, Matrix4, AnimationMixer, LoopRepeat,
-  MeshStandardMaterial, FrontSide
+  MeshStandardMaterial, FrontSide, Vector2
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -16,7 +16,7 @@ const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), AZ = new Vector3(0, 
 const HEAD_FWD = new Vector3(Math.cos(PB), -Math.sin(PB), 0);
 const HEAD_UP = new Vector3(Math.sin(PB), Math.cos(PB), 0);
 
-export async function loadKestrel(url, paperTex) {
+export async function loadKestrel(url, paperTex, normalTex) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(url);
@@ -36,10 +36,13 @@ export async function loadKestrel(url, paperTex) {
   if (!mesh) throw new Error("kestrel: no skinned mesh");
   mesh.frustumCulled = false;
   const mat = addRim(new MeshStandardMaterial({
-    vertexColors: true, flatShading: true, roughness: 0.86, metalness: 0,
-    side: FrontSide, map: paperTex || null
-  }), 0.3);
+    vertexColors: true, flatShading: true, roughness: 0.93, metalness: 0,
+    side: FrontSide, map: paperTex || null, normalMap: normalTex || null,
+    normalScale: new Vector2(0.35, 0.35), envMapIntensity: 0.9
+  }), 0.1);
   mesh.material = mat;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
 
   // bind-орієнтація кожної кістки в осях моделі (для поворотів «в осях моделі»)
   root.updateMatrixWorld(true);

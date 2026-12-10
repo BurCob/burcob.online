@@ -3,11 +3,13 @@ import {
   Scene, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight,
   TextureLoader, RepeatWrapping, NoColorSpace, Vector3, Mesh, Group, PlaneGeometry,
   CylinderGeometry, OctahedronGeometry, MeshStandardMaterial, MeshBasicMaterial,
-  CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils, Box3
+  CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils, Box3,
+  PMREMGenerator, NeutralToneMapping, PCFShadowMap, SRGBColorSpace, Vector2
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Builder, PAL } from "./paper.js";
+import { Builder, PAL, makePaperTextures } from "./paper.js";
 import { loadKestrel } from "./kestrel.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -73,6 +75,32 @@ function makeBag(mat) {
   return g;
 }
 
+// паперовий постамент (як на референсі): шестигранник із гранованим верхом; низ — у y=0, верх — y=1
+function makeBlock(mat) {
+  const b = new Builder(13, 1.1);
+  const n = 6;
+  const ring = (y, r, rot, wob) => {
+    const out = [];
+    for (let j = 0; j < n; j++) {
+      const a = rot + (j / n) * Math.PI * 2;
+      const rr = r * (1 + (j % 2 ? wob : -wob));
+      out.push([Math.cos(a) * rr, y, Math.sin(a) * rr]);
+    }
+    return out;
+  };
+  const r0 = ring(0, 1.0, 0.3, 0.05), r1 = ring(0.62, 0.98, 0.42, 0.07), r2 = ring(0.96, 0.7, 0.55, 0.06);
+  const cols = ["#8f7f74", "#a28d7c", "#b8775a", "#9b867a", "#c48565", "#867469"];
+  for (let j = 0; j < n; j++) {
+    const k = (j + 1) % n;
+    b.tri(r0[j], r1[k], r1[j], cols[j % 6], 0.02);
+    b.tri(r0[j], r0[k], r1[k], cols[(j + 3) % 6], 0.02);
+    b.tri(r1[j], r1[k], r2[k], cols[(j + 1) % 6], 0.02);
+    b.tri(r1[j], r2[k], r2[j], cols[(j + 4) % 6], 0.02);
+    b.tri(r2[j], r2[k], [0.04, 1.0, -0.03], cols[(j + 2) % 6], 0.02);
+  }
+  return new Mesh(b.geometry(), mat);
+}
+
 async function boot() {
   const hero = $("[data-k3d]");
   if (!hero) return;
@@ -101,44 +129,57 @@ async function boot() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.set(0, 0, 16);
-  const hemi = new HemisphereLight(0xfff1e0, 0x6a3d26, 0.95);
-  const key = new DirectionalLight(0xfff0dc, 3.0);
-  key.position.set(-4, 6, 8);
-  const fill = new DirectionalLight(0xffc89a, 0.8);
-  fill.position.set(6, -2, 4);
-  const rim = new DirectionalLight(0xfff4e0, 1.6);
-  rim.position.set(3, 4, -6);
-  scene.add(hemi, key, fill, rim);
+  // м'яке «студійне» світло як на референсі: ключ згори-ліворуч, заповнювальне, контрове, оточення
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  {
+    const pm = new PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.55;
+    pm.dispose();
+  }
+  const hemi = new HemisphereLight(0xfff4ea, 0x8a6a58, 0.55);
+  const key = new DirectionalLight(0xfff3e6, 2.3);
+  key.position.set(-5, 7, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 4;
+  key.shadow.bias = -0.0004;
+  const fill = new DirectionalLight(0xffe2cc, 0.55);
+  fill.position.set(6, 1, 5);
+  const rim = new DirectionalLight(0xfff6ec, 1.1);
+  rim.position.set(3, 5, -7);
+  scene.add(hemi, key, key.target, fill, rim);
+  const KEY_DIR = key.position.clone().normalize().multiplyScalar(12);
 
   let dirty = true;
-  // папір: дуже легка фактура (текстура висвітлена на ~60%)
-  const paperCv = document.createElement("canvas");
-  paperCv.width = paperCv.height = 256;
-  const paper = new CanvasTexture(paperCv);
+  // папір: процедурні волокна (колір + нормалі), без завантажень
+  const ptx = makePaperTextures(256);
+  const paper = new CanvasTexture(ptx.mapCanvas);
   paper.wrapS = paper.wrapT = RepeatWrapping;
   paper.colorSpace = NoColorSpace;
-  {
-    const pctx = paperCv.getContext("2d");
-    pctx.fillStyle = "#fff";
-    pctx.fillRect(0, 0, 256, 256);
-    new TextureLoader().load("/assets/k3d/paper.webp", (t) => {
-      pctx.drawImage(t.image, 0, 0, 256, 256);
-      pctx.fillStyle = "rgba(255,255,255,0.6)";
-      pctx.fillRect(0, 0, 256, 256);
-      paper.needsUpdate = true;
-      dirty = true;
-    });
-  }
+  const paperN = new CanvasTexture(ptx.normalCanvas);
+  paperN.wrapS = paperN.wrapT = RepeatWrapping;
+  paperN.colorSpace = NoColorSpace;
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=4", paper);
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=5", paper, paperN);
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
     return;
   }
   scene.add(bird.root);
+  // постамент у hero: птах сидить на ньому, а він стоїть на літері великого напису
+  const BLOCK_H = 0.36, BLOCK_R = 0.32;
+  const blockMat = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, map: paper, normalMap: paperN, normalScale: new Vector2(0.35, 0.35) });
+  const block = makeBlock(blockMat);
+  block.receiveShadow = true;
+  scene.add(block);
 
   // тінь під лапками
   const shadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({
@@ -146,6 +187,11 @@ async function boot() {
     transparent: true, depthWrite: false
   }));
   scene.add(shadow);
+  const blockShadow = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({
+    map: radialTexture([[0, "rgba(70,40,25,0.5)"], [0.5, "rgba(70,40,25,0.2)"], [1, "rgba(70,40,25,0)"]]),
+    transparent: true, depthWrite: false, toneMapped: false
+  }));
+  scene.add(blockShadow);
 
   // шнурок-вимикач
   const cordMat = new MeshStandardMaterial({ color: "#3b2a20", roughness: 0.7 });
@@ -211,6 +257,15 @@ async function boot() {
     M.perchY = contentTop + glyphTop + s;
   }
 
+  function textRight() {
+    let tr = 0;
+    const rg = document.createRange();
+    for (const el of hero.querySelectorAll("h1, h1 + p")) {
+      rg.selectNodeContents(el);
+      for (const r of rg.getClientRects()) tr = Math.max(tr, r.right);
+    }
+    return tr;
+  }
   function measure() {
     W = window.innerWidth;
     H = window.innerHeight;
@@ -229,11 +284,14 @@ async function boot() {
     // розмір птаха в спокої: висока «продуктова» фігура
     const act = $(".k3d-actions", hero);
     const topLimit = mobile && act ? act.getBoundingClientRect().bottom + 18 : 84;
+    const below = Math.max(0.01, REST.h - REST.above);
+    const upU = REST.above + BLOCK_H;                 // від літери до маківки (у одиницях моделі)
+    const downU = Math.max(0, below - BLOCK_H);       // хвіст нижче літери
     if (mobile) {
-      // піднімаємо великий напис так, щоб птах на ньому займав вільне місце під CTA
+      // піднімаємо великий напис так, щоб птах на постаменті займав вільне місце під CTA
       hero.style.setProperty("--k3d-lift", "0px");
       measurePerch();
-      const a = REST.above / REST.h;
+      const a = upU / (upU + downU);
       const want = topLimit + a * (H - 10 - topLimit);
       const lift = Math.max(0, Math.min(H * 0.3, M.perchY - s - want));
       hero.style.setProperty("--k3d-lift", lift.toFixed(1) + "px");
@@ -244,23 +302,28 @@ async function boot() {
       // щоб птах у спокої був ~0.68 висоти екрана й хвіст не обрізався
       hero.style.setProperty("--k3d-shift", "0px");
       measurePerch();
-      const room = (H * 0.68 * REST.right * 1.08) / REST.h + 16;
-      const shift = Math.max(0, Math.min(W * 0.14, room - (W - M.perchX)));
+      // ставимо лапки так, щоб птах ~0.66H стояв між текстом і правим краєм
+      const kW = (H * 0.66) / REST.h;
+      const tr = textRight();
+      const lo = tr + 20 + kW * REST.left * 1.04;
+      const hi = W - 16 - kW * REST.right * 1.06;
+      const want = hi >= lo ? Math.min(hi, Math.max(lo, (lo + hi) / 2)) : (lo + hi) / 2;
+      const shift = Math.max(-W * 0.3, Math.min(W * 0.14, M.perchX - want));
       hero.style.setProperty("--k3d-shift", shift.toFixed(1) + "px");
       measurePerch();
     }
     if (mobile) hero.style.removeProperty("--k3d-shift");
     const perchVp = M.perchY - s;
-    // обмеження: частина над лапками має влазити між верхом і місцем посадки
-    const aboveMax = Math.max(120, perchVp - topLimit);
-    // хвіст має бути видно повністю
-    const belowMax = Math.max(60, H - perchVp - (mobile ? 6 : 14));
-    const below = Math.max(0.01, REST.h - REST.above);
-    const restPx = mobile
-      ? Math.min(H * 0.72, aboveMax * (REST.h / REST.above), belowMax * (REST.h / (below * 1.15)))
-      : Math.min(H * 0.7, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below), (W * 0.5) * (REST.h / REST.w),
-        // хвіст (праворуч від лапок) має вміщатися в екран
-        Math.max(80, W - M.perchX - 16) * (REST.h / (REST.right * 1.08)));
+    // k — пікселів на одиницю моделі; обмеження: маківка нижче topLimit, хвіст і постамент — у кадрі
+    const kTop = Math.max(120, perchVp - topLimit) / upU;
+    const kBot = downU > 0.01 ? Math.max(60, H - perchVp - (mobile ? 8 : 14)) / (downU * 1.1) : Infinity;
+    const kRight = Math.max(80, W - M.perchX - (mobile ? 8 : 16)) / (REST.right * 1.06);
+    const kLeft = Math.max(60, M.perchX - 8) / (REST.left * 1.06);
+    const kMax = (mobile ? H * 0.66 : H * 0.68) / REST.h;
+    // десктоп: дзьоб/груди не заходять на заголовок і лід
+    const kText = mobile ? Infinity : Math.max(60, M.perchX - textRight() - 20) / (REST.left * 1.04);
+    const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, mobile ? Infinity : (W * 0.5) / REST.w);
+    const restPx = k * REST.h;
     birdScale = restPx / (REST.h * unitPx());
     const storyPx = mobile ? Math.max(84, H * 0.11) : Math.min(140, Math.max(110, H * 0.15));
     storyScale = storyPx / (REST.h * unitPx());
@@ -282,10 +345,9 @@ async function boot() {
   const FACE_L = Math.PI + 0.18;
   const FACE_R = -0.18;
   const PERCH_PITCH = 0.72;
-  // сидить у 3/4 (груди до глядача, хвіст іде вглиб) — як на референсі
-  const PERCH_L = Math.PI + 0.5;
-  const PERCH_R = -0.5;
-  const perchFace = () => (mobile ? PERCH_R : PERCH_L);
+  // профіль ліворуч із легким поворотом 3/4 — як на референсі (і на мобільному теж)
+  const PERCH_L = Math.PI + 0.2;
+  const perchFace = () => PERCH_L;
 
   function resetPose() {
     pose.x = 0; pose.y = 0; pose.z = 0; pose.yaw = 0; pose.pitch = 0; pose.roll = 0;
@@ -326,9 +388,8 @@ async function boot() {
     pose.legs = 1;
     pose.squash = 1 + Math.sin(t * 2.1) * 0.01;
     pose.headPitch = -PERCH_PITCH - 0.05 + Math.sin(t * 0.9 + 0.5) * 0.05;
-    const toCam = mobile ? 0.15 : -0.15;
-    pose.headYaw = toCam + Math.sin(t * 0.6) * 0.28 + Math.sin(t * 1.7) * 0.06;
-    pose.headTilt = Math.sin(t * 0.47 + 1) * 0.14;
+    pose.headYaw = -0.35 + Math.sin(t * 0.6) * 0.1 + Math.sin(t * 1.7) * 0.03;
+    pose.headTilt = Math.sin(t * 0.47 + 1) * 0.08;
     pose.tail = Math.sin(t * 1.1) * 0.03;
   }
   function perchPose(t) {
@@ -363,7 +424,7 @@ async function boot() {
   }
   // місце посадки: на мобільному зсуваємо так, щоб дзьоб дотягувався до шнурка біля правого краю
   function perchSpot(sy) {
-    return { x: M.perchX + (M.perchShift || 0), y: M.perchY - sy };
+    return { x: M.perchX + (M.perchShift || 0), y: M.perchY - sy - blockPx() };
   }
   function cordGeom() {
     const save = { ...pose };
@@ -376,9 +437,10 @@ async function boot() {
     bird.apply(pose);
     return out;
   }
+  const blockPx = () => BLOCK_H * birdScale * unitPx();
   function fitMobilePerch() {
     M.perchShift = 0;
-    if (!mobile) return;
+    return;
     reachPose(1, 0);
     placeFeet(M.perchX, M.perchY);
     bird.beakWorld(v);
@@ -427,7 +489,7 @@ async function boot() {
       const kk = ease.o(k);
       resetPose();
       pose.scale = lerp(fScale, birdScale, ease.i(k));
-      pose.yaw = lerp(FACE_R, perchFace(), ease.io(seg(k, 0.0, 0.7)));
+      pose.yaw = lerp(FACE_R, perchFace() - Math.PI * 2, ease.io(seg(k, 0.0, 0.7)));
       pose.roll = lerp(0.62, 0, ease.io(seg(k, 0, 0.5)));
       pose.pitch = lerp(0.2, PERCH_PITCH, ease.o(seg(k, 0, 0.45))) + 0.25 * Math.sin(seg(k, 0.1, 0.8) * Math.PI);
       const fl = Math.sin(seg(k, 0, 0.85) * Math.PI);
@@ -476,7 +538,7 @@ async function boot() {
       beadY = lerp(restY, v.y + 0.04, grab);
     } else if (t < 4.05) beadY = lerp(restY - 0.12 * birdScale, restY, ease.el(seg(t, 3.6, 4.05)));
     else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, 4.05, 4.6)));
-    const bx = mobile ? wx(W - 16) : cg.x;
+    const bx = cg.x;
     cord.position.set(bx, topY, 0.4);
     cord.scale.y = Math.max(0.001, topY - beadY);
     bead.position.set(bx, beadY - 0.1, 0.4);
@@ -679,7 +741,6 @@ async function boot() {
       const fl = Math.sin(Math.min(1, k * 1.02) * Math.PI);
       const goingLeft = to.x < px;
       pose.yaw = goingLeft ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, fl);
-      if (mobile) pose.yaw = lerp(FACE_R, FACE_L - Math.PI * 2, ease.io(k));
       pose.fold = 1 - smooth(seg(k, 0, 0.1)) * (1 - smooth(seg(k, 0.88, 1)));
       pose.amp = 1 - 0.7 * smooth(seg(k, 0.35, 0.5)) * (1 - smooth(seg(k, 0.62, 0.75)));
       pose.phase = flapPhase(now, 11);
@@ -727,9 +788,32 @@ async function boot() {
       const ps = perchSpot(s);
       placeFeet(ps.x, ps.y);
     }
-    // тінь
-    if (grounded > 0 && bird.root.visible) {
+    // постамент на літері + контактна тінь під ним
+    {
+      const bs = birdScale;
+      const bxp = M.perchX + (M.perchShift || 0), byp = M.perchY - s;
+      block.position.set(wx(bxp), wy(byp), 0);
+      block.scale.set(BLOCK_R * bs, BLOCK_H * bs, BLOCK_R * bs * 0.8);
+      block.visible = byp > -H * 0.2 && byp < H * 1.4;
+      blockShadow.visible = block.visible;
+      blockShadow.position.set(wx(bxp) + BLOCK_R * bs * 0.25, wy(byp) + 0.01 * bs, -0.6);
+      blockShadow.scale.set(BLOCK_R * bs * 3.4, BLOCK_R * bs * 0.55, 1);
+    }
+    // тіні від ключового світла: вікно тіньової камери — довкола птаха
+    {
       bird.footWorld(v);
+      const r = Math.max(1, pose.scale * 1.7);
+      key.target.position.set(v.x, v.y + pose.scale * 0.6, 0);
+      key.position.copy(key.target.position).add(KEY_DIR);
+      const c = key.shadow.camera;
+      c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 0.5; c.far = 30;
+      c.updateProjectionMatrix();
+      key.shadow.normalBias = 0.015 * pose.scale;
+    }
+    // тінь під лапками (коли сидить не на постаменті)
+    bird.footWorld(v);
+    const onBlock = block.visible && Math.abs(v.y - (block.position.y + BLOCK_H * birdScale)) < 0.12 * birdScale && Math.abs(v.x - block.position.x) < BLOCK_R * birdScale * 1.2;
+    if (grounded > 0 && bird.root.visible && !onBlock) {
       const sc = pose.scale * bird.LENGTH * 0.3;
       shadow.visible = true;
       shadow.position.set(v.x + sc * 0.08, v.y + 0.005, -0.35);
