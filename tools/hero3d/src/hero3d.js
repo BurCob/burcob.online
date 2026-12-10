@@ -726,18 +726,21 @@ async function boot() {
     const topY = wy(M.heroTop - sy) + 0.2;
     const cg = cordGeom();
     const restY = cg.y + 0.05 * birdScale;
-    let beadY;
+    let beadY, bx = cg.x;
     if (t < T.grab[0]) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, T.cordDrop[0], T.cordDrop[1])));
     else if (t < T.release[0]) {
       // у дзьобі: намистина висить під дзьобом і ходить разом із ним
       bird.beakWorld(v);
       const g = E.snapOut(seg(t, T.grab[0], T.grab[1]));
       beadY = lerp(restY, v.y - 0.02 * birdScale, g);
+      bx = lerp(cg.x, v.x, g);
     } else if (t < T.retract[0] + 0.15) beadY = lerp(restY - 0.14 * birdScale, restY, ease.el(seg(t, T.release[0], T.retract[0] + 0.15)));
     else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, T.retract[0] + 0.15, T.retract[1])));
-    const bx = cg.x;
-    cord.position.set(bx, topY, 0.4);
-    cord.scale.y = Math.max(0.001, topY - beadY);
+    // шнурок від точки підвісу до намистини (нахиляється, коли птах тягне його вбік)
+    const dx = bx - cg.x, dy = Math.max(0.001, topY - beadY);
+    cord.position.set(cg.x, topY, 0.4);
+    cord.rotation.z = Math.atan2(dx, dy);
+    cord.scale.y = Math.hypot(dx, dy);
     bead.position.set(bx, beadY - 0.1, 0.4);
     bead.rotation.y = t * 2;
   }
