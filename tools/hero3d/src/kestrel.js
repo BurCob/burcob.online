@@ -1,22 +1,22 @@
-// Орігамі-боривітер із GLB (Blender: tools/kestrel/build_kestrel.py).
+// Боривітер із GLB: AI-модель (TRELLIS) з референсу, риг і кліпи — tools/kestrel/rig_ai_kestrel.py.
 // Тримає той самий інтерфейс пози, що й процедурний птах v2:
 // apply(pose) -> корінь (x, y, yaw, pitch, roll, scale, squash) + ваги кліпів і кістки.
 import {
   Group, Object3D, Vector3, Quaternion, Matrix4, AnimationMixer, LoopRepeat,
-  MeshStandardMaterial, FrontSide, Vector2
+  MeshStandardMaterial, DoubleSide, Box3
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { addRim } from "./paper.js";
 
-const PB = 0.72; // нахил тіла в bind-позі «сидить» (див. build_kestrel.py)
+const PB = 0.72; // нахил тіла, коли сидить (== PB у rig_ai_kestrel.py)
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (t) => t * t * (3 - 2 * t);
 const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), AZ = new Vector3(0, 0, 1);
 const HEAD_FWD = new Vector3(Math.cos(PB), -Math.sin(PB), 0);
 const HEAD_UP = new Vector3(Math.sin(PB), Math.cos(PB), 0);
 
-export async function loadKestrel(url, paperTex, normalTex) {
+export async function loadKestrel(url) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(url);
@@ -25,24 +25,36 @@ export async function loadKestrel(url, paperTex, normalTex) {
   root.rotation.order = "YZX";
   root.add(model);
 
-  let mesh = null;
+  let mesh = null, perchMesh = null;
   const bones = {};
   const pts = {};
   model.traverse((o) => {
     if (o.isSkinnedMesh) mesh = o;
+    else if (o.isMesh && o.name === "perch") perchMesh = o;
     if (o.isBone) bones[o.name] = o;
-    else if (o.name === "beakTip" || o.name === "footL" || o.name === "footR") pts[o.name] = o;
   });
   if (!mesh) throw new Error("kestrel: no skinned mesh");
   mesh.frustumCulled = false;
-  const mat = addRim(new MeshStandardMaterial({
-    vertexColors: true, flatShading: true, roughness: 0.93, metalness: 0,
-    side: FrontSide, map: paperTex || null, normalMap: normalTex || null,
-    normalScale: new Vector2(0.35, 0.35), envMapIntensity: 0.9
-  }), 0.1);
+  // оригінальна текстура моделі; папір матовий, крила — тонкі листи (DoubleSide)
+  const map = mesh.material.map;
+  const mat = addRim(new MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, side: DoubleSide, envMapIntensity: 0.8 }), 0.06);
   mesh.material = mat;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  // постамент — окремо (його ставить hero3d), низ у y=0, центр під лапками
+  let perch = null;
+  if (perchMesh) {
+    // вузол несе масштаб/зсув деквантизації (meshopt quantize) — трансформацію не чіпаємо
+    perchMesh.removeFromParent();
+    perchMesh.material = new MeshStandardMaterial({ map, roughness: 0.92, metalness: 0, envMapIntensity: 0.8 });
+    perchMesh.castShadow = false;
+    perchMesh.receiveShadow = true;
+    perch = new Group();
+    perch.add(perchMesh);
+    const pb = new Box3().setFromObject(perchMesh);
+    perch.userData.h = pb.max.y - pb.min.y;
+    perch.userData.r = Math.max(pb.max.x - pb.min.x, pb.max.z - pb.min.z) / 2;
+  }
 
   // bind-орієнтація кожної кістки в осях моделі (для поворотів «в осях моделі»)
   root.updateMatrixWorld(true);
@@ -110,9 +122,6 @@ export async function loadKestrel(url, paperTex, normalTex) {
     b.quaternion.copy(Q0[name]);
     addRot(name, qModel);
   }
-  const TAIL = ["tC", "tL1", "tL2", "tL3", "tR1", "tR2", "tR3"];
-  const tailK = (n) => (n === "tC" ? 0 : (n[1] === "L" ? -1 : 1) * Number(n[2]));
-  const morph = mesh.morphTargetDictionary ? mesh.morphTargetDictionary.fold : 0;
 
   function apply(p) {
     root.position.set(p.x, p.y, p.z || 0);
@@ -139,7 +148,6 @@ export async function loadKestrel(url, paperTex, normalTex) {
       if (b.quaternion.equals(lastQ[n])) b.quaternion.copy(baseQ[n]);
       else baseQ[n].copy(b.quaternion);
     }
-    if (mesh.morphTargetInfluences) mesh.morphTargetInfluences[morph] = smooth(clamp01((f - 0.3) / 0.62));
 
     // голова: bind-голова вже «рівна» для тіла з нахилом PB
     const hp = (p.headPitch || 0) + PB;
@@ -152,8 +160,6 @@ export async function loadKestrel(url, paperTex, normalTex) {
     addRot("head", qa);
     // хвіст: нахил і віяло
     addRot("tail", qa.setFromAxisAngle(AZ, p.tail || 0));
-    const fan = clamp01(p.fan || 0);
-    if (fan > 0) for (const n of TAIL) addRot(n, qa.setFromAxisAngle(AY, tailK(n) * 0.14 * fan));
     // лапки: вертикально у світі, коли сидить; підібрані в польоті
     const lg = clamp01(p.legs == null ? 1 : p.legs);
     const legA = lg * (PB - (p.pitch || 0)) + (1 - lg) * -0.62 + (p.legReach || 0);
@@ -176,5 +182,5 @@ export async function loadKestrel(url, paperTex, normalTex) {
   function beakWorld(out) {
     return pts.beakTip.getWorldPosition(out);
   }
-  return { root, mesh, apply, footWorld, beakWorld, materials: [mat], LENGTH: 2.7 };
+  return { root, mesh, perch, apply, footWorld, beakWorld, materials: [mat], LENGTH: 2.7 };
 }

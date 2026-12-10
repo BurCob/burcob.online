@@ -167,7 +167,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=5", paper, paperN);
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=6");
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -175,9 +175,15 @@ async function boot() {
   }
   scene.add(bird.root);
   // постамент у hero: птах сидить на ньому, а він стоїть на літері великого напису
-  const BLOCK_H = 0.36, BLOCK_R = 0.32;
-  const blockMat = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, map: paper, normalMap: paperN, normalScale: new Vector2(0.35, 0.35) });
-  const block = makeBlock(blockMat);
+  // постамент — з тієї ж AI-моделі (у її одиницях); запасний — гранований блок
+  let block = bird.perch;
+  if (!block) {
+    block = makeBlock(new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, map: paper, normalMap: paperN, normalScale: new Vector2(0.35, 0.35) }));
+    block.scale.set(0.32, 0.36, 0.26);
+    const g = new Group(); g.add(block); block = g;
+    block.userData = { h: 0.36, r: 0.32 };
+  }
+  const BLOCK_H = block.userData.h, BLOCK_R = block.userData.r;
   block.receiveShadow = true;
   scene.add(block);
 
@@ -388,7 +394,7 @@ async function boot() {
     pose.legs = 1;
     pose.squash = 1 + Math.sin(t * 2.1) * 0.01;
     pose.headPitch = -PERCH_PITCH - 0.05 + Math.sin(t * 0.9 + 0.5) * 0.05;
-    pose.headYaw = -0.35 + Math.sin(t * 0.6) * 0.1 + Math.sin(t * 1.7) * 0.03;
+    pose.headYaw = Math.sin(t * 0.6) * 0.1 + Math.sin(t * 1.7) * 0.03;
     pose.headTilt = Math.sin(t * 0.47 + 1) * 0.08;
     pose.tail = Math.sin(t * 1.1) * 0.03;
   }
@@ -793,7 +799,8 @@ async function boot() {
       const bs = birdScale;
       const bxp = M.perchX + (M.perchShift || 0), byp = M.perchY - s;
       block.position.set(wx(bxp), wy(byp), 0);
-      block.scale.set(BLOCK_R * bs, BLOCK_H * bs, BLOCK_R * bs * 0.8);
+      block.scale.setScalar(bs);
+      block.rotation.y = PERCH_L;
       block.visible = byp > -H * 0.2 && byp < H * 1.4;
       blockShadow.visible = block.visible;
       blockShadow.position.set(wx(bxp) + BLOCK_R * bs * 0.25, wy(byp) + 0.01 * bs, -0.6);
