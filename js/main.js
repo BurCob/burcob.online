@@ -24,6 +24,7 @@
   initSlider();
   initSectionSpy();
   initHero3d();
+  initScenes();
 
   function themeButtons() {
     return document.querySelectorAll("#theme-toggle, [data-theme-toggle]");
@@ -447,6 +448,17 @@
   }
 
 
+  // v14: поява тексту послуг / «пиши нам» на скролі (GSAP); без анімації — усе видно одразу
+  function initScenes() {
+    var root = document.documentElement;
+    if (root.classList.contains("anim-off")) return;
+    if (!document.querySelector("[data-svc]")) return;
+    var script = document.createElement("script");
+    script.type = "module";
+    script.src = "/js/scenes.js?v=14";
+    document.head.appendChild(script);
+  }
+
   function initHero3d() {
     var root = document.documentElement;
     var stage = document.querySelector("[data-k3d]");
@@ -467,7 +479,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=131";
+    script.src = "/js/hero3d.js?v=14";
     script.onerror = giveUp;
     document.head.appendChild(script);
 

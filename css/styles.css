@@ -3855,3 +3855,309 @@ body:has(> .site-header) {
   .k3d-bg::before { right: calc((100% - 1440px) / 2 - 115px); width: 893px; height: 893px; }
   .k3d-bg::after { left: calc((100% - 1440px) / 2 - 202px); width: 1008px; height: 778px; }
 }
+
+/* =====================================================================
+   v14: послуги «один екран — одна послуга», екран «пиши нам», фінал із мішечком і кобчиком в «o»
+   ===================================================================== */
+.svc {
+  position: relative;
+}
+
+.svc-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  max-width: 760px;
+  min-height: 42svh;
+  padding: 14svh 0 2svh;
+}
+
+.svc-head h2 {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.svc-head > p:last-child {
+  max-width: 34em;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.55;
+}
+
+.svc-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 110px);
+  min-height: 100svh;
+  padding: 8svh 0;
+}
+
+.svc-art {
+  order: 2;
+  margin: 0;
+  will-change: transform;
+}
+
+.svc-item.is-flip .svc-art {
+  order: 0;
+}
+
+.svc-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72svh;
+  object-fit: contain;
+  border-radius: clamp(18px, 2vw, 30px);
+  box-shadow: 0 24px 60px -30px rgba(60, 36, 20, 0.35);
+}
+
+.svc-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  max-width: 600px;
+}
+
+.svc-item.is-flip .svc-copy {
+  justify-self: end;
+}
+
+.svc-num {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+:root[data-theme="dark"] .svc-num {
+  color: var(--accent-on-dark);
+}
+
+.svc-copy h3 {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.svc-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.55;
+}
+
+.svc-tags {
+  margin: 0;
+  color: #1f6f6b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .svc-tags {
+  color: #74cfc6;
+}
+
+.svc-btn {
+  margin-top: 6px;
+}
+
+@media (max-width: 760px) {
+  .svc-head {
+    min-height: 0;
+    padding: 72px 0 8px;
+  }
+
+  .svc-item {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 22px;
+    padding: 48px 0;
+  }
+
+  .svc-art,
+  .svc-item.is-flip .svc-art {
+    order: 0;
+  }
+
+  .svc-art img {
+    max-height: 40svh;
+  }
+
+  .svc-item.is-flip .svc-copy {
+    justify-self: start;
+  }
+}
+
+/* «пиши нам» */
+.ask {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 12svh 0 18svh;
+  text-align: center;
+}
+
+.ask-title {
+  max-width: 15em;
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 72px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.ask-down {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(20px, 7svh, 72px);
+  display: block;
+  width: 24px;
+  height: 52px;
+  margin-left: -12px;
+  padding: 4px;
+  color: var(--teal, #1f6f6b);
+}
+
+:root[data-theme="dark"] .ask-down {
+  color: #4fb0a8;
+}
+
+.ask-down svg {
+  display: block;
+  width: 16px;
+  height: 44px;
+  animation: k3d-down-pulse 2.2s ease-in-out infinite;
+}
+
+.anim-off .ask-down svg {
+  animation: none;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-down svg {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+/* фінал: без 3D — один екран зі статичним постером; з 3D (.fin-live) — довга секція з липкою сценою */
+.fin {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+}
+
+.fin-stage {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.fin-word {
+  position: relative;
+  margin-bottom: clamp(28px, 20svh, 240px);
+  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.82 / 3.13), 40svh);
+}
+
+.fin-type {
+  display: block;
+  color: #1f6f6b;
+  background: linear-gradient(180deg, #2a8a83 0%, #1f6f6b 52%, #185a56 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.012em 0 rgba(12, 52, 49, 0.28)) drop-shadow(0 0.05em 0.08em rgba(31, 111, 107, 0.16));
+  font-family: Manrope, Arial, "Liberation Sans", sans-serif;
+  font-size: var(--fin-fs);
+  font-synthesis: none;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.fin-o {
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="dark"] .fin-type {
+  color: #4fb0a8;
+  background-image: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%);
+  filter: drop-shadow(0 0.012em 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0.05em 0.1em rgba(79, 176, 168, 0.14));
+}
+
+/* постер: рамка 16:9 шириною 125% слова, низ — по низу слова (так само знято з живої сцени) */
+.fin-poster {
+  position: absolute;
+  z-index: 1;
+  left: -12.5%;
+  bottom: 0;
+  width: 125%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+.k3d-live .fin {
+  height: 340svh;
+}
+
+.k3d-live .fin-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.k3d-live .fin-poster {
+  display: none;
+}
+
+.k3d-live .fin-type {
+  opacity: var(--fv, 0);
+  transform: translateY(calc((1 - var(--fv, 0)) * 0.12em));
+  filter: blur(calc((1 - var(--fv, 0)) * 14px)) drop-shadow(0 0.012em 0 rgba(12, 52, 49, 0.28)) drop-shadow(0 0.05em 0.08em rgba(31, 111, 107, 0.16));
+}
+
+:root[data-theme="dark"].k3d-live .fin-type {
+  filter: blur(calc((1 - var(--fv, 0)) * 14px)) drop-shadow(0 0.012em 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0.05em 0.1em rgba(79, 176, 168, 0.14));
+}
+
+@media (max-width: 650px) {
+  .k3d-live .fin {
+    height: 300svh;
+  }
+
+  .fin-word {
+    margin-bottom: clamp(40px, 26svh, 260px);
+    --fin-fs: min(calc((100cqw - 20px) / 3.13), 40svh);
+  }
+}
+
+/* умови — окремий блок після форми */
+.terms .exclusions {
+  margin-top: 0;
+}
+
+/* поява тексту на скролі (scenes.js): без JS і з вимкненою анімацією все видно одразу */
+.svc-split-line {
+  display: block;
+}

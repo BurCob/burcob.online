@@ -4,7 +4,7 @@
   "description": "Збірка 3D-hero (Three.js + GSAP) у один мінімізований модуль js/hero3d.js. Vercel цю теку не збирає: готовий файл лежить у репозиторії.",
   "type": "module",
   "scripts": {
-    "build": "esbuild src/hero3d.js --bundle --format=esm --minify --target=es2020 --legal-comments=none --outfile=../../js/hero3d.js",
+    "build": "esbuild src/hero3d.js src/scenes.js --bundle --splitting --format=esm --minify --target=es2020 --legal-comments=none --outdir=../../js --chunk-names=chunks/[name]-[hash]",
     "watch": "npm run build -- --watch"
   },
   "devDependencies": {

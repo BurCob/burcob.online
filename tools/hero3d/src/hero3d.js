@@ -174,17 +174,18 @@ function makeBag(mat) {
     return out;
   };
   const rings = [ring(-0.72, 0.42), ring(-0.5, 0.74, 0.04), ring(-0.12, 0.8, 0.05), ring(0.22, 0.62, 0.04), ring(0.46, 0.24, 0.02), ring(0.56, 0.2, 0.08), ring(0.78, 0.36, 0.18)];
-  const gold = ["#d9a441", "#c98f32", "#e6b65a", "#b97f2a"];
+  // v14: паперовий мішечок — теракота з кремовою горловиною й золотою зав'язкою
+  const terra = ["#b85a3c", "#a54d33", "#c96c4b", "#9a4429", "#bf6244"];
   b.loft(rings, [0, -0.78, 0], [0, 0.72, 0], (c, i) => {
-    if (i === 4) return "#a8442a";
-    if (i >= 5) return c[0] > 0 ? "#e2b25a" : "#c89236";
-    const k = Math.abs(Math.round((c[0] * 3 + c[2] * 5 + i) * 1.7)) % gold.length;
-    return gold[k];
+    if (i === 4) return "#d9a441";
+    if (i >= 5) return c[0] > 0 ? "#f1e3c9" : "#dcc9a6";
+    const k = Math.abs(Math.round((c[0] * 3 + c[2] * 5 + i) * 1.7)) % terra.length;
+    return terra[k];
   });
   g.add(new Mesh(b.geometry(), mat));
   // бирка (teal)
   const t = new Builder(5);
-  t.quad([0.05, 0.5, 0.2], [0.42, 0.36, 0.34], [0.36, 0.12, 0.36], [0.02, 0.28, 0.22], PAL.teal, 0.04);
+  t.quad([0.05, 0.5, 0.2], [0.42, 0.36, 0.34], [0.36, 0.12, 0.36], [0.02, 0.28, 0.22], "#e6b65a", 0.04);
   g.add(new Mesh(t.geometry(), mat));
   return g;
 }
@@ -394,8 +395,9 @@ async function boot() {
   const bag = makeBag(paperMat);
   bag.visible = false;
   scene.add(bag);
-  const COINS = 14;
-  const coins = new InstancedMesh(new CylinderGeometry(0.17, 0.17, 0.045, 9), new MeshStandardMaterial({ color: "#e8b24a", emissive: "#5a3a08", roughness: 0.4, metalness: 0.05, flatShading: true }), COINS);
+  const COINS = isMobileDev ? 18 : 36;
+  const coins = new InstancedMesh(new CylinderGeometry(0.17, 0.17, 0.05, 8), new MeshStandardMaterial({ color: "#e3a93f", emissive: "#4a2e06", roughness: 0.42, metalness: 0.12, flatShading: true }), COINS);
+  coins.frustumCulled = false;
   coins.visible = false;
   scene.add(coins);
   const CONF = 70;
@@ -410,6 +412,198 @@ async function boot() {
     const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
     return v - Math.floor(v);
   };
+
+  // ---------- v14: фінал (мішечок -> монети -> кобчик вилітає -> «burcob» -> кобчик у «o») ----------
+  const finEl = $("[data-fin]");
+  const FIN = { on: !!finEl && live, top: 0, h: 1, stage: null, word: null, type: null, o: null, wl: 0, ww: 1, floor: 0, oCx: 0, oTop: 0, oInT: 0, oInB: 0, fs: 1, scale: 1, bagPx: 1, coinPx: 1, fv: -1 };
+  if (FIN.on) {
+    FIN.stage = finEl.querySelector(".fin-stage");
+    FIN.word = finEl.querySelector(".fin-word");
+    FIN.type = finEl.querySelector(".fin-type");
+    FIN.o = finEl.querySelector("[data-fin-o]");
+    if (!FIN.stage || !FIN.word || !FIN.type || !FIN.o) FIN.on = false;
+  }
+  // «o» за пікселями: зовнішній верх, внутрішній верх/низ отвору (від базової лінії)
+  function inkO(cs, fs) {
+    const S = Math.min(fs, 360), k = fs / S;
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(S * 1.2); c.height = Math.ceil(S * 1.5);
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
+    g.fillStyle = "#000";
+    const ox = S * 0.1, base = S * 1.2;
+    g.fillText("o", ox, base);
+    const d = g.getImageData(0, 0, c.width, c.height).data, w = c.width;
+    const on = (x, y) => d[(y * w + x) * 4 + 3] > 127;
+    const row = Math.round(base - S * 0.26);
+    let x0 = -1, x1 = -1;
+    for (let x = 0; x < w; x++) if (on(x, row)) { if (x0 < 0) x0 = x; x1 = x; }
+    if (x0 < 0) return null;
+    const cx = Math.round((x0 + x1) / 2);
+    let y = 0;
+    while (y < c.height && !on(cx, y)) y++;
+    const top = y;
+    while (y < c.height && on(cx, y)) y++;
+    const inT = y;
+    while (y < c.height && !on(cx, y)) y++;
+    const inB = y;
+    return { cx: (cx - ox) * k, top: (base - top) * k, inT: (base - inT) * k, inB: (base - inB) * k };
+  }
+  function measureFin() {
+    if (!FIN.on) return;
+    const s = scrollY();
+    FIN.top = finEl.getBoundingClientRect().top + s;
+    FIN.h = finEl.offsetHeight;
+    const cs = getComputedStyle(FIN.type);
+    const fs = parseFloat(cs.fontSize);
+    FIN.fs = fs;
+    const wx0 = FIN.word.offsetLeft + FIN.type.offsetLeft, wy0 = FIN.word.offsetTop + FIN.type.offsetTop;
+    FIN.wl = FIN.stage.getBoundingClientRect().left + wx0;
+    FIN.ww = FIN.type.offsetWidth;
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const m = ctx.measureText("o");
+    const asc = m.fontBoundingBoxAscent || fs * 0.92, desc = m.fontBoundingBoxDescent || fs * 0.24;
+    const oL = FIN.stage.getBoundingClientRect().left + FIN.word.offsetLeft + FIN.o.offsetLeft;
+    const oT = FIN.word.offsetTop + FIN.o.offsetTop;
+    const base = oT + (FIN.o.offsetHeight - (asc + desc)) / 2 + asc;
+    const ink = inkO(cs, fs) || { cx: fs * 0.3, top: fs * 0.54, inT: fs * 0.44, inB: fs * 0.1 };
+    FIN.oCx = oL + ink.cx;
+    FIN.oTop = base - ink.top;      // відносно верху сцени
+    FIN.oInT = base - ink.inT;
+    FIN.oInB = base - ink.inB;
+    FIN.floor = FIN.oTop + fs * 0.01; // верх малих літер — «підлога», на яку падає мішечок
+    const counter = Math.max(8, FIN.oInB - FIN.oInT);
+    const birdPx = Math.max(counter * 1.38, mobile ? 50 : 84);
+    FIN.scale = birdPx / (REST.h * unitPx());
+    FIN.bagPx = Math.max(fs * 0.42, 58);
+    FIN.coinPx = Math.max(fs * 0.07, 11);
+    void wy0;
+  }
+  // верх липкої сцени у в'юпорті при скролі s
+  function finStageTop(s) {
+    const a = FIN.top, b = FIN.top + FIN.h - H;
+    if (s < a) return a - s;
+    if (s > b) return b - s;
+    return 0;
+  }
+  function setFv(v) {
+    const r = Math.round(v * 1000) / 1000;
+    if (r === FIN.fv) return;
+    FIN.fv = r;
+    finEl.style.setProperty("--fv", r);
+  }
+  function hideFin() {
+    bag.visible = coins.visible = false;
+  }
+  function finPose(s, now) {
+    const f = seg(s, FIN.top, FIN.top + FIN.h - H);
+    const top = finStageTop(s);
+    const floor = top + FIN.floor;
+    const ww = FIN.ww, wl = FIN.wl;
+    const u = unitPx();
+    setFv(smooth(seg(f, 0.3, 0.46)));
+    // мішечок
+    const bagX = wl + ww * 0.31;
+    const bs = FIN.bagPx / (1.5 * u);
+    const fall = seg(f, 0.02, 0.2);
+    const imp = seg(f, 0.2, 0.32);
+    bag.visible = f > 0.02;
+    let mouthY = floor - FIN.bagPx * 0.86;
+    if (bag.visible) {
+      const yb = fall < 1 ? lerp(top - FIN.bagPx * 1.4, floor, ease.i(fall)) : floor;
+      const sq = imp > 0 && imp < 1 ? 0.24 * Math.sin(Math.PI * imp) * (1 - imp) : 0;
+      const defl = 1 - 0.14 * smooth(seg(f, 0.22, 0.42));
+      const sy = (1 - sq) * defl, sxz = 1 + sq * 0.6;
+      bag.scale.set(bs * sxz, bs * sy, bs * sxz);
+      bag.position.set(wx(bagX), wy(yb) + 0.78 * bs * sy, 0.35);
+      bag.rotation.set(0.12, -0.4 + (1 - fall) * 0.9, (1 - fall) * 0.18 + Math.sin(imp * Math.PI * 3) * 0.05 * (1 - imp));
+      mouthY = yb - FIN.bagPx * 0.86 * sy;
+    }
+    // монети: віялом із горловини, падають на верх літер (поза словом — вниз за кадр)
+    const ct = (f - 0.2) / 0.3;
+    coins.visible = ct > 0;
+    if (coins.visible) {
+      const g = 3.4 * H;
+      for (let i = 0; i < COINS; i++) {
+        const r1 = rnd(i, 1), r2 = rnd(i, 2), r3 = rnd(i, 3);
+        const delay = r3 * 0.12;
+        const t = Math.max(0, ct - delay);
+        const vx = (r1 * 1.15 - 0.42) * ww * 0.9;
+        const vy = (0.95 + r2 * 0.75) * H;
+        const x = bagX + vx * t;
+        const land = (fl) => (vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, fl - mouthY))) / g;
+        let fl = floor - FIN.coinPx * 0.18, tl = land(fl);
+        const xl = bagX + vx * tl;
+        if (!(xl > wl + ww * 0.03 && xl < wl + ww * 0.985)) { fl = H + FIN.coinPx * 3; tl = land(fl); }
+        let px, py, rx, ry, rz;
+        if (t < tl) {
+          px = x;
+          py = mouthY - (vy * t - 0.5 * g * t * t);
+          rx = t * (8 + 6 * r1); ry = t * 5; rz = t * (6 + 5 * r2);
+        } else {
+          px = bagX + vx * tl;
+          py = fl;
+          const lean = 0.95 + rnd(i, 4) * 0.45;
+          rx = lean; ry = rnd(i, 5) * 3; rz = (rnd(i, 6) - 0.5) * 0.4;
+        }
+        dummy.position.set(wx(px), wy(py), 0.25 + rnd(i, 7) * 0.5);
+        dummy.rotation.set(rx, ry, rz);
+        dummy.scale.setScalar(t > 0 ? FIN.coinPx / (0.34 * u) : 0.0001);
+        dummy.updateMatrix();
+        coins.setMatrixAt(i, dummy.matrix);
+      }
+      coins.instanceMatrix.needsUpdate = true;
+    }
+    // кобчик: вистрибує з мішечка, два стрибки по верху літер, стрибок у «o» (крила складені)
+    resetPose();
+    pose.legs = 1;
+    pose.fold = 1;
+    const L1 = [bagX + ww * 0.12, floor];
+    const L2 = [lerp(L1[0], FIN.oCx, 0.5), floor];
+    const L3 = [FIN.oCx, top + FIN.oInB];
+    const e = seg(f, 0.24, 0.44);
+    bird.root.visible = e > 0;
+    if (!bird.root.visible) return 0;
+    let grounded = 1;
+    const hopTo = (h, A, B, lift, opt) => {
+      const hs = hopShape(h, opt || { c: 0.2, l: 0.24, twitch: 0.5 });
+      const k = hs.air;
+      pose.squash = hs.squash; pose.pitch = PERCH_PITCH + hs.pitch; pose.tail = hs.tail;
+      pose.legs = hs.legs; pose.legReach = hs.legReach; pose.balance = hs.balance;
+      const lf = 4 * lift * k * (1 - k) * (hs.phase === 1 ? 1 : 0);
+      if (hs.phase === 1) grounded = 0.25;
+      return [lerp(A[0], B[0], k), lerp(A[1], B[1], k) - lf];
+    };
+    pose.scale = FIN.scale;
+    pose.yaw = Math.PI * 2 + FACE_R;
+    headWorld(0, 0.05, 0);
+    let P;
+    if (e < 1) {
+      // з горловини: росте (вилазить із мішечка) і летить дугою вперед
+      pose.scale = FIN.scale * lerp(0.35, 1, E.o2(Math.min(1, e / 0.45)));
+      P = hopTo(e, [bagX, mouthY + FIN.bagPx * 0.25], L1, H * 0.2, { c: 0.08, l: 0.26, twitch: 0.6 });
+      if (e < 0.08) grounded = 0;
+    } else if (f < 0.5) {
+      P = L1;
+    } else if (f < 0.64) {
+      P = hopTo(seg(f, 0.5, 0.64), L1, L2, FIN.fs * 0.32);
+    } else if (f < 0.66) {
+      P = L2;
+    } else if (f < 0.82) {
+      const h = seg(f, 0.66, 0.82);
+      P = hopTo(h, L2, L3, FIN.fs * 0.5, { c: 0.2, l: 0.3, twitch: 0.5 });
+      pose.yaw = lerp(Math.PI * 2 + FACE_R, Math.PI * 2 - 0.62, E.io2(seg(h, 0.55, 1)));
+    } else {
+      // сидить в «o»: легке «дихання» й погляд довкола
+      perchPoseRaw(now);
+      pose.yaw = Math.PI * 2 - 0.62;
+      pose.scale = FIN.scale;
+      P = L3;
+    }
+    placeFeet(P[0], P[1]);
+    return grounded;
+  }
 
   // ---------- геометрія екрана ----------
   let W = 1, H = 1, visH = 1, visW = 1, mobile = false, birdScale = 1, storyScale = 1, propScale = 1;
@@ -540,6 +734,7 @@ async function boot() {
       M.tiles = tiles.map((t) => ({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight }));
     }
     fitMobilePerch();
+    measureFin();
     dirty = true;
   }
 
@@ -1038,6 +1233,8 @@ async function boot() {
   function scrollPose(s, now) {
     bag.visible = coins.visible = confetti.visible = false;
     bird.root.visible = true;
+    if (FIN.on && s > FIN.top - H * 1.05 && s < FIN.top + FIN.h + 20) return finPose(s, now);
+    if (FIN.on && FIN.fv !== 0) setFv(0);
     const ps0 = perchSpot(s);
     const px = ps0.x, py = ps0.y;
     const a0 = M.heroTop + M.heroH * 0.12;
@@ -1247,7 +1444,7 @@ async function boot() {
   }
 
   if (live) {
-    st = ScrollTrigger.create({
+    st = !stage ? null : ScrollTrigger.create({
       trigger: stage,
       start: () => (stage.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
       end: () => "+=" + Math.round(TOTAL * unitH()),
@@ -1421,12 +1618,13 @@ async function boot() {
         return vt;
       },
       scroll(y) { if (lenis) lenis.scrollTo(y); else window.scrollTo(0, y); },
+      jump(y) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); },
       time: () => vt
     };
   }
 
   // пауза поза кадром
-  const watched = [hero, stage ? stage.closest("[data-k3d-story]") || stage : null].filter(Boolean);
+  const watched = [hero, stage ? stage.closest("[data-k3d-story]") || stage : null, FIN.on ? finEl : null].filter(Boolean);
   const seen = new Map();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => seen.set(e.target, e.isIntersecting));
@@ -1445,7 +1643,7 @@ async function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
+  window.__k3d = { FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
 }
 
 boot().catch((err) => {
