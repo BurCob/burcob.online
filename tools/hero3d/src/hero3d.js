@@ -132,7 +132,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=3", paper);
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=4", paper);
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -238,7 +238,18 @@ async function boot() {
       const lift = Math.max(0, Math.min(H * 0.3, M.perchY - s - want));
       hero.style.setProperty("--k3d-lift", lift.toFixed(1) + "px");
       measurePerch();
-    } else hero.style.removeProperty("--k3d-lift");
+    } else {
+      hero.style.removeProperty("--k3d-lift");
+      // десктоп: хвіст іде праворуч від лапок — за потреби зсуваємо великий напис ліворуч,
+      // щоб птах у спокої був ~0.68 висоти екрана й хвіст не обрізався
+      hero.style.setProperty("--k3d-shift", "0px");
+      measurePerch();
+      const room = (H * 0.68 * REST.right * 1.08) / REST.h + 16;
+      const shift = Math.max(0, Math.min(W * 0.14, room - (W - M.perchX)));
+      hero.style.setProperty("--k3d-shift", shift.toFixed(1) + "px");
+      measurePerch();
+    }
+    if (mobile) hero.style.removeProperty("--k3d-shift");
     const perchVp = M.perchY - s;
     // обмеження: частина над лапками має влазити між верхом і місцем посадки
     const aboveMax = Math.max(120, perchVp - topLimit);
@@ -246,8 +257,10 @@ async function boot() {
     const belowMax = Math.max(60, H - perchVp - (mobile ? 6 : 14));
     const below = Math.max(0.01, REST.h - REST.above);
     const restPx = mobile
-      ? Math.min(H * 0.72, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below))
-      : Math.min(H * 0.95, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below), (W * 0.42) * (REST.h / REST.w));
+      ? Math.min(H * 0.72, aboveMax * (REST.h / REST.above), belowMax * (REST.h / (below * 1.15)))
+      : Math.min(H * 0.7, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below), (W * 0.5) * (REST.h / REST.w),
+        // хвіст (праворуч від лапок) має вміщатися в екран
+        Math.max(80, W - M.perchX - 16) * (REST.h / (REST.right * 1.08)));
     birdScale = restPx / (REST.h * unitPx());
     const storyPx = mobile ? Math.max(84, H * 0.11) : Math.min(140, Math.max(110, H * 0.15));
     storyScale = storyPx / (REST.h * unitPx());
@@ -268,8 +281,11 @@ async function boot() {
   const v = new Vector3();
   const FACE_L = Math.PI + 0.18;
   const FACE_R = -0.18;
-  const PERCH_PITCH = 1.05;
-  const perchFace = () => (mobile ? FACE_R : FACE_L);
+  const PERCH_PITCH = 0.72;
+  // сидить у 3/4 (груди до глядача, хвіст іде вглиб) — як на референсі
+  const PERCH_L = Math.PI + 0.5;
+  const PERCH_R = -0.5;
+  const perchFace = () => (mobile ? PERCH_R : PERCH_L);
 
   function resetPose() {
     pose.x = 0; pose.y = 0; pose.z = 0; pose.yaw = 0; pose.pitch = 0; pose.roll = 0;
@@ -283,11 +299,12 @@ async function boot() {
   const REST = (() => {
     perchPoseRaw(0);
     pose.scale = 1;
-    pose.yaw = Math.PI;
+    pose.yaw = PERCH_L;
     bird.apply(pose);
     const box = new Box3().setFromObject(bird.root, true);
     bird.footWorld(v);
-    return { h: box.max.y - box.min.y, w: box.max.x - box.min.x, above: box.max.y - v.y };
+    // right/left — скільки фігура виступає праворуч/ліворуч від лапок (дивиться ліворуч, хвіст праворуч)
+    return { h: box.max.y - box.min.y, w: box.max.x - box.min.x, above: box.max.y - v.y, right: box.max.x - v.x, left: v.x - box.min.x };
   })();
 
   // Ставить птаха так, щоб лапки були в точці (px, py) екрана
@@ -308,8 +325,8 @@ async function boot() {
     pose.fold = 1;
     pose.legs = 1;
     pose.squash = 1 + Math.sin(t * 2.1) * 0.01;
-    pose.headPitch = -1.1 + Math.sin(t * 0.9 + 0.5) * 0.05;
-    const toCam = mobile ? 0.35 : -0.35;
+    pose.headPitch = -PERCH_PITCH - 0.05 + Math.sin(t * 0.9 + 0.5) * 0.05;
+    const toCam = mobile ? 0.15 : -0.15;
     pose.headYaw = toCam + Math.sin(t * 0.6) * 0.28 + Math.sin(t * 1.7) * 0.06;
     pose.headTilt = Math.sin(t * 0.47 + 1) * 0.14;
     pose.tail = Math.sin(t * 1.1) * 0.03;
@@ -537,7 +554,7 @@ async function boot() {
       d = Math.pow(Math.sin((p % 1) * Math.PI), 2);
     }
     pose.pitch = PERCH_PITCH - 0.3 * d;
-    pose.headPitch = -1.1 + 0.3 * d;
+    pose.headPitch = -PERCH_PITCH - 0.05 + 0.3 * d;
     pose.peck = d;
     pose.squash = 1 - 0.04 * d;
     pose.headYaw = (1 - seg(l, 0.45, 0.52)) * (Math.sin(now * 0.8) * 0.3 - 0.3);

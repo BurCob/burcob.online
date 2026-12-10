@@ -9,7 +9,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { addRim } from "./paper.js";
 
-const PB = 1.05; // нахил тіла в bind-позі «сидить» (див. build_kestrel.py)
+const PB = 0.72; // нахил тіла в bind-позі «сидить» (див. build_kestrel.py)
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (t) => t * t * (3 - 2 * t);
 const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), AZ = new Vector3(0, 0, 1);

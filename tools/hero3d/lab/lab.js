@@ -23,7 +23,7 @@ const FL = Math.PI + 0.18;
 const P = (o) => ({ x: 0, y: 0, yaw: -0.18, pitch: 0, roll: 0, scale: 1, fold: 0, amp: 0, phase: 0, legs: 0, headPitch: 0, ...o });
 let poses = [];
 if (set === "fold") {
-  [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].forEach((f, i) => poses.push(P({ x: -5.4 + (i % 4) * 3.6, y: i < 4 ? 1.9 : -2.0, fold: f, pitch: 1.05 * f, headPitch: -1.1 * f, legs: f, yaw: FL, scale: 0.9 })));
+  [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].forEach((f, i) => poses.push(P({ x: -5.4 + (i % 4) * 3.6, y: i < 4 ? 1.9 : -2.0, fold: f, pitch: 0.72 * f, headPitch: -0.77 * f, legs: f, yaw: FL, scale: 0.9 })));
 } else if (set === "flight") {
   [0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6].forEach((ph, i) => poses.push(P({ x: -5.4 + (i % 4) * 3.6, y: i < 4 ? 1.9 : -2.0, amp: 1, phase: ph, roll: 0.62, scale: 0.75, headPitch: 0 })));
 } else if (set === "flare") {
@@ -32,9 +32,9 @@ if (set === "fold") {
 } else if (set === "top") {
   poses = [P({ x: 0, y: 0, amp: 0, roll: 1.45, scale: 1.25, headPitch: 0 })];
 } else if (set === "closeR") {
-  poses = [P({ x: 0, y: 0.3, yaw: -0.18, pitch: 1.05, fold: 1, legs: 1, scale: 2.0, headPitch: -1.1, headYaw: 0.35 })];
+  poses = [P({ x: 0, y: 0.3, yaw: -0.18, pitch: 0.72, fold: 1, legs: 1, scale: 2.0, headPitch: -0.77, headYaw: 0.35 })];
 } else {
-  poses = [P({ x: 0, y: -2.3, yaw: FL - 0.35, pitch: 1.05, fold: 1, legs: 1, scale: 2.9, headPitch: -1.1, headYaw: -0.35 })];
+  poses = [P({ x: 0, y: -2.3, yaw: FL - 0.35, pitch: 0.72, fold: 1, legs: 1, scale: 2.9, headPitch: -0.77, headYaw: -0.35 })];
 }
 Promise.all(poses.map(() => loadKestrel("/assets/k3d/kestrel.glb?" + Date.now(), tex))).then((birds) => {
   birds.forEach((b, i) => { scene.add(b.root); b.apply(poses[i]); });

@@ -2957,7 +2957,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   position: absolute;
   left: 50%;
   bottom: -0.14em;
-  transform: translate(-50%, calc(-1 * var(--k3d-lift, 0px)));
+  transform: translate(calc(-50% - var(--k3d-shift, 0px)), calc(-1 * var(--k3d-lift, 0px)));
   color: var(--k3d-big);
   font-size: clamp(120px, 24vw, 380px);
   font-weight: 800;
@@ -3124,7 +3124,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   right: max(6vw, 24px);
   bottom: clamp(40px, 6vw, 96px);
   width: auto;
-  height: min(68vh, 640px);
+  height: min(58vh, 560px);
   filter: drop-shadow(0 24px 34px rgba(92, 58, 32, 0.22));
 }
 
@@ -3328,7 +3328,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   }
 
   .k3d-fallback {
-    height: min(52vh, 460px);
+    height: min(44vh, 400px);
   }
 
   .k3d-story-head {
@@ -3382,8 +3382,8 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
     order: 2;
     display: block;
     align-self: center;
-    width: auto;
-    height: min(62vh, 420px);
+    width: min(86vw, 380px);
+    height: auto;
     max-width: none;
     margin: 28px 20px 0;
   }
