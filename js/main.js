@@ -350,11 +350,12 @@
     }
     var lose = gl.getExtension && gl.getExtension("WEBGL_lose_context");
     if (lose) lose.loseContext();
-    var failsafe = window.setTimeout(giveUp, 6000);
+    var failsafe = window.setTimeout(giveUp, 9000);
     document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
+    document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=1";
+    script.src = "/js/hero3d.js?v=3";
     script.onerror = giveUp;
     document.head.appendChild(script);
 

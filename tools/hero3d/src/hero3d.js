@@ -7,7 +7,8 @@ import {
 } from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { createBird, Builder, PAL } from "./bird.js";
+import { Builder, PAL } from "./paper.js";
+import { loadKestrel } from "./kestrel.js";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -72,7 +73,7 @@ function makeBag(mat) {
   return g;
 }
 
-function boot() {
+async function boot() {
   const hero = $("[data-k3d]");
   if (!hero) return;
   const live = docEl.classList.contains("k3d-live");
@@ -109,6 +110,7 @@ function boot() {
   rim.position.set(3, 4, -6);
   scene.add(hemi, key, fill, rim);
 
+  let dirty = true;
   // папір: дуже легка фактура (текстура висвітлена на ~60%)
   const paperCv = document.createElement("canvas");
   paperCv.width = paperCv.height = 256;
@@ -128,7 +130,14 @@ function boot() {
     });
   }
 
-  const bird = createBird(paper);
+  // модель вантажимо вже після першого кадру сторінки
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=3", paper);
+  if (docEl.classList.contains("k3d-off")) {
+    canvas.remove();
+    renderer.dispose();
+    return;
+  }
   scene.add(bird.root);
 
   // тінь під лапками
@@ -225,7 +234,7 @@ function boot() {
       hero.style.setProperty("--k3d-lift", "0px");
       measurePerch();
       const a = REST.above / REST.h;
-      const want = topLimit + a * (H * 1.1 - topLimit);
+      const want = topLimit + a * (H - 10 - topLimit);
       const lift = Math.max(0, Math.min(H * 0.3, M.perchY - s - want));
       hero.style.setProperty("--k3d-lift", lift.toFixed(1) + "px");
       measurePerch();
@@ -233,13 +242,14 @@ function boot() {
     const perchVp = M.perchY - s;
     // обмеження: частина над лапками має влазити між верхом і місцем посадки
     const aboveMax = Math.max(120, perchVp - topLimit);
-    const belowMax = Math.max(60, H - perchVp + H * (mobile ? 0.1 : 0.12));
+    // хвіст має бути видно повністю
+    const belowMax = Math.max(60, H - perchVp - (mobile ? 6 : 14));
     const below = Math.max(0.01, REST.h - REST.above);
     const restPx = mobile
       ? Math.min(H * 0.72, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below))
       : Math.min(H * 0.95, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below), (W * 0.42) * (REST.h / REST.w));
     birdScale = restPx / (REST.h * unitPx());
-    const storyPx = mobile ? Math.max(90, H * 0.12) : Math.min(185, Math.max(130, H * 0.19));
+    const storyPx = mobile ? Math.max(84, H * 0.11) : Math.min(140, Math.max(110, H * 0.15));
     storyScale = storyPx / (REST.h * unitPx());
     const propPx = mobile ? Math.max(70, W * 0.2) : Math.min(170, Math.max(110, W * 0.1));
     propScale = propPx / (bird.LENGTH * unitPx());
@@ -265,7 +275,7 @@ function boot() {
     pose.x = 0; pose.y = 0; pose.z = 0; pose.yaw = 0; pose.pitch = 0; pose.roll = 0;
     pose.scale = 1; pose.squash = 1; pose.fold = 1; pose.phase = 0; pose.amp = 0; pose.legs = 1;
     pose.tail = 0; pose.headPitch = 0; pose.headYaw = 0; pose.headTilt = 0;
-    pose.spread = 0; pose.fan = 0; pose.legReach = 0; pose.dihedral = 0.1;
+    pose.spread = 0; pose.fan = 0; pose.legReach = 0; pose.dihedral = 0.1; pose.peck = 0;
   }
   resetPose();
 
@@ -275,7 +285,7 @@ function boot() {
     pose.scale = 1;
     pose.yaw = Math.PI;
     bird.apply(pose);
-    const box = new Box3().setFromObject(bird.root);
+    const box = new Box3().setFromObject(bird.root, true);
     bird.footWorld(v);
     return { h: box.max.y - box.min.y, w: box.max.x - box.min.x, above: box.max.y - v.y };
   })();
@@ -489,7 +499,7 @@ function boot() {
   function tileSpot(i, s) {
     const t = M.tiles[i];
     const top = stageTop(s);
-    return { x: M.stageLeft + t.x + t.w * (mobile ? 0.72 : 0.8), y: top + t.y + 1 };
+    return { x: M.stageLeft + t.x + t.w * (mobile ? 0.72 : 0.86), y: top + t.y + 1 };
   }
 
   function storyPose(u, s, now) {
@@ -505,10 +515,10 @@ function boot() {
     const hop = i > 0 ? seg(l, 0.12, 0.5) : 1;
     if (hop < 1) {
       const k = ease.io(hop);
-      const lift = Math.sin(k * Math.PI) * (mobile ? 0.06 : 0.12) * H;
+      const lift = Math.sin(k * Math.PI) * (mobile ? 0.05 : 0.07) * H;
       pose.yaw = to.x < from.x ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, Math.sin(k * Math.PI) * 0.9);
       const fl = Math.sin(k * Math.PI);
-      pose.fold = 1 - Math.min(1, fl * 1.4);
+      pose.fold = 1 - smooth(seg(k, 0, 0.14)) * (1 - smooth(seg(k, 0.86, 1)));
       pose.amp = 1;
       pose.phase = flapPhase(now, 14);
       pose.pitch = lerp(PERCH_PITCH, 0.15, Math.min(1, fl * 1.3));
@@ -526,8 +536,9 @@ function boot() {
       const p = (l - 0.52) / 0.18;
       d = Math.pow(Math.sin((p % 1) * Math.PI), 2);
     }
-    pose.pitch = PERCH_PITCH - 0.55 * d;
-    pose.headPitch = -PERCH_PITCH * 0.85 - 0.55 * d + 0.55 * d * 0.4;
+    pose.pitch = PERCH_PITCH - 0.3 * d;
+    pose.headPitch = -1.1 + 0.3 * d;
+    pose.peck = d;
     pose.squash = 1 - 0.04 * d;
     pose.headYaw = (1 - seg(l, 0.45, 0.52)) * (Math.sin(now * 0.8) * 0.3 - 0.3);
     pose.headTilt = (1 - seg(l, 0.45, 0.52)) * Math.sin(now * 0.5) * 0.12;
@@ -642,26 +653,27 @@ function boot() {
       return 1;
     }
     if (s < pinStart) {
-      // переліт із «b» до першої плитки
+      // переліт із «b» до першої плитки: злітає вгору-вбік, швидко меншає, потім знижується
       const k = seg(s, a0, pinStart);
       const to = tileSpot(0, s);
       const kk = ease.io(k);
       resetPose();
-      pose.scale = lerp(birdScale, storyScale, kk);
-      const fl = Math.sin(Math.min(1, k * 1.1) * Math.PI);
+      pose.scale = lerp(birdScale, storyScale, ease.o(seg(k, 0, 0.5)));
+      const fl = Math.sin(Math.min(1, k * 1.02) * Math.PI);
       const goingLeft = to.x < px;
       pose.yaw = goingLeft ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, fl);
       if (mobile) pose.yaw = lerp(FACE_R, FACE_L - Math.PI * 2, ease.io(k));
-      pose.fold = 1 - Math.min(1, fl * 1.5);
-      pose.amp = 1;
+      pose.fold = 1 - smooth(seg(k, 0, 0.1)) * (1 - smooth(seg(k, 0.88, 1)));
+      pose.amp = 1 - 0.7 * smooth(seg(k, 0.35, 0.5)) * (1 - smooth(seg(k, 0.62, 0.75)));
       pose.phase = flapPhase(now, 11);
-      pose.pitch = lerp(PERCH_PITCH, 0.1, Math.min(1, fl * 1.4));
-      pose.roll = 0.5 * fl;
+      pose.pitch = lerp(PERCH_PITCH, 0.12, Math.min(1, fl * 2.2));
+      pose.roll = 0.45 * fl;
       pose.headPitch = -pose.pitch * 0.85;
       pose.fan = 0.5 * fl;
-      pose.legs = 1 - fl * 0.9;
-      const lift = Math.sin(k * Math.PI) * 0.18 * H;
-      placeFeet(lerp(px, to.x, kk), lerp(py, to.y, kk) - lift);
+      pose.legs = 1 - Math.min(1, fl * 2);
+      const x1 = px + (mobile ? 0.1 : 0.04) * W, y1 = py - 0.38 * H;
+      const x2 = to.x + (mobile ? 0.2 : 0.22) * W, y2 = to.y - 0.32 * H;
+      placeFeet(bez(px, x1, x2, to.x, kk), bez(py, y1, y2, to.y, kk));
       resetStage();
       return 0;
     }
@@ -678,7 +690,6 @@ function boot() {
   }
 
   // ---------- кадр ----------
-  let dirty = true;
   let visible = true;
   let frames = 0, slowAcc = 0, lastNow = 0;
   let dead = false;
@@ -821,12 +832,10 @@ function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, tl, intro, pose, M, skip: () => tl && tl.progress(1) };
+  window.__k3d = { st, tl, intro, pose, M, REST, bird, camera, skip: () => tl && tl.progress(1) };
 }
 
-try {
-  boot();
-} catch (err) {
+boot().catch((err) => {
   console.error("[k3d]", err);
   document.dispatchEvent(new CustomEvent("burcob:k3d-error"));
-}
+});

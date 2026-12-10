@@ -1,0 +1,11 @@
+{
+  "name": "burcob-kestrel",
+  "private": true,
+  "description": "Збірка GLB-моделі кобчика: Blender (build_kestrel.py) -> gltf-transform (meshopt + quantize) -> assets/k3d/kestrel.glb",
+  "scripts": {
+    "compress": "gltf-transform optimize out/kestrel-raw.glb ../../assets/k3d/kestrel.glb --compress meshopt --texture-compress false --simplify false --weld false --join false --instance false --palette false --flatten false --prune true --resample true"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.2.1"
+  }
+}
