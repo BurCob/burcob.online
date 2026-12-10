@@ -12,12 +12,18 @@ from mathutils.geometry import barycentric_transform
 VGF = 1.0
 KEEP_FEET = 0.9; KEEP_HEAD = 0.5
 EYE_R = 0.021
+# v13.1: лапи — власна чиста геометрія (у «сидячих» координатах, висота птаха 1)
+FEET = True
+FEET_CUT = 0.262          # грані оригіналу нижче — геть (розірвані пальці після спрощення)
+FZ = 0.189                # рівень підошви (як мінімум z оригінальних пальців)
+FOOT_COL = {"foot": (0.90, 0.64, 0.22), "foot2": (0.80, 0.55, 0.17), "claw": (0.12, 0.10, 0.09)}
+FEET_INFO = {}
 DEC_R = 1
 DEC_ELONG = 3.2; DEC_MAXPX = 1500
 EYE_COL = {"pupil": (0.03, 0.025, 0.025), "ring": (0.93, 0.66, 0.16)}
 
 
-WELD0 = 1e-4
+WELD0 = 6e-4   # v13.1: ширше зварювання — закриває мікрощілини оригіналу (на шиї)
 LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 def raster_ids(tris, S):
@@ -104,6 +110,79 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
         bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(planar_deg), verts=bm.verts[:], edges=bm.edges[:], delimit=set())
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
     for f in bm.faces: f.smooth = False
+    # v13.1: зашиваємо дірки тіла (щілини на шиї), вирізаємо розірвані пальці й ставимо свої лапи
+    side_l = bm.verts.layers.int.get("side")
+    def body(v): return side_l is None or v[side_l] == 0
+    foot_faces = {"foot": [], "foot2": [], "claw": []}
+    lf = bm.verts.layers.int.get("lpfoot") or bm.verts.layers.int.new("lpfoot")
+    if FEET:
+        dele = [f for f in bm.faces if all(body(v) for v in f.verts)
+                and (lambda c: c.z < FEET_CUT and -0.17 < c.x < 0.15 and abs(c.y) < 0.21)(f.calc_center_median())]
+        bmesh.ops.delete(bm, geom=dele, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        print("feet: removed faces", len(dele))
+    bv = [v for v in bm.verts if body(v)]
+    bmesh.ops.remove_doubles(bm, verts=bv, dist=0.0015)
+    bnd = [e for e in bm.edges if e.is_boundary and all(body(v) for v in e.verts)]
+    filled = bmesh.ops.holes_fill(bm, edges=bnd, sides=64)["faces"]
+    bmesh.ops.triangulate(bm, faces=filled)
+    for f in bm.faces: f.smooth = False
+    print("holes filled", len(filled), "boundary left", sum(1 for e in bm.edges if e.is_boundary and all(body(v) for v in e.verts)))
+    if FEET:
+        def ring(c, ax, r, N=4, rot=0.0, up=Vector((0, 0, 1))):
+            ax = ax.normalized(); u = up - ax * up.dot(ax)
+            if u.length < 1e-6: u = Vector((1, 0, 0)) - ax * ax.x
+            u.normalize(); w = ax.cross(u)
+            vs = [bm.verts.new(c + (u * math.cos(rot + 2 * math.pi * k / N) + w * math.sin(rot + 2 * math.pi * k / N)) * r) for k in range(N)]
+            return vs
+        def bridge(a, b, key):
+            out = []
+            for k in range(len(a)):
+                f = bm.faces.new((a[k], a[(k + 1) % len(a)], b[(k + 1) % len(b)], b[k])); out.append(f)
+            foot_faces[key] += out
+            return out
+        def cap(rg, key):
+            f = bm.faces.new(rg); foot_faces[key].append(f)
+        def cone(rg, tip, key):
+            t = bm.verts.new(tip)
+            for k in range(len(rg)):
+                foot_faces[key].append(bm.faces.new((rg[k], rg[(k + 1) % len(rg)], t)))
+            return t
+        for sd in (1, -1):
+            fpx, fpy = -0.006, 0.07 * sd
+            pad = Vector((fpx, fpy, FZ + 0.0145))
+            FEET_INFO[sd] = Vector((fpx, fpy, FZ))
+            # цівка: три кільця (стегно в тілі -> «щиколотка» -> над пальцями)
+            r0 = ring(Vector((fpx - 0.012, fpy, 0.315)), Vector((0.01, 0, -1)), 0.019, 6)
+            r1 = ring(Vector((fpx - 0.004, fpy, 0.255)), Vector((0.05, 0, -1)), 0.0165, 6)
+            r2 = ring(Vector((fpx, fpy, FZ + 0.022)), Vector((0.05, 0, -1)), 0.016, 6)
+            cap(list(reversed(r0)), "foot2"); bridge(r0, r1, "foot2"); bridge(r1, r2, "foot2"); cap(r2, "foot2")
+            for v in r0 + r1: v[lf] = 1
+            for v in r2: v[lf] = 2
+            # пальці: три вперед, один назад; ромбоподібний перетин (гребінь угорі), кіготь — темна піраміда
+            for ang, L in ((-24, 0.088), (3, 0.108), (29, 0.084), (178, 0.058)):
+                a = math.radians(ang); d = Vector((math.cos(a), math.sin(a) * sd, 0))
+                b0 = pad + d * 0.004
+                m = Vector((pad.x + d.x * L * 0.55, pad.y + d.y * L * 0.55, FZ + 0.0095))
+                t = Vector((pad.x + d.x * L, pad.y + d.y * L, FZ + 0.0062))
+                ra = ring(b0, d, 0.0145, 4, math.pi / 4); rb = ring(m, d, 0.0115, 4, math.pi / 4); rc = ring(t, d, 0.0075, 4, math.pi / 4)
+                cap(list(reversed(ra)), "foot"); bridge(ra, rb, "foot"); bridge(rb, rc, "foot")
+                tip = cone(rc, Vector((t.x + d.x * 0.02, t.y + d.y * 0.02, FZ + 0.0008)), "claw")
+                for v in ra + rb + rc: v[lf] = 2
+                tip[lf] = 3
+        newf = [f for k in foot_faces for f in foot_faces[k]]
+        bmesh.ops.recalc_face_normals(bm, faces=newf)
+        tri = bmesh.ops.triangulate(bm, faces=newf)
+        # після тріангуляції — ті самі ключі за кольором: перерахунок за центром (кіготь — нижче/далі за кінчик)
+        tf = tri["faces"]
+        for k in foot_faces: foot_faces[k] = []
+        for f in tf:
+            f.smooth = False
+            lvl = [v[lf] for v in f.verts]
+            if 3 in lvl: foot_faces["claw"].append(f)
+            elif all(x >= 2 for x in lvl): foot_faces["foot"].append(f)
+            else: foot_faces["foot2"].append(f)
+        print("feet faces", {k: len(v) for k, v in foot_faces.items()})
     eye_faces = {"pupil": [], "ring": []}
     if EYE_R > 0 and eyes:
         bm.faces.ensure_lookup_table(); lbvh = BVHTree.FromBMesh(bm)
@@ -127,7 +206,9 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
         bm.normal_update()
     eye_idx = {k: [f.index for f in v] for k, v in eye_faces.items()} if eye_faces["pupil"] else {}
     bm.faces.index_update(); eye_idx = {k: [f.index for f in v] for k, v in eye_faces.items()}
+    eye_idx.update({k: [f.index for f in v] for k, v in foot_faces.items()})
     bm.to_mesh(obj.data); bm.free(); obj.data.update()
+    print("mesh validate fixed:", obj.data.validate(verbose=False, clean_customdata=False))
     # UV-розгортка (кожен «аркуш» — окремий острів)
     for o in bpy.context.scene.objects: o.select_set(False)
     obj.select_set(True); bpy.context.view_layer.objects.active = obj
@@ -136,7 +217,7 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
     bpy.ops.object.mode_set(mode="OBJECT")
     uvd = obj.data.uv_layers.active.data
     for l in uvd: l.uv = (l.uv[0] * 0.97, l.uv[1] * 0.97)
-    SW = {"pupil": (0.2, 0.99), "ring": (0.4, 0.99)}
+    SW = {"pupil": (0.2, 0.99), "ring": (0.4, 0.99), "foot": (0.55, 0.99), "foot2": (0.65, 0.99), "claw": (0.75, 0.99)}
     for k, idx in eye_idx.items():
         for fi in idx:
             for li in obj.data.polygons[fi].loop_indices: uvd[li].uv = SW[k]
@@ -223,7 +304,7 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
     T = dilate_fill(T, inside, 6)
     for k, (u, v) in SW.items():
         x, y = int(u * S), int(v * S); r = max(4, S // 128)
-        T[y - r:y + r, x - r:x + r] = EYE_COL[k]
+        T[y - r:y + r, x - r:x + r] = {**EYE_COL, **FOOT_COL}[k]
     out = np.ones((S, S, 4), np.float32); out[:, :, :3] = T
     bake.pixels[:] = out.ravel(); bake.pack()
     tn.interpolation = "Linear"

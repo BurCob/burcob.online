@@ -51,7 +51,8 @@ wing_faces = {1: [], -1: []}
 for f in bm.faces:
     c = f.calc_center_median(); n = f.normal
     for s in (1, -1):
-        if c.y * s > 0.03 and n.y * s > WN and inside(c.x, c.z):
+        # v13.1: без шиї (x > 0.04 і z > 0.62) — інакше шматок «крила» лишався збоку шиї, коли голова поверталась
+        if c.y * s > 0.03 and n.y * s > WN and inside(c.x, c.z) and not (c.x > 0.04 and c.z > 0.62) and c.z < 0.72:
             wing_faces[s].append(f)
 for s in (1, -1):
     res = bmesh.ops.duplicate(bm, geom=wing_faces[s])
@@ -166,6 +167,9 @@ def feet_centroid(s):
     pts = [v.co for v in body_verts if v.co.z < 0.245 and v.co.y * s > 0.0 and -0.2 < v.co.x < 0.15]
     return sum(pts, Vector()) / len(pts)
 FOOT = {1: feet_centroid(1), -1: feet_centroid(-1)}
+if LOWPOLY > 0 and LP.FEET_INFO:
+    # v13.1: точка лапки = центр підошви на рівні FZ -> на сайті підошва стоїть рівно на верхньому краї «b»
+    FOOT = {s_: LP.FEET_INFO[s_].copy() for s_ in (1, -1)}
 FOOT_C = (FOOT[1] + FOOT[-1]) / 2
 print("beak", beak, "feet", FOOT[1], FOOT[-1])
 
@@ -356,6 +360,7 @@ def head_d(p):
 mv = me.vertices
 side_attr = me.attributes["side"].data
 SIDE = [a.value for a in side_attr]
+LPF = [a.value for a in me.attributes["lpfoot"].data] if "lpfoot" in me.attributes else None
 print("wing verts", sum(1 for x in SIDE if x == 1), sum(1 for x in SIDE if x == -1))
 G = {}
 def vg(n):
@@ -365,7 +370,12 @@ for i, v in enumerate(mv):
     s = SIDE[i]
     p = IXF @ v.co              # сидячі координати
     w = {}
-    if s != 0:
+    lpf = LPF[i] if LPF else 0
+    if lpf:
+        # v13.1: власні лапи — жорсткі ваги: цівка на «leg», пальці й кігті на «foot»
+        side = "L" if p.y > 0 else "R"
+        w = {("leg." if lpf == 1 else "foot.") + side: 1.0}
+    elif s != 0:
         side = "L" if s > 0 else "R"
         sh, el, wr, tip = WING[side]
         ax = tip - sh; t = (v.co - sh).dot(ax) / ax.length_squared
@@ -376,7 +386,7 @@ for i, v in enumerate(mv):
         # v10.1: голова — жорстка зона над похилою площиною «потилиця -> під дзьобом» (NECK_A -> NECK_B у сидячих x,z),
         # тож дзьоб, око й щоки йдуть разом із кісткою голови (раніше горизонтальний зріз лишав дзьоб на шиї/грудях).
         d = head_d(p)
-        head = sstep(-0.06, 0.012, d) * sstep(-0.16, -0.1, p.x)
+        head = sstep(-0.085, 0.02, d) * sstep(-0.16, -0.1, p.x)   # v13.1: ширший перехід — без «шарніра» на великих гранях
         # v11: ширший і плавніший перехід тіло -> шия -> голова, розділений на дві кістки шиї
         nk = sstep(-0.21, -0.035, d) * sstep(-0.2, -0.05, p.x) * (1 - head)
         f2 = sstep(-0.12, -0.02, d)

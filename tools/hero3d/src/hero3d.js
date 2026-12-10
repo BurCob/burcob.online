@@ -338,7 +338,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=13", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=131", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -517,7 +517,9 @@ async function boot() {
     M.perchShift = 0;
     const px0 = M.perchX + M.perchShift;
     // v13: мобільний теж у профіль — хвіст не наближається до камери, запас як на десктопі
-    const kRight = Math.max(40, W - px0 - 16) / (REST.right * (mobile ? 1.0 : 1.06));
+    // v13.1: композиція не ширша за 1440 px — хвіст не виходить за праву межу композиції
+    const cR = W - Math.max(0, (W - 1440) / 2);
+    const kRight = Math.max(40, cR - px0 - 16) / (REST.right * (mobile ? 1.0 : 1.06));
     const kLeft = Math.max(60, px0 - 8) / (REST.left * 1.06);
     const kMax = (mobile ? H * 0.66 : H * 0.68) / REST.h;
     // десктоп: дзьоб/груди не заходять на заголовок і лід

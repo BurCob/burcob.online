@@ -3815,3 +3815,43 @@ body:has(> .site-header) {
 .k3d-bg .k3d-bigtype {
   z-index: 1;
 }
+
+/* v13.1: композиція hero (напис «burcob», птах, текст) не ширша за 1440 px — на ширших екранах
+   виглядає як на 1440, лише з полями по боках. До 1440 px нічого не змінюється. */
+.k3d {
+  --k3d-w: min(100cqw, 1440px);
+  --k3d-x0: max(0px, (100cqw - 1440px) / 2);
+  --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh);
+}
+
+.k3d-bigtype,
+.k3d-bigtype.k3d-bigtype {
+  left: calc(var(--k3d-x0) + var(--wm-pad));
+}
+
+.k3d-fallback,
+.k3d-off .k3d-fallback,
+:root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+  right: max(4px, calc(var(--k3d-x0) + var(--wm-r) + var(--wm-fs) * 0.44 - 0.61 * 0.905 * var(--pz-h)));
+}
+
+/* текст hero від 1280 px росте разом із написом (5.1 % ширини композиції) і зупиняється там само — на 1440;
+   h1 : підзаголовок і відступи — у пропорціях 1280 px */
+@media (min-width: 1281px) {
+  .k3d-title {
+    font-size: calc(var(--k3d-w) * 0.051);
+  }
+  .k3d-sub {
+    margin-top: calc(var(--k3d-w) * 0.051 * 0.34);
+    font-size: calc(var(--k3d-w) * 0.051 * 0.258);
+  }
+  .k3d-actions {
+    margin-top: calc(var(--k3d-w) * 0.051 * 0.46);
+  }
+}
+
+/* v13.1: фонові плями теж тримаються композиції 1440 px на широких екранах */
+@media (min-width: 1441px) {
+  .k3d-bg::before { right: calc((100% - 1440px) / 2 - 115px); width: 893px; height: 893px; }
+  .k3d-bg::after { left: calc((100% - 1440px) / 2 - 202px); width: 1008px; height: 778px; }
+}
