@@ -2957,7 +2957,7 @@ body:has([data-k3d]) .site-header:not(.is-stuck) .header-inner {
   position: absolute;
   left: 50%;
   bottom: -0.14em;
-  transform: translateX(-50%);
+  transform: translate(-50%, calc(-1 * var(--k3d-lift, 0px)));
   color: var(--k3d-big);
   font-size: clamp(120px, 24vw, 380px);
   font-weight: 800;

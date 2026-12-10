@@ -3,7 +3,7 @@ import {
   Scene, PerspectiveCamera, WebGLRenderer, HemisphereLight, DirectionalLight,
   TextureLoader, RepeatWrapping, NoColorSpace, Vector3, Mesh, Group, PlaneGeometry,
   CylinderGeometry, OctahedronGeometry, MeshStandardMaterial, MeshBasicMaterial,
-  CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils
+  CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils, Box3
 } from "three";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -100,16 +100,33 @@ function boot() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 60);
   camera.position.set(0, 0, 16);
-  const hemi = new HemisphereLight(0xfff1e0, 0x6a3d26, 0.85);
-  const key = new DirectionalLight(0xfff0dc, 3.4);
+  const hemi = new HemisphereLight(0xfff1e0, 0x6a3d26, 0.95);
+  const key = new DirectionalLight(0xfff0dc, 3.0);
   key.position.set(-4, 6, 8);
-  const fill = new DirectionalLight(0xffc89a, 0.9);
+  const fill = new DirectionalLight(0xffc89a, 0.8);
   fill.position.set(6, -2, 4);
-  scene.add(hemi, key, fill);
+  const rim = new DirectionalLight(0xfff4e0, 1.6);
+  rim.position.set(3, 4, -6);
+  scene.add(hemi, key, fill, rim);
 
-  const paper = new TextureLoader().load("/assets/k3d/paper.webp", () => { dirty = true; });
+  // папір: дуже легка фактура (текстура висвітлена на ~60%)
+  const paperCv = document.createElement("canvas");
+  paperCv.width = paperCv.height = 256;
+  const paper = new CanvasTexture(paperCv);
   paper.wrapS = paper.wrapT = RepeatWrapping;
   paper.colorSpace = NoColorSpace;
+  {
+    const pctx = paperCv.getContext("2d");
+    pctx.fillStyle = "#fff";
+    pctx.fillRect(0, 0, 256, 256);
+    new TextureLoader().load("/assets/k3d/paper.webp", (t) => {
+      pctx.drawImage(t.image, 0, 0, 256, 256);
+      pctx.fillStyle = "rgba(255,255,255,0.6)";
+      pctx.fillRect(0, 0, 256, 256);
+      paper.needsUpdate = true;
+      dirty = true;
+    });
+  }
 
   const bird = createBird(paper);
   scene.add(bird.root);
@@ -154,7 +171,7 @@ function boot() {
   };
 
   // ---------- геометрія екрана ----------
-  let W = 1, H = 1, visH = 1, visW = 1, mobile = false, birdScale = 1, storyScale = 1;
+  let W = 1, H = 1, visH = 1, visW = 1, mobile = false, birdScale = 1, storyScale = 1, propScale = 1;
   const M = { perchX: 0, perchY: 0, heroTop: 0, heroH: 1, stageLeft: 0, stageH: 0, tiles: [] };
   const wx = (px) => (px / W - 0.5) * visW;
   const wy = (py) => (0.5 - py / H) * visH;
@@ -183,8 +200,6 @@ function boot() {
     const inkW = (m.actualBoundingBoxRight || m.width) + (m.actualBoundingBoxLeft || 0);
     M.perchX = alt ? inkLeft + inkW * 0.42 : inkLeft + fs * 0.1;
     M.perchY = contentTop + glyphTop + s;
-    const act = $(".k3d-actions", hero);
-    M.cordTop = mobile && act ? act.getBoundingClientRect().bottom + s + 10 : M.heroTop;
   }
 
   function measure() {
@@ -202,29 +217,68 @@ function boot() {
     M.heroTop = hr.top + s;
     M.heroH = hr.height;
     measurePerch();
-    const lenPx = mobile ? Math.min(W * 0.5, H * 0.26) : Math.min(W * 0.24, H * 0.42);
-    birdScale = lenPx / (bird.LENGTH * unitPx());
-    const storyPx = mobile ? Math.max(70, W * 0.2) : Math.min(170, Math.max(110, W * 0.1));
-    storyScale = storyPx / (bird.LENGTH * unitPx());
+    // розмір птаха в спокої: висока «продуктова» фігура
+    const act = $(".k3d-actions", hero);
+    const topLimit = mobile && act ? act.getBoundingClientRect().bottom + 18 : 84;
+    if (mobile) {
+      // піднімаємо великий напис так, щоб птах на ньому займав вільне місце під CTA
+      hero.style.setProperty("--k3d-lift", "0px");
+      measurePerch();
+      const a = REST.above / REST.h;
+      const want = topLimit + a * (H * 1.1 - topLimit);
+      const lift = Math.max(0, Math.min(H * 0.3, M.perchY - s - want));
+      hero.style.setProperty("--k3d-lift", lift.toFixed(1) + "px");
+      measurePerch();
+    } else hero.style.removeProperty("--k3d-lift");
+    const perchVp = M.perchY - s;
+    // обмеження: частина над лапками має влазити між верхом і місцем посадки
+    const aboveMax = Math.max(120, perchVp - topLimit);
+    const belowMax = Math.max(60, H - perchVp + H * (mobile ? 0.1 : 0.12));
+    const below = Math.max(0.01, REST.h - REST.above);
+    const restPx = mobile
+      ? Math.min(H * 0.72, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below))
+      : Math.min(H * 0.95, aboveMax * (REST.h / REST.above), belowMax * (REST.h / below), (W * 0.42) * (REST.h / REST.w));
+    birdScale = restPx / (REST.h * unitPx());
+    const storyPx = mobile ? Math.max(90, H * 0.12) : Math.min(185, Math.max(130, H * 0.19));
+    storyScale = storyPx / (REST.h * unitPx());
+    const propPx = mobile ? Math.max(70, W * 0.2) : Math.min(170, Math.max(110, W * 0.1));
+    propScale = propPx / (bird.LENGTH * unitPx());
     if (stage) {
       const sr = stage.getBoundingClientRect();
       M.stageLeft = sr.left;
       M.stageH = stage.offsetHeight;
       M.tiles = tiles.map((t) => ({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight }));
     }
+    fitMobilePerch();
     dirty = true;
   }
 
   // ---------- поза ----------
-  const pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, scale: 1, squash: 1, fold: 1, phase: 0, amp: 0, legs: 1, tail: 0, headPitch: 0, headYaw: 0, headTilt: 0 };
+  const pose = {};
   const v = new Vector3();
-  const FACE_L = Math.PI + 0.35;
-  const FACE_R = -0.3;
+  const FACE_L = Math.PI + 0.18;
+  const FACE_R = -0.18;
+  const PERCH_PITCH = 1.05;
+  const perchFace = () => (mobile ? FACE_R : FACE_L);
 
   function resetPose() {
-    pose.z = 0; pose.roll = 0; pose.squash = 1; pose.tail = 0;
-    pose.headPitch = 0; pose.headYaw = 0; pose.headTilt = 0;
+    pose.x = 0; pose.y = 0; pose.z = 0; pose.yaw = 0; pose.pitch = 0; pose.roll = 0;
+    pose.scale = 1; pose.squash = 1; pose.fold = 1; pose.phase = 0; pose.amp = 0; pose.legs = 1;
+    pose.tail = 0; pose.headPitch = 0; pose.headYaw = 0; pose.headTilt = 0;
+    pose.spread = 0; pose.fan = 0; pose.legReach = 0; pose.dihedral = 0.1;
   }
+  resetPose();
+
+  // габарити птаха в позі «сидить» (у одиницях моделі)
+  const REST = (() => {
+    perchPoseRaw(0);
+    pose.scale = 1;
+    pose.yaw = Math.PI;
+    bird.apply(pose);
+    const box = new Box3().setFromObject(bird.root);
+    bird.footWorld(v);
+    return { h: box.max.y - box.min.y, w: box.max.x - box.min.x, above: box.max.y - v.y };
+  })();
 
   // Ставить птаха так, щоб лапки були в точці (px, py) екрана
   function placeFeet(px, py) {
@@ -237,19 +291,22 @@ function boot() {
     bird.apply(pose);
   }
 
-  function perchPose(t) {
+  function perchPoseRaw(t) {
     resetPose();
-    pose.yaw = FACE_L;
-    pose.pitch = 0.42;
+    pose.yaw = perchFace();
+    pose.pitch = PERCH_PITCH;
     pose.fold = 1;
-    pose.amp = 0;
     pose.legs = 1;
+    pose.squash = 1 + Math.sin(t * 2.1) * 0.01;
+    pose.headPitch = -1.1 + Math.sin(t * 0.9 + 0.5) * 0.05;
+    const toCam = mobile ? 0.35 : -0.35;
+    pose.headYaw = toCam + Math.sin(t * 0.6) * 0.28 + Math.sin(t * 1.7) * 0.06;
+    pose.headTilt = Math.sin(t * 0.47 + 1) * 0.14;
+    pose.tail = Math.sin(t * 1.1) * 0.03;
+  }
+  function perchPose(t) {
+    perchPoseRaw(t);
     pose.scale = birdScale;
-    // дихання + повороти голови
-    pose.squash = 1 + Math.sin(t * 2.1) * 0.012;
-    pose.headYaw = Math.sin(t * 0.7) * 0.35 + Math.sin(t * 1.9) * 0.08;
-    pose.headTilt = Math.sin(t * 0.53 + 1) * 0.12;
-    pose.tail = Math.sin(t * 1.3) * 0.04;
   }
 
   function flapPhase(t, rate = 11) {
@@ -269,101 +326,133 @@ function boot() {
       setTimeout(() => title.classList.remove("is-flicker"), 800);
     }
   }
-  function cordGeom() {
-    // точка, куди тягнеться дзьоб (перед птахом)
-    pose.x = 0; pose.y = 0;
-    reachPose(1);
-    placeFeet(M.perchX, M.perchY - scrollY());
-    bird.beakWorld(v);
-    return { x: v.x - 0.04 * birdScale, y: v.y + 0.02 };
+  function reachPose(k, t) {
+    perchPose(t);
+    pose.headYaw *= 1 - k;
+    pose.headTilt *= 1 - k;
+    pose.pitch = PERCH_PITCH + 0.22 * k;
+    pose.headPitch = lerp(pose.headPitch, -0.15, k);
+    pose.squash = 1 + 0.05 * k;
   }
-  function reachPose(k) {
-    perchPose(0);
-    pose.headYaw = 0;
-    pose.headTilt = 0;
-    pose.pitch = 0.42 + 0.28 * k;
-    pose.headPitch = 0.5 * k;
-    pose.squash = 1 + 0.04 * k;
+  // місце посадки: на мобільному зсуваємо так, щоб дзьоб дотягувався до шнурка біля правого краю
+  function perchSpot(sy) {
+    return { x: M.perchX + (M.perchShift || 0), y: M.perchY - sy };
+  }
+  function cordGeom() {
+    const save = { ...pose };
+    reachPose(1, 0);
+    const ps = perchSpot(scrollY());
+    placeFeet(ps.x, ps.y);
+    bird.beakWorld(v);
+    const out = { x: v.x, y: v.y };
+    Object.assign(pose, save);
+    bird.apply(pose);
+    return out;
+  }
+  function fitMobilePerch() {
+    M.perchShift = 0;
+    if (!mobile) return;
+    reachPose(1, 0);
+    placeFeet(M.perchX, M.perchY);
+    bird.beakWorld(v);
+    const target = wx(W - 16);
+    const shiftPx = (target - v.x) * unitPx();
+    M.perchShift = MathUtils.clamp(shiftPx, -W * 0.5, W * 0.2);
   }
 
+  // траєкторія тримається нижче тексту й CTA, щоб не перекривати їх
+  const PATH = () => (mobile
+    ? { s: [-0.35 * W, 0.86 * H], c1: [0.25 * W, 1.0 * H], c2: [0.55 * W, 0.86 * H] }
+    : { s: [-0.2 * W, 0.78 * H], c1: [0.28 * W, 0.95 * H], c2: [0.6 * W, 0.66 * H] });
   function introPose(t, now) {
     const sy = scrollY();
-    const px = M.perchX, py = M.perchY - sy;
-    // 0–2.1 політ по дузі через весь hero
-    if (t < 2.1) {
-      const k = ease.io(seg(t, 0, 2.1));
-      const ax = bez(-0.16 * W, 0.28 * W, 0.62 * W, px + 0.1 * W, k);
-      const ay = bez(0.5 * H, 0.06 * H, 0.1 * H, py - 0.2 * H, k);
+    const ps = perchSpot(sy);
+    const px = ps.x, py = ps.y;
+    const appX = px - (mobile ? 0.18 : 0.14) * W, appY = py - (mobile ? 0.05 : 0.26) * H;
+    const fScale = birdScale * (mobile ? 0.42 : 0.6);
+    // 0–2.0 політ: помахи -> ковзання -> помахи
+    if (t < 2.0) {
+      const k = ease.io(seg(t, 0, 2.0));
+      const P = PATH();
+      const ax = bez(P.s[0], P.c1[0], P.c2[0], appX, k);
+      const ay = bez(P.s[1], P.c1[1], P.c2[1], appY, k);
+      const ay2 = bez(P.s[1], P.c1[1], P.c2[1], appY, Math.min(1, k + 0.01));
       resetPose();
-      pose.scale = birdScale * lerp(0.82, 1, k);
-      pose.yaw = FACE_R + Math.sin(t * 1.4) * 0.12;
-      pose.roll = -0.18 * Math.sin(t * 2.2);
-      const dk = 0.004;
-      const ay2 = bez(0.5 * H, 0.06 * H, 0.1 * H, py - 0.2 * H, Math.min(1, k + dk));
-      pose.pitch = MathUtils.clamp((ay - ay2) / (H * 0.05), -0.35, 0.35);
-      pose.fold = 1 - seg(t, 0, 0.25);
-      pose.amp = 1;
-      pose.phase = flapPhase(now, 10);
+      pose.scale = fScale;
+      pose.yaw = FACE_R + 0.08 * Math.sin(t * 1.3);
+      pose.roll = 0.62 + 0.1 * Math.sin(t * 2.0);
+      pose.pitch = MathUtils.clamp((ay - ay2) / (H * 0.012), -0.35, 0.45);
+      pose.fold = 1 - seg(t, 0, 0.22);
+      const glide = seg(t, 0.85, 1.05) * (1 - seg(t, 1.45, 1.65));
+      pose.amp = 1 - 0.9 * glide;
+      pose.phase = flapPhase(now, 10.5);
+      pose.dihedral = 0.1 + 0.12 * glide;
       pose.legs = 0;
-      pose.headPitch = -pose.pitch * 0.6;
+      pose.tail = -0.05;
+      pose.headPitch = -pose.pitch * 0.7;
+      pose.headTilt = -0.3;
       placeFeet(ax, ay);
       return;
     }
-    // 2.1–2.75 гальмування, розворот і посадка
-    if (t < 2.75) {
-      const k = seg(t, 2.1, 2.75);
-      const kk = ease.o3(k);
+    // 2.0–2.8 гальмування: крила широко, хвіст віялом, лапки вперед; розворот і посадка
+    if (t < 2.8) {
+      const k = seg(t, 2.0, 2.8);
+      const kk = ease.o(k);
       resetPose();
-      pose.scale = birdScale;
-      pose.yaw = lerp(FACE_R, FACE_L, ease.io(seg(k, 0.05, 0.85)));
-      pose.pitch = lerp(0.25, 0.42, kk) + 0.35 * Math.sin(k * Math.PI);
-      pose.fold = seg(k, 0.55, 1);
-      pose.amp = lerp(1, 0.25, k);
+      pose.scale = lerp(fScale, birdScale, ease.io(k));
+      pose.yaw = lerp(FACE_R, perchFace(), ease.io(seg(k, 0.0, 0.7)));
+      pose.roll = lerp(0.62, 0, ease.io(seg(k, 0, 0.5)));
+      pose.pitch = lerp(0.2, PERCH_PITCH, ease.o(seg(k, 0, 0.45))) + 0.25 * Math.sin(seg(k, 0.1, 0.8) * Math.PI);
+      const fl = Math.sin(seg(k, 0, 0.85) * Math.PI);
+      pose.spread = fl;
+      pose.fan = Math.sin(seg(k, 0, 0.95) * Math.PI);
+      pose.fold = ease.io(seg(k, 0.68, 1));
+      pose.amp = 0.45 * (1 - seg(k, 0.5, 0.75));
       pose.phase = flapPhase(now, 15);
-      pose.legs = seg(k, 0, 0.5);
-      pose.squash = 1 - 0.07 * Math.sin(seg(k, 0.8, 1) * Math.PI);
-      placeFeet(lerp(px + 0.1 * W, px, kk), lerp(py - 0.2 * H, py, kk));
+      pose.dihedral = 0.35 * fl;
+      pose.legs = seg(k, 0.05, 0.4);
+      pose.legReach = 0.6 * (1 - seg(k, 0.6, 0.95));
+      pose.tail = -0.25 * fl;
+      pose.headPitch = -pose.pitch * 0.85;
+      pose.squash = 1 - 0.06 * Math.sin(seg(k, 0.82, 1) * Math.PI);
+      placeFeet(lerp(appX, px, kk), lerp(appY, py, kk));
       return;
     }
-    // 2.75–4.4 сидить, тягнеться до шнурка, смикає, відпускає
+    // 2.8–4.6 сидить, тягнеться до шнурка, смикає, відпускає
     perchPose(now);
-    const reach = seg(t, 3.05, 3.3) * (1 - seg(t, 3.6, 3.85));
+    const reach = seg(t, 3.0, 3.25) * (1 - seg(t, 3.6, 3.9));
     const tug = Math.sin(seg(t, 3.3, 3.6) * Math.PI);
     if (reach > 0) {
-      const k = ease.io(reach);
-      pose.headYaw *= 1 - k;
-      pose.headTilt *= 1 - k;
-      pose.pitch = 0.42 + 0.28 * k - 0.1 * tug;
-      pose.headPitch = 0.5 * k - 0.65 * tug;
-      pose.squash = 1 + 0.04 * k - 0.08 * tug;
+      reachPose(ease.io(reach), now);
+      pose.pitch -= 0.12 * tug;
+      pose.headPitch -= 0.35 * tug;
+      pose.squash -= 0.06 * tug;
     }
     placeFeet(px, py);
   }
 
   function updateCord(t) {
-    if (!live || t < 2.6 || t > 4.6) {
+    if (!live || t < 2.55 || t > 4.6) {
       cord.visible = bead.visible = false;
       return;
     }
     cord.visible = bead.visible = true;
     const sy = scrollY();
-    const topY = wy(M.cordTop - sy) + (M.cordTop === M.heroTop ? 0.2 : 0);
+    const topY = wy(M.heroTop - sy) + 0.2;
     const cg = cordGeom();
-    // повернути поточну позу (cordGeom її перезаписує)
-    introPose(t, performance.now() / 1000);
-    const restY = cg.y + 0.28 * birdScale;
+    const restY = cg.y + 0.05 * birdScale;
     let beadY;
-    if (t < 3.15) beadY = lerp(topY + (mobile ? 0 : 0.3), restY, ease.bounce(seg(t, 2.65, 3.15)));
+    if (t < 3.05) beadY = lerp(topY + 0.3, restY, ease.bounce(seg(t, 2.55, 3.05)));
     else if (t < 3.6) {
       bird.beakWorld(v);
-      const grab = seg(t, 3.15, 3.3);
-      beadY = lerp(restY, v.y + 0.05, grab);
-    } else if (t < 4.05) beadY = lerp(restY - 0.35 * birdScale, restY, ease.el(seg(t, 3.6, 4.05)));
-    else beadY = lerp(restY, topY + (mobile ? 0 : 0.3), ease.i(seg(t, 4.05, 4.6)));
-    const bx = cg.x;
-    cord.position.set(bx, topY, -0.05);
+      const grab = seg(t, 3.05, 3.28);
+      beadY = lerp(restY, v.y + 0.04, grab);
+    } else if (t < 4.05) beadY = lerp(restY - 0.12 * birdScale, restY, ease.el(seg(t, 3.6, 4.05)));
+    else beadY = lerp(restY, topY + 0.3, ease.i(seg(t, 4.05, 4.6)));
+    const bx = mobile ? wx(W - 16) : cg.x;
+    cord.position.set(bx, topY, 0.4);
     cord.scale.y = Math.max(0.001, topY - beadY);
-    bead.position.set(bx, beadY - 0.1, -0.05);
+    bead.position.set(bx, beadY - 0.1, 0.4);
     bead.rotation.y = t * 2;
   }
 
@@ -418,26 +507,30 @@ function boot() {
       const k = ease.io(hop);
       const lift = Math.sin(k * Math.PI) * (mobile ? 0.06 : 0.12) * H;
       pose.yaw = to.x < from.x ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, Math.sin(k * Math.PI) * 0.9);
-      pose.fold = 1 - Math.sin(k * Math.PI);
+      const fl = Math.sin(k * Math.PI);
+      pose.fold = 1 - Math.min(1, fl * 1.4);
       pose.amp = 1;
       pose.phase = flapPhase(now, 14);
-      pose.pitch = 0.25;
-      pose.legs = 1 - 0.6 * Math.sin(k * Math.PI);
+      pose.pitch = lerp(PERCH_PITCH, 0.15, Math.min(1, fl * 1.3));
+      pose.roll = 0.45 * fl;
+      pose.headPitch = -pose.pitch * 0.85;
+      pose.fan = 0.6 * fl;
+      pose.legs = 1 - 0.6 * fl;
       placeFeet(lerp(from.x, to.x, k), lerp(from.y, to.y, k) - lift);
       return 0;
     }
     pose.fold = 1;
-    pose.pitch = 0.42;
     // два клювки
     let d = 0;
     if (l >= 0.52 && l < 0.88) {
       const p = (l - 0.52) / 0.18;
       d = Math.pow(Math.sin((p % 1) * Math.PI), 2);
     }
-    pose.pitch = 0.42 - 0.38 * d;
-    pose.headPitch = -0.75 * d;
-    pose.squash = 1 - 0.05 * d;
-    pose.headYaw = (1 - seg(l, 0.45, 0.52)) * Math.sin(now * 0.8) * 0.25;
+    pose.pitch = PERCH_PITCH - 0.55 * d;
+    pose.headPitch = -PERCH_PITCH * 0.85 - 0.55 * d + 0.55 * d * 0.4;
+    pose.squash = 1 - 0.04 * d;
+    pose.headYaw = (1 - seg(l, 0.45, 0.52)) * (Math.sin(now * 0.8) * 0.3 - 0.3);
+    pose.headTilt = (1 - seg(l, 0.45, 0.52)) * Math.sin(now * 0.5) * 0.12;
     placeFeet(to.x, to.y);
     return d;
   }
@@ -447,7 +540,7 @@ function boot() {
     const cx = W / 2;
     const cy = H * 0.5;
     const bagY = H * (mobile ? 0.66 : 0.7);
-    const bagH = storyScale * 1.35 * 1.5 * unitPx();
+    const bagH = propScale * 1.35 * 1.5 * unitPx();
     resetPose();
     pose.scale = storyScale;
     // мішечок
@@ -455,7 +548,7 @@ function boot() {
     if (bag.visible) {
       const k = seg(f, 0, 0.3);
       const y = lerp(-H * 0.15, bagY, ease.bounce(k));
-      const bs = storyScale * 1.35 * (1 - ease.i(seg(f, 0.62, 0.8)));
+      const bs = propScale * 1.35 * (1 - ease.i(seg(f, 0.62, 0.8)));
       bag.scale.set(bs, bs * (1 - 0.12 * Math.sin(seg(k, 0.36, 0.55) * Math.PI)), bs);
       bag.position.set(wx(cx), wy(y) + 0.78 * bs, 0.2);
       bag.rotation.set(0.12, -0.5 + f * 0.8, Math.sin(f * 30) * 0.04 * (1 - k));
@@ -470,9 +563,9 @@ function boot() {
         const tt = cf * 1.6;
         const x = Math.sin(a) * sp * tt * 2.4;
         const y = Math.cos(a * 0.4) * sp * 3.2 * tt - 4.5 * tt * tt;
-        dummy.position.set(wx(cx) + x * storyScale * 2.4, wy(bagY) + storyScale * 1.4 + Math.max(-0.2, y) * storyScale * 2.4, 0.3 + rnd(i, 3));
+        dummy.position.set(wx(cx) + x * propScale * 2.4, wy(bagY) + propScale * 1.4 + Math.max(-0.2, y) * propScale * 2.4, 0.3 + rnd(i, 3));
         dummy.rotation.set(tt * 9 * rnd(i, 4), tt * 5, tt * 7 * rnd(i, 5));
-        dummy.scale.setScalar(storyScale * 2.2 * (1 - seg(cf, 0.75, 1)));
+        dummy.scale.setScalar(propScale * 2.2 * (1 - seg(cf, 0.75, 1)));
         dummy.updateMatrix();
         coins.setMatrixAt(i, dummy.matrix);
       }
@@ -484,10 +577,12 @@ function boot() {
     const px = lerp(last.x, cx, fly);
     const py = lerp(last.y, bagY - bagH + 4, fly) - Math.sin(fly * Math.PI) * 0.12 * H;
     pose.yaw = fly < 1 ? lerp(FACE_L, Math.PI * 2 + FACE_R, fly) + spin * Math.PI * 4 : FACE_R + spin * Math.PI * 4 * ease.i(spin);
-    pose.fold = fly > 0 && fly < 1 ? 1 - Math.sin(fly * Math.PI) : spin > 0 ? ease.io(spin) : 1;
+    pose.fold = fly > 0 && fly < 1 ? 1 - Math.sin(fly * Math.PI) : spin > 0 ? 1 - Math.sin(spin * Math.PI) * 0.8 : 1;
     pose.amp = 1;
     pose.phase = flapPhase(now, 13);
-    pose.pitch = 0.2 + 0.3 * spin;
+    pose.roll = 0.4 * Math.sin(fly * Math.PI);
+    pose.pitch = lerp(0.85, 0.25, Math.sin(fly * Math.PI)) + 0.3 * spin;
+    pose.headPitch = -pose.pitch * 0.8;
     pose.legs = 1 - Math.sin(fly * Math.PI) * 0.8;
     pose.scale = storyScale * lerp(1, 1.5, fly) * (1 - ease.i(spin));
     pose.squash = 1 - 0.6 * ease.i(spin);
@@ -506,7 +601,7 @@ function boot() {
         const y = cy + Math.sin(a) * r * 0.75 + tt * tt * H * 0.12;
         dummy.position.set(wx(x), wy(y), 0.5 + rnd(i, 9));
         dummy.rotation.set(tt * 8 * rnd(i, 10), tt * 6, a + tt * 5);
-        dummy.scale.setScalar(storyScale * 2.6 * (1 - seg(k, 0.7, 1)));
+        dummy.scale.setScalar(propScale * 2.6 * (1 - seg(k, 0.7, 1)));
         dummy.updateMatrix();
         confetti.setMatrixAt(i, dummy.matrix);
       }
@@ -525,7 +620,8 @@ function boot() {
   function scrollPose(s, now) {
     bag.visible = coins.visible = confetti.visible = false;
     bird.root.visible = true;
-    const px = M.perchX, py = M.perchY - s;
+    const ps0 = perchSpot(s);
+    const px = ps0.x, py = ps0.y;
     const a0 = M.heroTop + M.heroH * 0.12;
     const pinStart = st ? st.start : Infinity;
     const u = st ? (s - st.start) / unitH() : -Infinity;
@@ -552,13 +648,18 @@ function boot() {
       const kk = ease.io(k);
       resetPose();
       pose.scale = lerp(birdScale, storyScale, kk);
+      const fl = Math.sin(Math.min(1, k * 1.1) * Math.PI);
       const goingLeft = to.x < px;
-      pose.yaw = goingLeft ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, Math.sin(k * Math.PI));
-      pose.fold = 1 - Math.sin(Math.min(1, k * 1.15) * Math.PI);
+      pose.yaw = goingLeft ? FACE_L : lerp(FACE_L, Math.PI * 2 + FACE_R, fl);
+      if (mobile) pose.yaw = lerp(FACE_R, FACE_L - Math.PI * 2, ease.io(k));
+      pose.fold = 1 - Math.min(1, fl * 1.5);
       pose.amp = 1;
       pose.phase = flapPhase(now, 11);
-      pose.pitch = 0.2;
-      pose.legs = 1 - Math.sin(k * Math.PI) * 0.9;
+      pose.pitch = lerp(PERCH_PITCH, 0.1, Math.min(1, fl * 1.4));
+      pose.roll = 0.5 * fl;
+      pose.headPitch = -pose.pitch * 0.85;
+      pose.fan = 0.5 * fl;
+      pose.legs = 1 - fl * 0.9;
       const lift = Math.sin(k * Math.PI) * 0.18 * H;
       placeFeet(lerp(px, to.x, kk), lerp(py, to.y, kk) - lift);
       resetStage();
@@ -595,16 +696,17 @@ function boot() {
       grounded = scrollPose(s, now);
     } else {
       perchPose(0);
-      placeFeet(M.perchX, M.perchY - s);
+      const ps = perchSpot(s);
+      placeFeet(ps.x, ps.y);
     }
     // тінь
     if (grounded > 0 && bird.root.visible) {
       bird.footWorld(v);
-      const sc = pose.scale * bird.LENGTH * 0.62;
+      const sc = pose.scale * bird.LENGTH * 0.3;
       shadow.visible = true;
-      shadow.position.set(v.x - sc * 0.05, v.y + 0.01, -0.35);
-      shadow.scale.set(sc, sc * 0.16, 1);
-      shadow.material.opacity = grounded;
+      shadow.position.set(v.x + sc * 0.08, v.y + 0.005, -0.35);
+      shadow.scale.set(sc, sc * 0.18, 1);
+      shadow.material.opacity = 0.7 * grounded;
     } else shadow.visible = false;
     renderer.render(scene, camera);
   }
@@ -719,7 +821,7 @@ function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { st, intro, pose, M, skip: () => tl && tl.progress(1) };
+  window.__k3d = { st, tl, intro, pose, M, skip: () => tl && tl.progress(1) };
 }
 
 try {
