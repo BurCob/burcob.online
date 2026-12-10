@@ -363,13 +363,13 @@ function boot() {
   // траєкторія тримається нижче тексту й CTA, щоб не перекривати їх
   const PATH = () => (mobile
     ? { s: [-0.35 * W, 0.86 * H], c1: [0.25 * W, 1.0 * H], c2: [0.55 * W, 0.86 * H] }
-    : { s: [-0.2 * W, 0.78 * H], c1: [0.28 * W, 0.95 * H], c2: [0.6 * W, 0.66 * H] });
+    : { s: [-0.2 * W, 0.82 * H], c1: [0.3 * W, 1.0 * H], c2: [0.66 * W, 0.72 * H] });
   function introPose(t, now) {
     const sy = scrollY();
     const ps = perchSpot(sy);
     const px = ps.x, py = ps.y;
-    const appX = px - (mobile ? 0.18 : 0.14) * W, appY = py - (mobile ? 0.05 : 0.26) * H;
-    const fScale = birdScale * (mobile ? 0.42 : 0.6);
+    const appX = px - (mobile ? 0.18 : 0.05) * W, appY = py - (mobile ? 0.05 : 0.2) * H;
+    const fScale = birdScale * (mobile ? 0.42 : 0.46);
     // 0–2.0 політ: помахи -> ковзання -> помахи
     if (t < 2.0) {
       const k = ease.io(seg(t, 0, 2.0));
@@ -399,7 +399,7 @@ function boot() {
       const k = seg(t, 2.0, 2.8);
       const kk = ease.o(k);
       resetPose();
-      pose.scale = lerp(fScale, birdScale, ease.io(k));
+      pose.scale = lerp(fScale, birdScale, ease.i(k));
       pose.yaw = lerp(FACE_R, perchFace(), ease.io(seg(k, 0.0, 0.7)));
       pose.roll = lerp(0.62, 0, ease.io(seg(k, 0, 0.5)));
       pose.pitch = lerp(0.2, PERCH_PITCH, ease.o(seg(k, 0, 0.45))) + 0.25 * Math.sin(seg(k, 0.1, 0.8) * Math.PI);
