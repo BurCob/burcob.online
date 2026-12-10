@@ -106,6 +106,7 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
     g0 = obj.vertex_groups.get("lp_keep")
     if g0: obj.vertex_groups.remove(g0)
     bm = bmesh.new(); bm.from_mesh(obj.data)
+    swl = bm.faces.layers.int.get("lpsw") or bm.faces.layers.int.new("lpsw")   # v14.1: шар заздалегідь (новий шар робить старі посилання на грані недійсними)
     if planar_deg > 0:
         bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(planar_deg), verts=bm.verts[:], edges=bm.edges[:], delimit=set())
     bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
@@ -204,11 +205,23 @@ def lowpoly(obj, target=1400, planar_deg=3.0, palette_k=12, pal_mix=0.8, S=2048,
             for f in eye_faces["pupil"] + eye_faces["ring"]:
                 if f.normal.dot(nn) < 0: f.normal_flip()
         bm.normal_update()
-    eye_idx = {k: [f.index for f in v] for k, v in eye_faces.items()} if eye_faces["pupil"] else {}
-    bm.faces.index_update(); eye_idx = {k: [f.index for f in v] for k, v in eye_faces.items()}
-    eye_idx.update({k: [f.index for f in v] for k, v in foot_faces.items()})
+    # v14.1: свотчі ока/лап — атрибутом грані (а не індексами): validate() видаляє биті грані й зсуває індекси,
+    # через що кольори лап/ока падали на випадкові грані голови
+    SWK = ["pupil", "ring", "foot", "foot2", "claw"]
+    swl = bm.faces.layers.int.get("lpsw")
+    for f in bm.faces: f[swl] = 0
+    for k, v in list(eye_faces.items()) + list(foot_faces.items()):
+        for f in v:
+            if f.is_valid: f[swl] = SWK.index(k) + 1
     bm.to_mesh(obj.data); bm.free(); obj.data.update()
-    print("mesh validate fixed:", obj.data.validate(verbose=False, clean_customdata=False))
+    nf0 = len(obj.data.polygons)
+    print("mesh validate fixed:", obj.data.validate(verbose=False, clean_customdata=False), nf0, "->", len(obj.data.polygons))
+    swa = obj.data.attributes.get("lpsw")
+    eye_idx = {k: [] for k in SWK}
+    for i, d in enumerate(swa.data):
+        if d.value: eye_idx[SWK[d.value - 1]].append(i)
+    obj.data.attributes.remove(swa)
+    print("swatch faces", {k: len(v) for k, v in eye_idx.items()})
     # UV-розгортка (кожен «аркуш» — окремий острів)
     for o in bpy.context.scene.objects: o.select_set(False)
     obj.select_set(True); bpy.context.view_layer.objects.active = obj
