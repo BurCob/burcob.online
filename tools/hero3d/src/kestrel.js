@@ -86,6 +86,28 @@ export async function loadKestrel(url, opts = {}) {
     b.add(o);
     pts[name] = o;
   }
+  // v14.2: вершини ока — окремі восьмикутні диски з власними вершинами, жорстко на кістці голови
+  let eyeAttr = null, eyeIdx = [], eyeZ0 = [], eyeC = new Vector3(), eyeLast = 1;
+  {
+    const g = mesh.geometry, pos = g.getAttribute("position"), uv = g.getAttribute("uv"), J = g.getAttribute("skinIndex"), Wt = g.getAttribute("skinWeight");
+    const hi = bones.head ? mesh.skeleton.bones.indexOf(bones.head) : -1;
+    const idx = [];
+    if (pos && uv && J && Wt && hi >= 0) {
+      for (let i = 0; i < pos.count; i++) {
+        if (uv.getY(i) > 0.03) continue; // v14.2: свотчі ока в GLB мають v ≈ 0.01 (V перевернуто відносно Blender)
+        const u = uv.getX(i);
+        if (!((u > 0.17 && u < 0.235) || (u > 0.365 && u < 0.435))) continue;
+        idx.push(i); // вершини ока в моделі зважені на body/neck, але координати локальні
+      }
+    }
+    if (idx.length >= 8) {
+      eyeAttr = pos; eyeIdx = idx; eyeZ0 = idx.map((i) => pos.getY(i));
+      eyeC.set(0, 0, 0);
+      for (const i of idx) eyeC.x += pos.getX(i), eyeC.y += pos.getY(i), eyeC.z += pos.getZ(i);
+      eyeC.multiplyScalar(1 / idx.length);
+    }
+  }
+
   const S0 = {};
   for (const [n, b] of Object.entries(bones)) S0[n] = b.scale.clone();
 
@@ -185,6 +207,25 @@ export async function loadKestrel(url, opts = {}) {
       const lb = bones["leg" + side];
       if (lb) lb.scale.copy(S0["leg" + side]).multiplyScalar(0.62 + 0.38 * lg);
       setRot("foot" + side, qa.setFromAxisAngle(AZ, -0.5 * (1 - lg) + 0.25 * (p.legReach || 0)));
+    }
+    // v14.2: «поправити крило» — коротко відводить складене крило вбік (оберт навколо осі вглиб спини)
+    if (p.wingAdj) {
+      const w = p.wingAdj;
+      // AY піднімає складене крило вгору-назад; оберт навколо AX — лише скручування вздовж крила, його майже не видно
+      addRot("sh.L", qa.setFromAxisAngle(AY, 0.34 * w));
+      addRot("fa.L", qa.setFromAxisAngle(AY, 0.22 * w));
+    }
+    // v14.2: кліпання — око стискається по вертикалі до тонкої смужки (лише вершини ока, жорстко прив'язані до голови)
+    if (eyeAttr) {
+      const bl = Math.max(0.06, 1 - (p.blink || 0));
+      if (Math.abs(bl - eyeLast) > 1e-3) {
+        eyeLast = bl;
+        for (let k = 0; k < eyeIdx.length; k++) {
+          const i = eyeIdx[k];
+          eyeAttr.setY(i, eyeC.y + (eyeZ0[k] - eyeC.y) * bl);
+        }
+        eyeAttr.needsUpdate = true;
+      }
     }
     for (const [n, b] of boneList) lastQ[n].copy(b.quaternion);
     root.updateMatrixWorld(true);

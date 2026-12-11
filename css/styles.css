@@ -1751,7 +1751,7 @@ html.lenis body {
   position: fixed;
   inset: 0;
   z-index: 30;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   pointer-events: none;
 }
@@ -2473,9 +2473,16 @@ body:has(> .site-header) {
 }
 
 /* фінал: без 3D — один екран зі статичним постером; з 3D (.fin-live) — довга секція з липкою сценою */
+/* v14.2: на всю ширину без 50vw — vw рахує й ширину смуги прокрутки, тож секція була ширша за в'юпорт
+   і давала горизонтальний скрол. Ширина головного блоку (cqw) = ширина в'юпорту без смуги. */
+main#zmist {
+  container-type: inline-size;
+}
+
 .fin {
   position: relative;
-  margin-inline: calc(50% - 50vw);
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
 }
 
 .fin-stage {
@@ -2574,4 +2581,305 @@ body:has(> .site-header) {
 /* поява тексту на скролі (scenes.js): без JS і з вимкненою анімацією все видно одразу */
 .svc-split-line {
   display: block;
+}
+
+/* v14.2: страховка від горизонтального скролу; clip, а не hidden — не створює контейнер прокрутки, sticky фіналу працює */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* =====================================================================
+   v14.2: hero — напис трохи вище, стрілка під ним із підказкою «гортай», «болі»/рішення,
+   мітки послуг, паперові уламки на фоні
+   ===================================================================== */
+.k3d {
+  --wm-lift: clamp(50px, 7.5svh, 80px);
+}
+
+.k3d-bigtype,
+.k3d-bigtype.k3d-bigtype {
+  bottom: calc(var(--wm-gap) - 0.115em + var(--wm-lift));
+}
+
+.k3d-fallback,
+.k3d-off .k3d-fallback,
+:root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+  bottom: calc(var(--wm-gap) + var(--wm-fs) * 0.72 - 0.095 * var(--pz-h) + var(--wm-lift));
+}
+
+/* стрілка — під написом, по центру; пульсує завжди, ховається лише коли hero пішов з екрана */
+.k3d-down {
+  bottom: clamp(6px, 1.2svh, 14px);
+  left: 50%;
+  width: auto;
+  height: auto;
+  margin-left: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  z-index: 4;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.k3d-down svg {
+  width: 13px;
+  height: 34px;
+}
+
+.has-scrolled .k3d-down,
+.k3d.is-pulled .k3d-down {
+  opacity: 1;
+  visibility: visible;
+}
+
+.k3d-down.is-away {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.k3d-down-hint {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  opacity: 0.7;
+  line-height: 1;
+}
+
+/* мітки послуг — текст, не кнопки */
+.k3d-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.1em;
+  margin: 16px 0 0;
+  color: #1f6f6b;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .k3d-tags {
+  color: #74cfc6;
+}
+
+.k3d-tags-sep {
+  opacity: 0.55;
+  padding: 0 0.45em;
+}
+
+html.js:not(.anim-off) .k3d-tags > span {
+  opacity: 0;
+  animation: k3d-tag-in 0.7s ease forwards;
+  animation-delay: calc(0.9s + var(--i, 0) * 0.28s);
+}
+
+html.js:not(.anim-off) .k3d-tags > .k3d-tags-sep {
+  animation-delay: calc(1.04s + var(--i, 0) * 0.28s);
+}
+
+@keyframes k3d-tag-in {
+  from { opacity: 0; transform: translateY(4px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* «болі» бізнесу -> рішення: праворуч від заголовка; без JS / без анімації — статичний список рішень */
+.k3d-notes {
+  margin-top: 18px;
+  color: color-mix(in srgb, var(--k3d-ink) 70%, transparent);
+  font-size: clamp(14px, 1.05vw, 17px);
+  line-height: 1.4;
+}
+
+.k3d-notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k3d-notes li {
+  position: relative;
+  padding-left: 1.1em;
+}
+
+.k3d-notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 0.45em;
+  height: 0.45em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 35%, 60% 100%);
+  opacity: 0.7;
+}
+
+.k3d-notes-q {
+  display: none;
+}
+
+.k3d-notes-a li + li {
+  margin-top: 6px;
+}
+
+html.js:not(.anim-off) .k3d-notes ul {
+  display: grid;
+}
+
+html.js:not(.anim-off) .k3d-notes ul.k3d-notes-q,
+html:not(.k3d-live) .k3d-notes ul.k3d-notes-q {
+  display: none;
+}
+
+html.js:not(.anim-off) .k3d-live .k3d:not(.is-solved) .k3d-notes .k3d-notes-q {
+  display: grid;
+}
+
+html.js:not(.anim-off) .k3d-notes li {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  white-space: nowrap;
+}
+
+html.js:not(.anim-off) .k3d-notes.is-cycling li {
+  animation: k3d-note 16s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 3.2s + 1.2s);
+}
+
+.k3d-live .k3d:not(.is-solved) .k3d-notes-q {
+  display: grid;
+}
+
+.k3d-live .k3d:not(.is-solved) .k3d-notes-a,
+.k3d-live .k3d.is-solved .k3d-notes-q {
+  display: none;
+}
+
+@keyframes k3d-note {
+  0% { opacity: 0; transform: translateY(8px); filter: blur(6px); }
+  4% { opacity: 1; transform: none; filter: none; }
+  16% { opacity: 1; transform: none; filter: none; }
+  20%, 100% { opacity: 0; transform: translateY(-6px); filter: blur(6px); }
+}
+
+@media (min-width: 981px) {
+  .k3d-notes {
+    position: absolute;
+    top: 0.35em;
+    left: calc(var(--k3d-x0, 0px) + var(--notes-x, 62%));
+    margin: 0;
+    max-width: 30%;
+  }
+
+  .k3d-copy {
+    --k3d-x0: max(0px, (100% - 1440px) / 2);
+  }
+}
+
+@media (max-width: 980px) {
+  html.js:not(.anim-off) .k3d-notes li {
+    white-space: normal;
+  }
+}
+
+/* паперові уламки на фоні */
+.k3d-shards {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --mx: 0;
+  --my: 0;
+}
+
+.k3d-shards i {
+  position: absolute;
+  display: block;
+  width: var(--s, 90px);
+  height: var(--s, 90px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(214, 170, 120, 0.22) 55%, rgba(31, 111, 107, 0.14));
+  clip-path: polygon(8% 12%, 96% 30%, 42% 94%);
+  opacity: 0.55;
+  transform: translate3d(calc(var(--mx) * var(--d, 12px)), calc(var(--my) * var(--d, 12px)), 0);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="dark"] .k3d-shards i {
+  background: linear-gradient(135deg, rgba(255, 214, 170, 0.16), rgba(194, 92, 58, 0.14) 55%, rgba(79, 176, 168, 0.12));
+  opacity: 0.7;
+}
+
+.k3d-shards i:nth-child(1) { left: 58%; top: 14%; --s: 120px; --d: 18px; }
+.k3d-shards i:nth-child(2) { left: 86%; top: 30%; --s: 70px; --d: -12px; clip-path: polygon(0 20%, 80% 0, 100% 70%, 30% 100%); }
+.k3d-shards i:nth-child(3) { left: 44%; top: 40%; --s: 54px; --d: 26px; clip-path: polygon(50% 0, 100% 100%, 0 80%); }
+.k3d-shards i:nth-child(4) { left: 8%; top: 62%; --s: 80px; --d: -16px; }
+.k3d-shards i:nth-child(5) { left: 70%; top: 8%; --s: 44px; --d: 10px; clip-path: polygon(0 0, 100% 20%, 70% 100%); }
+.k3d-shards i:nth-child(6) { left: 24%; top: 30%; --s: 60px; --d: -22px; clip-path: polygon(10% 0, 100% 40%, 60% 100%, 0 60%); }
+
+html.js:not(.anim-off) .k3d-shards i {
+  animation: k3d-shard-drift 38s ease-in-out infinite alternate;
+}
+
+html.js:not(.anim-off) .k3d-shards i:nth-child(even) {
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes k3d-shard-drift {
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 2.2vw -1.6vh; rotate: 9deg; }
+}
+
+@media (max-width: 700px) {
+  .k3d-shards i:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* v14.2: без живого 3D (постер, без WebGL) птах-постер стоїть лівіше — нотатки лишаються в потоці під мітками послуг */
+@media (min-width: 981px) {
+  html:not(.k3d-live) .k3d-notes {
+    position: static;
+    margin-top: 18px;
+    max-width: min(860px, 62%);
+  }
+}
+
+/* v14.2: статичний список рішень (анімація вимк. / reduced / без JS) — в один рядок із роздільниками, щоб не заходити на wordmark */
+html:not(.js) .k3d-notes-a,
+html.anim-off .k3d-notes-a {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0;
+  row-gap: 4px;
+}
+
+html:not(.js) .k3d-notes-a li + li,
+html.anim-off .k3d-notes-a li + li {
+  margin-top: 0;
+}
+
+html:not(.js) .k3d-notes-a li + li::after,
+html.anim-off .k3d-notes-a li + li::after {
+  content: none;
+}
+
+html:not(.js) .k3d-notes-a li:not(:last-child)::after,
+html.anim-off .k3d-notes-a li:not(:last-child)::after {
+  content: "·";
+  margin: 0 0.6em;
+  opacity: 0.6;
+}
+
+/* v14.2: на десктопі без живого 3D статичний список рішень заходив би на wordmark — ховаємо його (на мобільному лишається) */
+@media (min-width: 981px) {
+  html:not(.k3d-live) .k3d-notes {
+    display: none;
+  }
 }

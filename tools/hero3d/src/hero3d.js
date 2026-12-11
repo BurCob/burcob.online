@@ -4,7 +4,8 @@ import {
   TextureLoader, RepeatWrapping, NoColorSpace, Vector3, Mesh, Group, PlaneGeometry,
   CylinderGeometry, OctahedronGeometry, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, InstancedMesh, Object3D, Color, DoubleSide, MathUtils, Box3,
-  PMREMGenerator, NeutralToneMapping, PCFShadowMap, SRGBColorSpace, Vector2, HalfFloatType
+  PMREMGenerator, NeutralToneMapping, PCFShadowMap, SRGBColorSpace, Vector2, HalfFloatType,
+  TubeGeometry, CatmullRomCurve3
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { gsap } from "gsap";
@@ -384,7 +385,8 @@ async function boot() {
   const cordMat = new MeshStandardMaterial({ color: "#3b2a20", roughness: 0.7, alphaMap: cordFade, transparent: true, depthWrite: false });
   const cordGeo = new CylinderGeometry(0.014, 0.014, 1, 6);
   cordGeo.translate(0, -0.5, 0);
-  const cord = new Mesh(cordGeo, cordMat);
+  const cord = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(0, 0, 0.4), new Vector3(0, -1, 0.4)]), 44, 0.0085, 5, false), cordMat);
+cord.frustumCulled = false;
   const bead = new Mesh(new OctahedronGeometry(0.11), new MeshStandardMaterial({ color: PAL.teal, roughness: 0.45, flatShading: true }));
   bead.scale.set(1, 1.45, 1);
   scene.add(cord, bead);
@@ -891,7 +893,7 @@ async function boot() {
   const T = {
     hop1: [0.12, 0.82], hop2: [1.08, 2.0],
     cordDrop: [2.4, 2.95], leap: [3.1, 4.5], tug2: [4.62, 5.0], swap: 4.25, release: [5.05, 5.27],
-    retract: [5.15, 5.9], end: 7.0,
+    retract: [6.55, 7.3], end: 7.6,
     // v11: після посадки й падіння шнурка інтро чекає першого скролу (wait), тоді — смик і зміна тексту
     wait: 3.02
   };
@@ -1003,9 +1005,47 @@ async function boot() {
     return Math.max(M.heroTop - sy, 0) - 12;
   }
   const tGrab = () => T.leap[0] + (LEAP.c + 0.5 * (1 - LEAP.c - LEAP.l)) * (T.leap[1] - T.leap[0]);
+  // v14.2: справжній гнучкий шнурок — ланцюжок Verlet із обмеженнями відстані, TubeGeometry по CatmullRom.
+  // Бусина — остання ланка, тож має власну інерцію. Птах тягне — шнурок натягується; відпустив — пружно
+  // відскакує, гойдається й затухає, і лише потім шнурок ховається вгору.
+  const RN = 18, RSEG = 44, RSIDE = 5;
+  const rope = { x: new Float32Array(RN), y: new Float32Array(RN), ox: new Float32Array(RN), oy: new Float32Array(RN),
+    last: -1, clock: 0, init: false, wasHeld: false, ax: 0 };
+  const ropeCurve = new CatmullRomCurve3(Array.from({ length: RN }, () => new Vector3()), false, "centripetal");
+  let ropeAnchorX = null;
+  function ropeReset(ax, topY, restY) {
+    for (let i = 0; i < RN; i++) {
+      const f = i / (RN - 1);
+      rope.x[i] = rope.ox[i] = ax;
+      rope.y[i] = rope.oy[i] = topY - (topY - restY) * f;
+    }
+    rope.init = true;
+  }
+  function ropeBuild() {
+    const pts = ropeCurve.points;
+    for (let i = 0; i < RN; i++) pts[i].set(rope.x[i], rope.y[i], 0.4);
+    const frames = ropeCurve.computeFrenetFrames(RSEG, false);
+    const g = cord.geometry, P = g.getAttribute("position"), N = g.getAttribute("normal");
+    const nrm = new Vector3();
+    for (let i = 0; i <= RSEG; i++) {
+      const u = i / RSEG;
+      const c = ropeCurve.getPointAt(u, new Vector3());
+      const Nv = frames.normals[i], B = frames.binormals[i];
+      for (let j = 0; j <= RSIDE; j++) {
+        const v = (j / RSIDE) * Math.PI * 2;
+        const sn = -Math.sin(v), cs = -Math.cos(v);
+        nrm.set(cs * Nv.x + sn * B.x, cs * Nv.y + sn * B.y, cs * Nv.z + sn * B.z).normalize();
+        const k = i * (RSIDE + 1) + j;
+        P.setXYZ(k, c.x + 0.0085 * nrm.x, c.y + 0.0085 * nrm.y, c.z + 0.0085 * nrm.z);
+        N.setXYZ(k, nrm.x, nrm.y, nrm.z);
+      }
+    }
+    P.needsUpdate = true; N.needsUpdate = true;
+  }
   function updateCord(t) {
     if (!live || t < T.cordDrop[0] || t > T.retract[1]) {
       cord.visible = bead.visible = false;
+      rope.init = false; rope.last = -1;
       return;
     }
     const sy = scrollY();
@@ -1013,31 +1053,82 @@ async function boot() {
     const G = leapGeom();
     const restY = G.y + 0.03 * birdScale;
     const tg = tGrab();
-    let beadY = restY, bx = G.x;
-    if (t < tg - 0.04) beadY = lerp(topY, restY, ease.bounce(seg(t, T.cordDrop[0], T.cordDrop[1])));
-    else if (t < T.release[0]) {
-      // у дзьобі: намистина йде за дзьобом (вагою птаха шнурок тягнеться вниз)
-      bird.beakWorld(v);
-      const g = E.io2(seg(t, tg - 0.04, tg + 0.04));
-      beadY = lerp(restY, v.y - 0.02 * birdScale, g);
-      bx = lerp(G.x, v.x, g);
+    const held = t >= tg - 0.04 && t < T.release[0];
+    const dropping = t < tg - 0.04;
+    // цільова довжина: під час падіння росте від 0; далі — з невеликим запасом (легкий вигин),
+    // при втягуванні коротшає
+    const dropE = ease.o(seg(t, T.cordDrop[0], T.cordDrop[1]));
+    let L = (topY - restY) * 1.015;
+    if (dropping) L = Math.max(0.02, (topY - restY) * Math.min(1, dropE) * 1.015);
+    const retracting = t > T.retract[0];
+    if (retracting) L = Math.max(0.0, L * (1 - E.io2(seg(t, T.retract[0], T.retract[1]))));
+    if (!rope.init) ropeReset(G.x, topY, dropping ? topY : restY);
+    ropeAnchorX = G.x;
+    // крок фізики за часом інтро (детерміновано і в capture)
+    let dt = rope.last < 0 ? 0 : Math.max(0, Math.min(0.05, t - rope.last));
+    rope.last = t;
+    if (dropping) {
+      // опускання: кінець їде вниз за довжиною, решта — пряма з легким погойдуванням
+      const endY = topY - L / 1.015;
+      for (let i = 0; i < RN; i++) {
+        const f = i / (RN - 1);
+        rope.ox[i] = rope.x[i]; rope.oy[i] = rope.y[i];
+        rope.x[i] = G.x + Math.sin(f * Math.PI) * 0.012 * Math.sin(t * 9) * (1 - dropE);
+        rope.y[i] = topY - (topY - endY) * f;
+      }
     } else {
-      // відпустив: пружно повертається, потім ховається вгору
-      bird.beakWorld(v);
-      const r = seg(t, T.release[0], T.retract[0] + 0.25);
-      const fromY = v.y - 0.02 * birdScale, fromX = v.x;
-      const e = ease.el(r);
-      beadY = lerp(fromY, restY, e);
-      bx = lerp(fromX, G.x, Math.min(1, e));
-      if (t > T.retract[0] + 0.25) beadY = lerp(restY, topY, E.io2(seg(t, T.retract[0] + 0.25, T.retract[1])));
+      const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+      const h = dt / steps;
+      const damp = rope.wasHeld && !held ? 0.992 : 0.985;
+      for (let st = 0; st < steps; st++) {
+        for (let i = 1; i < RN; i++) {
+          const vx = (rope.x[i] - rope.ox[i]) * damp, vy = (rope.y[i] - rope.oy[i]) * damp;
+          rope.ox[i] = rope.x[i]; rope.oy[i] = rope.y[i];
+          rope.x[i] += vx; rope.y[i] += vy - 9.0 * h * h * 6;
+        }
+        // легкий подих повітря, щоб шнурок не завмирав ідеально прямо під час очікування
+        if (gate.waiting && !held) rope.x[RN - 1] += Math.sin(t * 1.3) * 0.00002;
+        for (let it = 0; it < 14; it++) {
+          rope.x[0] = G.x; rope.y[0] = topY;
+          if (held) {
+            bird.beakWorld(v);
+            const g = E.io2(seg(t, tg - 0.04, tg + 0.04));
+            rope.x[RN - 1] = lerp(rope.x[RN - 1], v.x, Math.max(g, 0.35));
+            rope.y[RN - 1] = lerp(rope.y[RN - 1], v.y - 0.02 * birdScale, Math.max(g, 0.35));
+          }
+          const segL = L / (RN - 1);
+          for (let i = 0; i < RN - 1; i++) {
+            const dx = rope.x[i + 1] - rope.x[i], dy = rope.y[i + 1] - rope.y[i];
+            const d = Math.hypot(dx, dy) || 1e-6;
+            const diff = (d - segL) / d;
+            const pinA = i === 0, pinB = held && i + 1 === RN - 1;
+            if (pinA && pinB) continue;
+            if (pinA) { rope.x[i + 1] -= dx * diff; rope.y[i + 1] -= dy * diff; }
+            else if (pinB) { rope.x[i] += dx * diff; rope.y[i] += dy * diff; }
+            else { rope.x[i] += dx * diff * 0.5; rope.y[i] += dy * diff * 0.5; rope.x[i + 1] -= dx * diff * 0.5; rope.y[i + 1] -= dy * diff * 0.5; }
+          }
+          // жорсткість на вигин: сусідні ланки трохи випрямляються (шнурок, а не мотузка-ганчірка), але лишається гнучким
+          for (let i = 1; i < RN - 1; i++) {
+            if (held && i === RN - 2) continue;
+            const mx = (rope.x[i - 1] + rope.x[i + 1]) * 0.5, my = (rope.y[i - 1] + rope.y[i + 1]) * 0.5;
+            rope.x[i] += (mx - rope.x[i]) * 0.12; rope.y[i] += (my - rope.y[i]) * 0.12;
+          }
+        }
+        rope.x[0] = G.x; rope.y[0] = topY;
+      }
+      if (held) { bird.beakWorld(v); }
     }
-    const dx = bx - G.x, dy = Math.max(0.001, topY - beadY);
-    cord.position.set(G.x, topY, 0.4);
-    cord.rotation.z = Math.atan2(dx, dy);
-    cord.scale.y = Math.hypot(dx, dy);
-    bead.position.set(bx, beadY - 0.1, 0.4);
+    rope.wasHeld = held;
+    ropeBuild();
+    const ex = rope.x[RN - 1], ey = rope.y[RN - 1];
+    const px = rope.x[RN - 2], py = rope.y[RN - 2];
+    bead.position.set(ex + (ex - px) * 0.0, ey - 0.1, 0.4);
+    bead.rotation.z = Math.atan2(ex - px, py - ey);
     bead.rotation.y = t * 2;
-    cord.visible = bead.visible = topY - beadY > 0.02;
+    cord.position.set(0, 0, 0);
+    cord.rotation.set(0, 0, 0);
+    cord.scale.set(1, 1, 1);
+    cord.visible = bead.visible = topY - ey > 0.02 && L > 0.03;
   }
 
   // ---------- камера: легкий «кінематографічний» рух навколо точки постаменту ----------
@@ -1307,6 +1398,72 @@ async function boot() {
   let frames = 0, slowAcc = 0, lastNow = 0;
   let dead = false;
 
+  // ---------- v14.2: «живий» кобчик на «b»: стежить за курсором (голова + трохи шия), кліпає, поправляє крило ----------
+  const LIFE = { fine: matchMedia("(pointer: fine)").matches && !isMobileDev, px: 0.5, py: 0.5, seen: false, yaw: 0, pitch: 0, last: 0,
+    nextBlink: 3.5, blinkT: -1, nextWing: 9, wingT: -1, lookT: 4, lookYaw: 0, lookPitch: 0, on: false };
+  if (live) {
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      LIFE.px = e.clientX / Math.max(1, W); LIFE.py = e.clientY / Math.max(1, H); LIFE.seen = true;
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { LIFE.seen = false; });
+  }
+  function lifeUpdate(now, s) {
+    const dt = LIFE.last ? Math.min(0.1, Math.max(0, now - LIFE.last)) : 1 / 60;
+    LIFE.last = now;
+    const perched = live && (intro.done || gate.waiting) && bird.root.visible && s < M.heroTop + M.heroH * 0.12;
+    LIFE.on = perched;
+    if (!perched) {
+      LIFE.yaw += (0 - LIFE.yaw) * Math.min(1, dt * 4); LIFE.pitch += (0 - LIFE.pitch) * Math.min(1, dt * 4);
+      pose.blink = 0; pose.wingAdj = 0;
+      if (Math.abs(LIFE.yaw) > 1e-3 || Math.abs(LIFE.pitch) > 1e-3) { pose.headYaw = (pose.headYaw || 0) + LIFE.yaw; pose.headPitch = (pose.headPitch || 0) + LIFE.pitch; bird.apply(pose); }
+      return;
+    }
+    let ty = 0, tp = 0;
+    if (LIFE.fine && LIFE.seen) {
+      // курсор у частках екрана відносно голови птаха
+      const hx = (M.perchX + (M.perchShift || 0)) / W, hy = (M.perchY - s - birdScale * REST.above * 0.8 * unitPx()) / H;
+      const dx = LIFE.px - hx, dy = LIFE.py - hy;
+      ty = Math.max(-0.62, Math.min(0.62, -dx * 1.15));
+      tp = Math.max(-0.26, Math.min(0.3, dy * 0.55));
+    } else {
+      // без курсора (тач): зрідка повільно озирається
+      if (now > LIFE.lookT) {
+        const r = Math.sin(now * 12.9898) * 43758.5453; const q = r - Math.floor(r);
+        LIFE.lookYaw = (q - 0.5) * 0.9;
+        LIFE.lookPitch = (q - 0.5) * 0.2;
+        LIFE.lookT = now + 5 + q * 5;
+        LIFE.lookHold = now + 1.8 + q * 1.2;
+      }
+      const hold = now < (LIFE.lookHold || 0);
+      ty = hold ? LIFE.lookYaw : 0; tp = hold ? LIFE.lookPitch : 0;
+    }
+    const k = 1 - Math.exp(-dt * (LIFE.fine ? 3.2 : 1.3));
+    LIFE.yaw += (ty - LIFE.yaw) * k;
+    LIFE.pitch += (tp - LIFE.pitch) * k;
+    pose.headYaw = (pose.headYaw || 0) + LIFE.yaw;
+    pose.headPitch = (pose.headPitch || 0) + LIFE.pitch;
+    // кліпання: ~0.16 с, інколи подвійне
+    let blink = 0;
+    if (LIFE.blinkT < 0 && now > LIFE.nextBlink) { LIFE.blinkT = now; }
+    if (LIFE.blinkT >= 0) {
+      const u = (now - LIFE.blinkT) / 0.17;
+      if (u >= 1) { LIFE.blinkT = -1; LIFE.nextBlink = now + 2.6 + Math.random() * 4.5; }
+      else blink = Math.sin(Math.PI * u);
+    }
+    pose.blink = blink;
+    // поправити крило: ~1.1 с
+    let wing = 0;
+    if (LIFE.wingT < 0 && now > LIFE.nextWing) LIFE.wingT = now;
+    if (LIFE.wingT >= 0) {
+      const u = (now - LIFE.wingT) / 1.1;
+      if (u >= 1) { LIFE.wingT = -1; LIFE.nextWing = now + 11 + Math.random() * 9; }
+      else wing = Math.sin(Math.PI * u) ** 2 * (0.85 + 0.15 * Math.sin(u * Math.PI * 6));
+    }
+    pose.wingAdj = wing;
+    bird.apply(pose);
+  }
+
   function render(now) {
     if (dead) return;
     pose.time = now;
@@ -1323,6 +1480,7 @@ async function boot() {
       const ps = perchSpot(s);
       placeFeet(ps.x, ps.y);
     }
+    lifeUpdate(now, s);
     // постамент на літері + контактна тінь під ним
     {
       const bs = birdScale;
@@ -1643,7 +1801,7 @@ async function boot() {
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
+  window.__k3d = { LIFE, cordX: () => ((ropeAnchorX != null ? ropeAnchorX : leapGeom().x) / visW + 0.5) * W, FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
 }
 
 boot().catch((err) => {

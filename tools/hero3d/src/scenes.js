@@ -72,3 +72,67 @@ function boot() {
 }
 
 boot();
+
+// ---------- v14.2: hero — «болі»/рішення, місце для них праворуч від заголовка, стрілка, уламки фону ----------
+function heroExtras() {
+  const hero = document.querySelector("[data-k3d]");
+  if (!hero) return;
+  const notes = hero.querySelector(".k3d-notes");
+  const title = hero.querySelector(".k3d-title");
+  const copy = hero.querySelector(".k3d-copy");
+  const down = hero.querySelector("[data-k3d-down]");
+  const shards = hero.querySelector(".k3d-shards");
+  const anim = () => !off();
+
+  // стрілка видима, поки hero на екрані
+  if (down && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => down.classList.toggle("is-away", e.intersectionRatio < 0.35)), { threshold: [0, 0.35, 1] }).observe(hero);
+  }
+
+  // куди ставити нотатки: праворуч від найдовшого рядка заголовка, але ліворуч від птаха й шнурка
+  function placeNotes() {
+    if (!notes || !title || !copy) return;
+    if (window.innerWidth < 981) { copy.style.removeProperty("--notes-x"); notes.style.visibility = ""; if (anim()) notes.classList.add("is-cycling"); return; }
+    const cr = copy.getBoundingClientRect();
+    const rg = document.createRange();
+    rg.selectNodeContents(title);
+    let right = 0, top = Infinity, bot = -Infinity;
+    for (const r of rg.getClientRects()) { if (r.width < 2) continue; right = Math.max(right, r.right); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); }
+    const compRight = window.innerWidth - Math.max(0, (window.innerWidth - 1440) / 2);
+    let limit = compRight - 24;
+    // шнурок
+    const cordX = window.__k3d && window.__k3d.cordX ? window.__k3d.cordX() : null;
+
+    const x0 = Math.max(right + 36, cordX ? cordX + 34 : 0);
+    const avail = limit - x0;
+    const lis = [...notes.querySelectorAll("li")];
+    lis.forEach((li) => { li.style.whiteSpace = "nowrap"; });
+    const need = Math.max(...lis.map((li) => li.scrollWidth));
+    if (avail < need + 4) lis.forEach((li) => { li.style.whiteSpace = "normal"; });
+    if (avail < 150) { notes.style.visibility = "hidden"; return; }
+    notes.style.visibility = "";
+    notes.style.maxWidth = Math.round(avail) + "px";
+    copy.style.setProperty("--notes-x", Math.round(x0 - cr.left - Math.max(0, (cr.width - 1440) / 2)) + "px");
+    notes.style.top = Math.round(top - cr.top + 6) + "px";
+    if (anim()) notes.classList.add("is-cycling");
+  }
+  placeNotes();
+  window.addEventListener("resize", () => placeNotes());
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(placeNotes, 50));
+  window.addEventListener("load", () => setTimeout(placeNotes, 300));
+  setTimeout(placeNotes, 1500);
+  // після зміни тексту (SplitText перебудовує рядки) — переміряти
+  new MutationObserver(() => placeNotes()).observe(hero, { attributes: true, attributeFilter: ["class"] });
+
+  // уламки: легкий зсув від миші (лише там, де є курсор)
+  if (shards && anim() && matchMedia("(pointer: fine)").matches) {
+    let tx = 0, ty = 0, raf = 0;
+    window.addEventListener("pointermove", (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; shards.style.setProperty("--mx", tx.toFixed(3)); shards.style.setProperty("--my", ty.toFixed(3)); });
+    }, { passive: true });
+  }
+  document.addEventListener("burcob:anim-off", () => { if (notes) { notes.classList.remove("is-cycling"); notes.style.visibility = ""; } }, { once: true });
+}
+heroExtras();
