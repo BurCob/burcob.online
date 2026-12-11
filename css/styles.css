@@ -3865,3 +3865,109 @@ body { background: transparent; }
   .site-footer .footer-inner > .brand { grid-column: 1; grid-row: 1; }
   .site-footer .footer-inner nav { grid-column: 1 / -1; border-top: 1px solid var(--glass-line); padding-top: 8px; width: 100%; }
 }
+
+/* =====================================================================
+   v15.0: форма заявки в картці контактів, один Telegram + пошта, темна ілюстрація
+   ===================================================================== */
+.cta-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  grid-template-areas: "head form" "side form";
+  grid-template-rows: auto 1fr;
+  gap: clamp(18px, 2.4vw, 32px) clamp(24px, 3.4vw, 52px);
+  align-items: start;
+}
+.cta-head { grid-area: head; }
+.cform { grid-area: form; }
+.cta-side { grid-area: side; align-self: start; display: grid; gap: 16px; justify-items: start; }
+.cta-head h2 { margin: 0; }
+.cta-side .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.cta-side .fine { margin: 0; }
+.cta-visual { width: min(100%, 340px); margin: 4px 0 0; }
+.cta-visual img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: var(--r-card); }
+.cta-img-dark { display: none; }
+:root[data-theme="dark"] .cta-img-light { display: none; }
+:root[data-theme="dark"] .cta-img-dark { display: block; }
+:root[data-theme="dark"] .cta-visual img { box-shadow: 0 0 0 1px rgba(160, 210, 205, 0.16); }
+
+.cform {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 2vw, 26px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-card);
+  background: var(--glass-in);
+}
+.cform-honey { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.cform-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.cform-field { display: grid; gap: 6px; min-width: 0; }
+.cform-field > span { font-size: 13px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.cform-field input,
+.cform-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+:root[data-theme="dark"] .cform-field input,
+:root[data-theme="dark"] .cform-field textarea { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.16); }
+.cform-field textarea { resize: vertical; min-height: 118px; }
+.cform-field input::placeholder,
+.cform-field textarea::placeholder { color: color-mix(in srgb, var(--ink) 48%, transparent); }
+.cform-field input:focus-visible,
+.cform-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--teal-a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal-a) 28%, transparent);
+}
+.cform-field.is-error input,
+.cform-field.is-error textarea { border-color: #b3261e; }
+:root[data-theme="dark"] .cform-field.is-error input,
+:root[data-theme="dark"] .cform-field.is-error textarea { border-color: #ff8f86; }
+.cform-error { color: #b3261e; font-size: 12.5px; font-weight: 600; }
+:root[data-theme="dark"] .cform-error { color: #ff9d95; }
+.cform-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.cform-submit { flex: 0 0 auto; }
+.cform-submit[disabled] { opacity: 0.7; cursor: progress; }
+.cform-note { flex: 1 1 200px; margin: 0; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink) 66%, transparent); }
+.cform-status { margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 600; line-height: 1.45; }
+.cform-status[hidden], .cform-fallback[hidden] { display: none; }
+.cform-status.is-ok { background: color-mix(in srgb, #1f6f6b 16%, transparent); color: #145450; border: 1px solid color-mix(in srgb, #1f6f6b 45%, transparent); }
+.cform-status.is-err { background: rgba(179, 38, 30, 0.1); color: #8e1d17; border: 1px solid rgba(179, 38, 30, 0.35); }
+:root[data-theme="dark"] .cform-status.is-ok { background: rgba(79, 176, 168, 0.16); color: #9fe0d9; border-color: rgba(79, 176, 168, 0.45); }
+:root[data-theme="dark"] .cform-status.is-err { background: rgba(255, 143, 134, 0.12); color: #ffb3ac; border-color: rgba(255, 143, 134, 0.4); }
+.cform-fallback { margin: -4px 0 0; font-weight: 700; }
+.cform-fallback a, .cta-side .fine a { color: var(--teal-a); text-decoration: none; }
+.cform-fallback a:hover, .cta-side .fine a:hover { color: var(--teal-a-hover); text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .cta-intro { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "side"; grid-template-rows: auto; }
+  .cta-visual { width: min(100%, 320px); }
+  .cform-field input, .cform-field textarea { font-size: 16px; }
+}
+
+/* футер: пошта + Telegram + GitHub */
+@media (max-width: 1280px) {
+  .site-footer .footer-inner { flex-wrap: wrap; border-radius: var(--r-block); justify-content: center; row-gap: 10px; }
+}
+.footer-inner nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.cta-visual { background: transparent; overflow: visible; width: min(100%, 300px); }
+.cta-visual img.cta-img-dark { display: none; }
+:root[data-theme="dark"] .cta-visual img.cta-img-light { display: none; }
+:root[data-theme="dark"] .cta-visual img.cta-img-dark { display: block; }
+.contact figure.origami.cta-visual { background: transparent; padding: 0; box-shadow: none; border: 0; }
+@media (max-width: 600px) {
+  .cform-submit { width: 100%; justify-content: center; }
+  .cform-foot { display: grid; gap: 10px; }
+  .cta-side .actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+}

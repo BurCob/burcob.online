@@ -105,17 +105,13 @@
         "knowsLanguage": ["uk", "en"],
         "areaServed": "UA",
         "sameAs": ["https://github.com/BurCob"],
+        "email": "admin@burcob.online",
         "contactPoint": [
           {
             "@type": "ContactPoint",
             "contactType": "customer support",
+            "email": "admin@burcob.online",
             "url": "https://t.me/tony_kobs",
-            "availableLanguage": ["Ukrainian", "English"]
-          },
-          {
-            "@type": "ContactPoint",
-            "contactType": "customer support",
-            "url": "https://t.me/Groteskzp",
             "availableLanguage": ["Ukrainian", "English"]
           }
         ],
@@ -272,16 +268,36 @@
       <section class="section" id="zayavka">
         <div class="contact reveal">
           <div class="cta-intro">
-            <div class="cta-copy">
+            <div class="cta-head">
               <h2>Where should the conversation start?</h2>
-              <p class="contact-copy">Fill in the brief or message us on Telegram. Next is a proposal with stages and a budget.</p>
-              <div class="actions">
-                <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Fill in the brief</a>
-                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
-              </div>
-              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Valentyn</a></p>
+              <p class="contact-copy">Tell us about your task and we’ll reply by email. Next is a proposal with stages and a budget.</p>
             </div>
-            <figure class="origami cta-visual"><img src="/assets/origami/cta-teal.webp" srcset="/assets/origami/cta-teal-480.webp 480w, /assets/origami/cta-teal.webp 800w" sizes="(max-width: 760px) 80vw, 440px" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            <form class="cform" id="cform" data-contact-form data-lang="en" action="/api/contact" method="post" novalidate aria-label="Request form"
+              data-msg-sending="Sending…" data-msg-ok="Thank you! Your request has been sent — we’ll reply by email." data-msg-err="Could not send your request. Please email or message us on Telegram:"
+              data-e-name="Tell us what to call you." data-e-email-req="Enter an email we can reply to." data-e-email="Check your email: it should look like name@company.com." data-e-msg="Add a short description of your task.">
+              <div class="cform-honey" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+              <div class="cform-row">
+                <label class="cform-field"><span>Name *</span><input type="text" name="name" maxlength="100" autocomplete="name" placeholder="How should we address you" required></label>
+                <label class="cform-field"><span>Email *</span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="you@company.com" required></label>
+              </div>
+              <label class="cform-field"><span>What do you need?</span><input type="text" name="need" maxlength="200" placeholder="Website, automation, integrations"></label>
+              <label class="cform-field"><span>Approximate budget</span><input type="text" name="budget" maxlength="100" placeholder="Optional"></label>
+              <label class="cform-field"><span>Your task in short *</span><textarea name="message" rows="5" maxlength="5000" placeholder="What needs to be done, for whom, what you already have: a link to your current site or spreadsheet" required></textarea></label>
+              <div class="cform-foot">
+                <button class="btn btn-primary cform-submit" type="submit">Send request</button>
+                <p class="cform-note">Fields marked * are required. We use your details only to reply to your request.</p>
+              </div>
+              <p class="cform-status" role="status" aria-live="polite" hidden></p>
+              <p class="cform-fallback" hidden><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+            </form>
+            <div class="cta-side">
+              <div class="actions">
+                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
+                <a class="btn" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Fill in the brief</a>
+              </div>
+              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+              <figure class="origami cta-visual"><img class="cta-img-light" src="/assets/origami/cta-teal.webp" srcset="/assets/origami/cta-teal-480.webp 480w, /assets/origami/cta-teal.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"><img class="cta-img-dark" src="/assets/origami/cta-teal-dark.webp" srcset="/assets/origami/cta-teal-dark-480.webp 480w, /assets/origami/cta-teal-dark.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            </div>
           </div>
           <ol class="cta-path">
             <li><b>01</b><span>Brief</span>The task, in short</li>
@@ -312,14 +328,15 @@
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
       </div>
       <nav aria-label="Footer contacts">
-        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Anton</a>
-        <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Valentyn</a>
+        <a href="mailto:admin@burcob.online">admin@burcob.online</a>
+        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
         <a href="https://github.com/BurCob" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
   </footer>
 
   <script src="/js/config.js" defer></script>
+  <script src="/js/contact.js" defer></script>
   <script src="/js/main.js" defer></script>
 </body>
 </html>

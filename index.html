@@ -106,17 +106,13 @@
         "knowsLanguage": ["uk", "en"],
         "areaServed": "UA",
         "sameAs": ["https://github.com/BurCob"],
+        "email": "admin@burcob.online",
         "contactPoint": [
           {
             "@type": "ContactPoint",
             "contactType": "customer support",
+            "email": "admin@burcob.online",
             "url": "https://t.me/tony_kobs",
-            "availableLanguage": ["Ukrainian", "English"]
-          },
-          {
-            "@type": "ContactPoint",
-            "contactType": "customer support",
-            "url": "https://t.me/Groteskzp",
             "availableLanguage": ["Ukrainian", "English"]
           }
         ],
@@ -297,16 +293,36 @@
       <section class="section" id="zayavka">
         <div class="contact reveal">
           <div class="cta-intro">
-            <div class="cta-copy">
+            <div class="cta-head">
               <h2>З чого почати розмову?</h2>
-              <p class="contact-copy">Заповни бриф або напиши в Telegram. Далі — пропозиція з етапами та бюджетом.</p>
-              <div class="actions">
-                <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
-                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
-              </div>
-              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a></p>
+              <p class="contact-copy">Розкажи про задачу — відповімо на пошту. Далі — пропозиція з етапами та бюджетом.</p>
             </div>
-            <figure class="origami cta-visual"><img src="/assets/origami/cta-teal.webp" srcset="/assets/origami/cta-teal-480.webp 480w, /assets/origami/cta-teal.webp 800w" sizes="(max-width: 760px) 80vw, 440px" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            <form class="cform" id="cform" data-contact-form data-lang="uk" action="/api/contact" method="post" novalidate aria-label="Форма заявки"
+              data-msg-sending="Надсилаємо…" data-msg-ok="Дякуємо! Заявку надіслано — відповімо на пошту." data-msg-err="Не вдалося надіслати заявку. Напиши нам на пошту або в Telegram:"
+              data-e-name="Вкажи, як до тебе звертатись." data-e-email-req="Вкажи email, на який відповісти." data-e-email="Перевір email: має бути на кшталт name@company.com." data-e-msg="Коротко опиши задачу.">
+              <div class="cform-honey" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+              <div class="cform-row">
+                <label class="cform-field"><span>Ім’я *</span><input type="text" name="name" maxlength="100" autocomplete="name" placeholder="Як до тебе звертатись" required></label>
+                <label class="cform-field"><span>Email *</span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="you@company.com" required></label>
+              </div>
+              <label class="cform-field"><span>Що потрібно?</span><input type="text" name="need" maxlength="200" placeholder="Сайт, автоматизація, інтеграції"></label>
+              <label class="cform-field"><span>Орієнтовний бюджет</span><input type="text" name="budget" maxlength="100" placeholder="Необов’язково"></label>
+              <label class="cform-field"><span>Коротко про задачу *</span><textarea name="message" rows="5" maxlength="5000" placeholder="Що потрібно зробити, для кого, що вже є: посилання на поточний сайт чи таблицю" required></textarea></label>
+              <div class="cform-foot">
+                <button class="btn btn-primary cform-submit" type="submit">Надіслати заявку</button>
+                <p class="cform-note">Поля з * обов’язкові. Дані використовуємо лише щоб відповісти на заявку.</p>
+              </div>
+              <p class="cform-status" role="status" aria-live="polite" hidden></p>
+              <p class="cform-fallback" hidden><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+            </form>
+            <div class="cta-side">
+              <div class="actions">
+                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+                <a class="btn" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
+              </div>
+              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+              <figure class="origami cta-visual"><img class="cta-img-light" src="/assets/origami/cta-teal.webp" srcset="/assets/origami/cta-teal-480.webp 480w, /assets/origami/cta-teal.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"><img class="cta-img-dark" src="/assets/origami/cta-teal-dark.webp" srcset="/assets/origami/cta-teal-dark-480.webp 480w, /assets/origami/cta-teal-dark.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            </div>
           </div>
           <ol class="cta-path">
             <li><b>01</b><span>Бриф</span>Коротко про задачу</li>
@@ -337,14 +353,15 @@
         <button class="icon-btn" type="button" data-theme-toggle aria-label="Увімкнути темну тему"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
       </div>
       <nav aria-label="Контакти в підвалі">
-        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
-        <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
+        <a href="mailto:admin@burcob.online">admin@burcob.online</a>
+        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
         <a href="https://github.com/BurCob" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
   </footer>
 
   <script src="/js/config.js" defer></script>
+  <script src="/js/contact.js" defer></script>
   <script src="/js/main.js" defer></script>
 </body>
 </html>

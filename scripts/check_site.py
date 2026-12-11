@@ -95,7 +95,9 @@ for html, lang, canonical, title_part in (
     for anchor in re.findall(r'href="#([^"]+)"', html):
         need(f'id="{anchor}"' in html, f"якір #{anchor} веде в нікуди {lang}")
     need("noindex" not in html.lower(), f"noindex на сторінці {lang}")
-    need("https://t.me/tony_kobs" in html and "https://t.me/Groteskzp" in html, f"немає обох Telegram {lang}")
+    need("https://t.me/tony_kobs" in html and "Groteskzp" not in html, f"має бути один Telegram (tony_kobs) {lang}")
+    need("mailto:admin@burcob.online" in html and "Telegram · " not in html, f"немає пошти або лишилась підпис Telegram · ім’я {lang}")
+    need("data-contact-form" in html and 'action="/api/contact"' in html and "company_website" in html, f"немає форми заявки або honeypot {lang}")
     need("https://github.com/BurCob" in html, f"немає GitHub організації {lang}")
     need("https://brief.burcob.online" in html, f"немає брифу {lang}")
     need("50%" in html, f"немає передоплати 50% {lang}")
@@ -119,7 +121,8 @@ need("IntersectionObserver" in main_js and "initReveal" in main_js, "немає 
 need(":focus-visible" in styles and "scroll-behavior: smooth" in styles, "немає фокуса або плавного скролу")
 need(index.count("<h1") == 1 and english.count("<h1") == 1, "зайвий h1")
 need("noindex" not in page_404.lower(), "noindex на 404")
-need("https://t.me/tony_kobs" in page_404 and "https://t.me/Groteskzp" in page_404, "404 без Telegram")
+need("https://t.me/tony_kobs" in page_404 and "Groteskzp" not in page_404 and "mailto:admin@burcob.online" in page_404, "404: один Telegram і пошта")
+need("SMTP_PASS" in (ROOT / "api/contact.js").read_text(encoding="utf-8") and not re.search(r"SMTP_PASS\s*[:=]\s*[\"'][^\"']+[\"']", (ROOT / "api/contact.js").read_text(encoding="utf-8")), "api/contact.js: пароль має бути лише зі змінних середовища")
 
 for banned in (
     "₴",
