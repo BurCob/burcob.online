@@ -4329,3 +4329,28 @@ body { background: transparent; }
   .svc-page-art { order: 0; width: min(100%, calc(30svh * 4 / 3 + 18px)); }
   .svc-page-cta .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
 }
+
+/* v15.7: під мобільною суцільною шапкою 3D-канвас і сцена фіналу обрізаються разом —
+   літери й об'єкти (торба, монети, птах) зникають під шапкою одночасно */
+@media (max-width: 760px) {
+  .k3d-canvas { clip-path: inset(64px 0 0 0); }
+  .fin-stage { clip-path: inset(64px 0 0 0); }
+}
+
+/* v15.7: конверт — нова чиста ілюстрація з прозорим фоном і окремим темним варіантом; без сірої панелі, рамки й brightness */
+.contact figure.origami.cta-visual,
+:root[data-theme="dark"] .contact figure.origami.cta-visual {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  border-radius: 0;
+}
+.cta-visual img.cta-img-light,
+.cta-visual img.cta-img-dark { border-radius: 0; box-shadow: none; background: transparent; }
+.cta-visual img.cta-img-dark { display: none; }
+:root[data-theme="dark"] .cta-visual img.cta-img-light,
+:root[data-theme="dark"] .contact .cta-visual img.cta-img-light { display: none; filter: none; }
+:root[data-theme="dark"] .cta-visual img.cta-img-dark,
+:root[data-theme="dark"] .contact .cta-visual img.cta-img-dark { display: block !important; }
