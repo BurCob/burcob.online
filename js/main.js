@@ -240,6 +240,54 @@
     img.style.bottom = "auto";
     img.style.left = (stemX - fx * w).toFixed(1) + "px";
     img.style.top = (topY - fy * h).toFixed(1) + "px";
+    placeCord2d(hero, img, stemX - fx * w, topY - fy * h, w, h);
+  }
+
+  // v15.4: шнурок і смик без 3D (3D не завантажилось / здалося): CSS-шнурок біля дзьоба постер-птаха.
+  // Дотик до шнурка чи hero, скрол або 2,5 с очікування — смик: болі змінюються на рішення, шнурок втягується.
+  var cord2dState = "";
+  function placeCord2d(hero, img, left, top, w, h) {
+    var root = document.documentElement;
+    if (!cord2dState) {
+      if (root.classList.contains("anim-off") || !root.classList.contains("k3d-off") || window.scrollY > 60 || hero.classList.contains("is-pulled")) { cord2dState = "no"; return; }
+      cord2dState = "on";
+      root.classList.add("cord2d");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "k3d-cord2d";
+      btn.setAttribute("aria-label", document.documentElement.lang === "en" ? "Pull the cord" : "Смикнути шнурок");
+      btn.innerHTML = '<span class="k3d-cord2d-line"></span><span class="k3d-cord2d-bead"></span>';
+      hero.appendChild(btn);
+      var pulled = false;
+      var pull = function () {
+        if (pulled) return;
+        pulled = true;
+        btn.classList.add("is-tug");
+        window.setTimeout(function () {
+          hero.classList.add("is-pulled", "is-solved");
+          window.setTimeout(function () { hero.classList.add("is-hl"); }, 700);
+          btn.classList.add("is-gone");
+        }, 520);
+      };
+      btn.addEventListener("click", function (e) { e.stopPropagation(); pull(); });
+      hero.addEventListener("click", function (e) { if (!(e.target.closest && e.target.closest("a, button, input, textarea, select, label"))) pull(); });
+      window.addEventListener("scroll", function () { if (window.scrollY > 10) pull(); }, { passive: true });
+      window.setTimeout(pull, 4200);
+    }
+    if (cord2dState !== "on") return;
+    var btn2 = hero.querySelector(".k3d-cord2d");
+    if (!btn2) return;
+    var hr = hero.getBoundingClientRect();
+    var floor = 0;
+    var els = hero.querySelectorAll(".k3d-sub, .k3d-tags, .k3d-list");
+    for (var i = 0; i < els.length; i++) floor = Math.max(floor, els[i].getBoundingClientRect().bottom - hr.top);
+    var x = left - 4;
+    var bottom = top + h * 0.4;
+    var t = floor + 10;
+    if (bottom - t < 36) t = bottom - 36;
+    btn2.style.left = (x - 12).toFixed(1) + "px";
+    btn2.style.top = t.toFixed(1) + "px";
+    btn2.style.height = Math.max(36, bottom - t).toFixed(1) + "px";
   }
 
   // верх і «ніжка» літери «b» за пікселями (canvas), як у hero3d.js
@@ -273,6 +321,7 @@
     window.addEventListener("resize", placePoster);
     window.addEventListener("load", placePoster);
     document.addEventListener("burcob:k3d-off", placePoster);
+    [600, 1500, 3000].forEach(function (t) { window.setTimeout(placePoster, t); });
   }
 
   function initReveal() {
@@ -338,7 +387,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=153";
+    script.src = "/js/scenes.js?v=154";
     document.head.appendChild(script);
   }
 
@@ -363,7 +412,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=153";
+    script.src = "/js/hero3d.js?v=154";
     script.onerror = giveUp;
     document.head.appendChild(script);
 

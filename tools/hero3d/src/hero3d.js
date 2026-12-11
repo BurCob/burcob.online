@@ -508,7 +508,11 @@ cord.frustumCulled = false;
     const floor = top + FIN.floor;
     const ww = FIN.ww, wl = FIN.wl;
     const u = unitPx();
-    setFv(smooth(seg(f, 0.3, 0.46)));
+    // v15.4: напис і репліка проявляються, ще поки сцена в'їжджає (без «порожнього екрана» після послуг),
+    // і м'яко гаснуть, коли сцена виїжджає під шапку
+    const enter = smooth(seg((H - fr.top) / H, 0.2, 0.85));
+    const exitK = smooth(seg(fr.bottom / H, 0.55, 0.92));
+    setFv(Math.max(enter, smooth(seg(f, 0.3, 0.46))) * exitK);
     // мішечок
     const bagX = wl + ww * 0.105; // v14.8: мішечок на першій «b»
     const bs = FIN.bagPx / (1.5 * u);
@@ -1736,7 +1740,11 @@ cord.frustumCulled = false;
     };
     let touchY = null;
     const onTouchStart = (e) => { touchY = e.touches && e.touches[0] ? e.touches[0].clientY : null; };
+    // v15.4: на сенсорних екранах скрол не перехоплюємо — шнурок падає й птах смикає його сам
+    // (або по дотику до hero); раніше перший свайп одразу «пропускав» інтро, і шнурка не було видно
+    const touchUI = isMobileDev;
     const onTouch = (e) => {
+      if (touchUI) return;
       const y = e.touches && e.touches[0] ? e.touches[0].clientY : null;
       const up = touchY != null && y != null && touchY - y > 6;   // палець угору = скрол униз
       if (!gate.pulled) {
@@ -1746,6 +1754,7 @@ cord.frustumCulled = false;
     };
     const onScroll = () => {
       const y = scrollY();
+      if (touchUI) { if (!intro.done && y > M.heroH * 0.6) skip(); return; }
       if (!gate.pulled && y > 2) {
         // скрол без колеса/тачу (смуга прокрутки, якір): далеко — одразу фінал, близько — смик
         if (y > 120) skip(); else pull();
@@ -1772,7 +1781,14 @@ cord.frustumCulled = false;
     if (downBtn) downBtn.addEventListener("click", onDown);
     gate.pull = pull;
     gate.skip = skip;
-    if (scrollY() > 40) skip();
+    if (touchUI) {
+      tl.call(() => { setTimeout(() => { if (!gate.pulled && !intro.done) pull(); }, 1800); }, null, T.wait - 0.02);
+      hero.addEventListener("click", (e) => {
+        if (e.target.closest && e.target.closest("a, button, input, textarea, select, label")) return;
+        if (!gate.pulled) pull();
+      });
+    }
+    if (scrollY() > (touchUI ? M.heroH * 0.6 : 40)) skip();
   } else {
     hero.classList.add("is-pulled");
     lightUp();

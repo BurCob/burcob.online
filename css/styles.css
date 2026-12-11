@@ -4156,3 +4156,75 @@ body { background: transparent; }
 @media (max-width: 700px) {
   .fin-poster { display: none; }
 }
+
+/* =====================================================================
+   v15.4: CSS-шнурок без 3D (k3d-off), болі → рішення після смику
+   ===================================================================== */
+.cord2d .k3d .k3d-q,
+.cord2d .k3d .k3d-a { transition: opacity 0.6s ease; }
+.cord2d .k3d:not(.is-solved) .k3d-q { opacity: 1; pointer-events: auto; user-select: auto; }
+.cord2d .k3d:not(.is-solved) .k3d-a { opacity: 0; pointer-events: none; }
+.k3d-cord2d {
+  position: absolute;
+  z-index: 3;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+  transition: transform 0.6s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.5s ease;
+}
+.k3d-cord2d-line {
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(rgba(59, 42, 32, 0), #3b2a20 22%);
+}
+:root[data-theme="dark"] .k3d-cord2d-line { background: linear-gradient(rgba(230, 214, 196, 0), #e6d6c4 22%); }
+.k3d-cord2d-bead {
+  position: absolute;
+  left: 5px;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  background: #1f6f6b;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: cord2d-sway 2.6s ease-in-out infinite;
+}
+@keyframes cord2d-sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(1.5px); } }
+.k3d-cord2d.is-tug { animation: cord2d-tug 0.52s ease-in-out; }
+@keyframes cord2d-tug { 0% { transform: none; } 35% { transform: scaleY(1.12); } 60% { transform: scaleY(0.96); } 100% { transform: scaleY(1.06); } }
+.k3d-cord2d.is-gone { transform: scaleY(0); opacity: 0; pointer-events: none; }
+
+/* v15.4: фінал на мобільному — репліка одразу над написом, композиція по центру екрана (без порожньої середини) */
+@media (max-width: 650px) {
+  .fin-word { margin-bottom: 38svh; }
+  .fin-line {
+    top: auto;
+    bottom: calc(38svh + min(calc((100cqw - 44px) / 3.13), 40svh) + 88px);
+  }
+}
+
+/* v15.4: футер на планшетах/малих ноутбуках — один рядок, з полями як у картки контактів */
+@media (min-width: 761px) and (max-width: 959px) {
+  .site-footer .footer-inner { width: auto; max-width: none; margin-inline: 24px; }
+}
+@media (min-width: 960px) and (max-width: 1280px) {
+  .site-footer .footer-inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 10px 16px;
+    width: auto;
+    max-width: none;
+    margin-inline: 40px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .site-footer .footer-inner > span:first-of-type { white-space: normal; max-width: 16em; line-height: 1.35; }
+  .site-footer .footer-inner nav { gap: 4px 14px; flex-wrap: nowrap; }
+  .site-footer .footer-inner nav a { white-space: nowrap; }
+}

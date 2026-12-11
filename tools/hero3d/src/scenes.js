@@ -254,6 +254,8 @@ function heroExtras() {
   const wantMode = () => {
     if (!anim()) return "static";
     const live = document.documentElement.classList.contains("k3d-live");
+    // v15.4: без 3D, але з CSS-шнурком — так само болі → рішення після смику
+    if (!live && document.documentElement.classList.contains("cord2d")) return hero.classList.contains("is-pulled") ? "sol" : "pain";
     if (!live) return "static";
     return hero.classList.contains("is-solved") || hero.classList.contains("is-pulled") ? "sol" : "pain";
   };
