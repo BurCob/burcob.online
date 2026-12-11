@@ -3729,3 +3729,139 @@ body { background: transparent; }
 
 /* світла тема: сірий підзаголовок темніший на фото */
 :root:not([data-theme="dark"]) .ask-sub { color: #4a3f36; }
+
+/* =====================================================================
+   v14.9: контактний блок і футер у новому стилі (скло, бірюзовий); без видимих країв scrim
+   ===================================================================== */
+
+/* scrim без країв: псевдоелемент виходить далеко за межі контейнера,
+   градієнт повністю згасає всередині нього, тож вертикальних країв немає */
+.ask::before {
+  inset: -30% -60vw;
+  background: radial-gradient(ellipse 34% 46% at 50% 50%, color-mix(in srgb, var(--bg) 86%, transparent) 0%, color-mix(in srgb, var(--bg) 66%, transparent) 38%, color-mix(in srgb, var(--bg) 34%, transparent) 64%, color-mix(in srgb, var(--bg) 10%, transparent) 84%, transparent 100%);
+}
+.ask .ask-title, .ask .ask-sub { text-shadow: 0 1px 22px color-mix(in srgb, var(--bg) 80%, transparent), 0 0 6px color-mix(in srgb, var(--bg) 60%, transparent); }
+@media (max-width: 760px) {
+  .ask::before {
+    inset: -20% -60vw;
+    background: radial-gradient(ellipse 60% 42% at 50% 50%, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 45%, color-mix(in srgb, var(--bg) 22%, transparent) 75%, transparent 100%);
+  }
+  .svc-copy::before {
+    inset: -14% -60vw;
+    background: radial-gradient(ellipse 62% 44% at 42% 50%, color-mix(in srgb, var(--bg) 84%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 45%, color-mix(in srgb, var(--bg) 22%, transparent) 75%, transparent 100%);
+  }
+}
+.fin-line { text-shadow: 0 1px 22px color-mix(in srgb, var(--bg) 75%, transparent), 0 0 6px color-mix(in srgb, var(--bg) 55%, transparent); }
+.fin-line::before { display: none; }
+
+/* фонові шари завжди з запасом перекривають екран */
+.bg-story > span { inset: -8%; }
+
+/* контактний блок: скляна картка */
+#zayavka.section { padding-block: clamp(40px, 6svh, 72px) clamp(16px, 3svh, 32px); }
+.contact {
+  --glass: rgba(255, 251, 245, 0.66);
+  --glass-line: rgba(255, 255, 255, 0.7);
+  --glass-in: rgba(255, 255, 255, 0.42);
+  --teal-a: #1f6f6b;
+  --teal-a-hover: #185a57;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-block);
+  box-shadow: 0 30px 70px -40px rgba(30, 40, 40, 0.45);
+  padding: clamp(24px, 3.4vw, 48px);
+  gap: clamp(20px, 2.6vw, 32px);
+  margin-bottom: 0;
+}
+:root[data-theme="dark"] .contact {
+  --glass: rgba(12, 20, 24, 0.66);
+  --glass-line: rgba(160, 210, 205, 0.18);
+  --glass-in: rgba(255, 255, 255, 0.05);
+  --teal-a: #4fb0a8;
+  --teal-a-hover: #6cc4bc;
+}
+.contact h2 { margin-top: 0; }
+.contact-copy { color: var(--ink); opacity: 0.82; }
+.contact .btn-primary {
+  background: #1f6f6b;
+  border-color: #1f6f6b;
+  color: #fff;
+}
+.contact .btn-primary:hover { background: #185a57; border-color: #185a57; color: #fff; }
+:root[data-theme="dark"] .contact .btn-primary { background: #2a8a84; border-color: #2a8a84; color: #fff; }
+:root[data-theme="dark"] .contact .btn-primary:hover { background: #349b95; border-color: #349b95; }
+.contact .btn:not(.btn-primary) {
+  border-color: color-mix(in srgb, var(--teal-a) 55%, transparent);
+  color: var(--teal-a);
+  background: transparent;
+}
+.contact .btn:not(.btn-primary):hover { border-color: var(--teal-a); background: color-mix(in srgb, var(--teal-a) 10%, transparent); }
+.contact .fine a { color: var(--teal-a); }
+.contact .fine a:hover { color: var(--teal-a-hover); }
+.cta-visual img {
+  background: transparent;
+  border-radius: var(--r-card);
+}
+.cta-path li {
+  background: var(--glass-in);
+  border-color: var(--glass-line);
+  border-radius: var(--r-card);
+}
+.cta-path b { color: var(--teal-a); }
+
+/* футер: скляна панель, один рядок на десктопі */
+.site-footer { margin-top: 0; padding: 0 0 clamp(14px, 2.5svh, 28px); font-size: 13px; }
+.site-footer .footer-inner {
+  --glass: rgba(255, 251, 245, 0.66);
+  --glass-line: rgba(255, 255, 255, 0.7);
+  --teal-a: #1f6f6b;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 14px clamp(18px, 2vw, 28px);
+  border: 1px solid var(--glass-line);
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: 0 20px 50px -34px rgba(30, 40, 40, 0.45);
+  color: var(--ink);
+}
+:root[data-theme="dark"] .site-footer .footer-inner {
+  --glass: rgba(12, 20, 24, 0.7);
+  --glass-line: rgba(160, 210, 205, 0.18);
+  --teal-a: #4fb0a8;
+}
+.footer-inner > span { color: color-mix(in srgb, var(--ink) 78%, transparent); white-space: nowrap; }
+.footer-tools { display: inline-flex; align-items: center; gap: 8px; }
+.footer-tools .lang-switch { margin-left: 0; border-color: color-mix(in srgb, var(--teal-a) 35%, transparent); }
+.footer-tools .lang-switch a[aria-current="page"] { background: #1f6f6b; color: #fff; }
+:root[data-theme="dark"] .footer-tools .lang-switch a[aria-current="page"] { background: #2a8a84; }
+.footer-tools .icon-btn { border-color: color-mix(in srgb, var(--teal-a) 35%, transparent); }
+.site-footer .footer-inner a:hover { color: var(--teal-a); }
+.site-footer .footer-inner nav a { color: var(--ink); }
+.site-footer .footer-inner nav a:hover { color: var(--teal-a); }
+@media (max-width: 1180px) {
+  .site-footer .footer-inner { flex-wrap: wrap; border-radius: var(--r-block); justify-content: center; row-gap: 10px; }
+}
+@media (max-width: 760px) {
+  #zayavka.section { padding-block: 32px 14px; }
+  .site-footer .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+    gap: 12px 12px;
+    padding: 18px 18px 16px;
+    border-radius: var(--r-block);
+  }
+  .site-footer .footer-inner > span { white-space: normal; grid-column: 1 / -1; }
+  .footer-tools { grid-column: 2; grid-row: 1; justify-self: end; }
+  .site-footer .footer-inner > .brand { grid-column: 1; grid-row: 1; }
+  .site-footer .footer-inner nav { grid-column: 1 / -1; border-top: 1px solid var(--glass-line); padding-top: 8px; width: 100%; }
+}
