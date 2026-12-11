@@ -3200,3 +3200,106 @@ html[data-theme="dark"].js:not(.anim-off) .k3d-cards.is-cycle .k3d-card.is-lit .
   .k3d-title { font-size: clamp(33px, 9.6vw, 46px); }
   .k3d-sub { font-size: 17px; }
 }
+
+/* ===================== v14.5: картки у слоті під текстом hero; фонові хмарки замість орігамі-фігур ===================== */
+.k3d-card-face { font-size: calc(clamp(17px, 1.35vw, 25px) * var(--fs, 1)); }
+@media (max-width: 980px) {
+  .k3d-card-face { font-size: calc(14px * var(--fs, 1)); }
+}
+.k3d-cards { overflow: visible; }
+html.js .k3d-cards .k3d-card { transform: rotate(var(--rot, 0deg)); }
+
+/* спокійне світіння з легким зсувом по вертикалі */
+html.js:not(.anim-off) .k3d-cards.is-cycle .k3d-card {
+  transform: rotate(var(--rot, 0deg)) translateY(10px);
+  transition: opacity 1.3s ease-in-out, transform 1.3s ease-in-out;
+}
+html.js:not(.anim-off) .k3d-cards.is-cycle .k3d-card.is-lit {
+  transform: rotate(var(--rot, 0deg)) translateY(0);
+  transition-duration: 1.5s;
+}
+html.js:not(.anim-off) .k3d-cards.is-cycle .k3d-card.is-out {
+  transform: rotate(var(--rot, 0deg)) translateY(-8px);
+}
+
+/* старі орігамі-фігури більше не показуємо */
+.k3d-shards { display: none !important; }
+
+/* фонові хмарки: м'які паперові low-poly хмаринки */
+.k3d-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --mx: 0;
+  --my: 0;
+}
+.k3d-cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: calc(var(--w) * 0.46);
+  opacity: var(--o, 0.9);
+  transform: translate3d(calc(var(--mx) * var(--d, 14px)), calc(var(--my) * var(--d, 14px) * 0.6), 0);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 10px 14px rgba(120, 80, 45, 0.12));
+}
+.k3d-cloud svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.k3d-cloud .c1 { fill: #fffdf8; }
+.k3d-cloud .c2 { fill: #f6ead8; }
+.k3d-cloud .c3 { fill: #ecd9bf; }
+.k3d-cloud .c4 { fill: #e2c9a8; }
+.k3d-cloud .c5 { fill: #fbe3cf; }
+:root[data-theme="dark"] .k3d-cloud .c1 { fill: #6e543e; }
+:root[data-theme="dark"] .k3d-cloud .c2 { fill: #5a4331; }
+:root[data-theme="dark"] .k3d-cloud .c3 { fill: #4a3627; }
+:root[data-theme="dark"] .k3d-cloud .c4 { fill: #3e2c20; }
+:root[data-theme="dark"] .k3d-cloud .c5 { fill: #7a5640; }
+:root[data-theme="dark"] .k3d-cloud { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.35)); opacity: calc(var(--o, 0.9) * 0.8); }
+
+/* місця й глибина: праворуч, біля птаха, по краях — поза зоною читання */
+.k3d-cloud:nth-child(1) { --x: 56%; --y: 3%; --w: 250px; --d: 26px; --o: 0.95; }
+.k3d-cloud:nth-child(2) { --x: 80%; --y: 30%; --w: 170px; --d: -18px; --o: 0.8; }
+.k3d-cloud:nth-child(3) { --x: 86%; --y: 62%; --w: 210px; --d: 32px; --o: 0.9; }
+.k3d-cloud:nth-child(4) { --x: 64%; --y: 20%; --w: 120px; --d: -12px; --o: 0.7; }
+.k3d-cloud:nth-child(5) { --x: 90%; --y: 6%; --w: 140px; --d: 16px; --o: 0.75; }
+.k3d-cloud:nth-child(6) { --x: 70%; --y: 80%; --w: 150px; --d: -22px; --o: 0.7; }
+
+html.js:not(.anim-off) .k3d-cloud { animation: k3d-cloud-drift 46s ease-in-out infinite alternate; }
+html.js:not(.anim-off) .k3d-cloud:nth-child(2n) { animation-duration: 60s; animation-direction: alternate-reverse; }
+html.js:not(.anim-off) .k3d-cloud:nth-child(3n) { animation-duration: 54s; animation-delay: -18s; }
+@keyframes k3d-cloud-drift {
+  from { translate: 0 0; }
+  to { translate: 34px -10px; }
+}
+
+@media (min-width: 1441px) {
+  .k3d-cloud:nth-child(1) { --x: 60%; }
+}
+@media (max-width: 980px) {
+  .k3d-cloud:nth-child(n + 4) { display: none; }
+  .k3d-cloud:nth-child(1) { --x: 62%; --y: 2%; --w: 170px; }
+  .k3d-cloud:nth-child(2) { --x: 78%; --y: 40%; --w: 120px; }
+  .k3d-cloud:nth-child(3) { --x: 70%; --y: 60%; --w: 130px; }
+}
+@media (max-width: 700px) {
+  .k3d-cloud:nth-child(n + 3) { display: none; }
+  .k3d-cloud:nth-child(1) { --x: 58%; --y: 1%; --w: 140px; }
+  .k3d-cloud:nth-child(2) { --x: 74%; --y: 47%; --w: 100px; }
+}
+/* v14.5: хмарки читабельнішої форми, м'якші краї */
+.k3d-cloud svg { filter: blur(0.3px); }
+
+/* v14.5: компактніші картки у слоті — щоб стати під мітками й над написом */
+.k3d-card-face { padding: 0.42em 0.85em 0.46em 0.7em; }
+@media (max-width: 980px) { .k3d-card-face { padding: 0.4em 0.7em 0.42em 0.55em; } }
+
+.k3d-card-face { padding: 0.3em 0.8em 0.32em 0.65em; line-height: 1.1; }
+
+/* v14.5b: ще компактніша картка, щоб у слоті стати ліворуч над літерою «b» напису */
+.k3d-card-face { font-size: calc(clamp(15px, 1.15vw, 21px) * var(--fs, 1)); padding: 0.26em 0.75em 0.28em 0.6em; }
+@media (max-width: 980px) { .k3d-card-face { font-size: calc(14px * var(--fs, 1)); } }
+/* v14.5c: при згасанні картка не підіймається до міток послуг */
+html.js:not(.anim-off) .k3d-cards.is-cycle .k3d-card.is-out { transform: rotate(var(--rot, 0deg)) translateY(4px); }

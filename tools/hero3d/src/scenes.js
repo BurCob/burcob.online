@@ -82,7 +82,7 @@ function heroExtras() {
   const title = hero.querySelector(".k3d-title");
   const copy = hero.querySelector(".k3d-copy");
   const down = hero.querySelector("[data-k3d-down]");
-  const shards = hero.querySelector(".k3d-shards");
+  const shards = hero.querySelector(".k3d-clouds") || hero.querySelector(".k3d-shards");
   const anim = () => !off();
 
   // стрілка видима, поки hero на екрані
@@ -144,7 +144,7 @@ function heroExtras() {
     lineRects(title).forEach((r) => add(r, 18));
     lineRects(hero.querySelector(".k3d-sub")).forEach((r) => add(r, 14));
     const tags = hero.querySelector(".k3d-tags");
-    if (tags) lineRects(tags).forEach((r) => add(r, 12));
+    if (tags) lineRects(tags).forEach((r) => add(r, 6));
     add(rectOf(document.querySelector(".site-header, header")), 8);
     const wm = hero.querySelector(".k3d-bigtype");
     if (wm) {
@@ -194,77 +194,24 @@ function heroExtras() {
     });
   }
 
-  function layout(reshuffle) {
+  function layout() {
     if (!layer) return;
-    const { hr, obs } = obstacles();
+    const hr = hero.getBoundingClientRect();
     const mobile = hr.width < 981;
-    const W = hr.width, H = hr.height;
     const maxN = mobile ? 3 : 5;
     const placed = [];
-    const base = mobile ? 0.97 : 1.0;
-    const hdr = document.querySelector(".site-header, header");
-    const top0 = Math.max(0, hdr ? hdr.getBoundingClientRect().bottom - hr.top : 0) + 10;
+    let y = null;
+    const g = slotGeom();
     cards.forEach((c, i) => {
+      c.classList.remove("is-lit", "is-out");
       if (i >= maxN) { c.style.display = "none"; return; }
-      c.style.display = "";
-      if (reshuffle || c._rot == null) {
-        c._rot = rnd(mobile ? -6 : -9, mobile ? 6 : 9);
-        c._base = mobile ? rnd(0.92, 1.02) : rnd(0.94, 1.1);
-        c._p = null;
-      }
-      const tryScale = (sc, keep) => {
-        c.style.setProperty("--rot", c._rot.toFixed(2) + "deg");
-        c.style.setProperty("--sc", sc.toFixed(3));
-        c.style.left = "0px"; c.style.top = "0px";
-        const w = c.offsetWidth * sc, h = c.offsetHeight * sc;
-        const an = Math.abs(c._rot) * Math.PI / 180;
-        const bw = w * Math.cos(an) + h * Math.sin(an), bh = w * Math.sin(an) + h * Math.cos(an);
-        const area = { l: 14, r: W - 14, t: top0, b: H - 12 };
-        const ok = (x, y) => {
-          const r = { l: x - bw / 2, t: y - bh / 2, r: x + bw / 2, b: y + bh / 2 };
-          if (r.l < area.l || r.r > area.r || r.t < area.t || r.b > area.b) return null;
-          if (obs.some((o) => hit(r, o, o.pad))) return null;
-          if (placed.some((o) => hit(r, o, mobile ? 8 : 16))) return null;
-          return r;
-        };
-        if (keep && c._p && c._psc === sc) {
-          const r = ok(c._p.x, c._p.y);
-          if (r) return { x: c._p.x, y: c._p.y, r };
-        }
-        // сітка кандидатів із випадковим зсувом — рівномірно по всьому hero
-        const cand = [];
-        const step = mobile ? 14 : 22;
-        for (let x = area.l + bw / 2; x <= area.r - bw / 2; x += step) for (let y = area.t + bh / 2; y <= area.b - bh / 2; y += step) cand.push([x + rnd(-step / 2, step / 2), y + rnd(-step / 2, step / 2)]);
-        for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
-        // щоб картки не збивались купкою: серед підхожих беремо ту, що далі від уже поставлених (з випадковістю)
-        let best = null, bestScore = -Infinity;
-        let found = 0;
-        for (const [x, y] of cand) {
-          const r = ok(x, y);
-          if (!r) continue;
-          let dmin = 1e9;
-          for (const o of placed) { const dx = (o.l + o.r) / 2 - x, dy = (o.t + o.b) / 2 - y; dmin = Math.min(dmin, Math.hypot(dx, dy)); }
-          const score = (placed.length ? Math.min(dmin, 900) : 0) + rnd(0, 380);
-          if (score > bestScore) { bestScore = score; best = { x, y, r }; }
-          if (++found >= 40) break;
-        }
-        return best;
-      };
-      let chosen = null, sc = c._base;
-      for (const f of [1, 0.9, 0.8, 0.72]) {
-        chosen = tryScale(c._base * f, !reshuffle);
-        if (chosen) { sc = c._base * f; break; }
-      }
-      if (!chosen) { c.style.display = "none"; return; }
-      c._p = { x: chosen.x, y: chosen.y }; c._psc = sc;
-      placed.push(chosen.r);
-      c.style.left = (chosen.x - c.offsetWidth / 2).toFixed(1) + "px";
-      c.style.top = (chosen.y - c.offsetHeight / 2).toFixed(1) + "px";
-      if (!c._delay) c._delay = rnd(0.3, 1.9);
-      c.style.setProperty("--d", c._delay.toFixed(2) + "s");
-      c.style.setProperty("--dx", rnd(-40, 40).toFixed(0) + "px");
+      const r = slotStack(c, y == null ? g.top : y, placed);
+      if (!r) { c.style.display = "none"; return; }
+      placed.push(r);
+      y = r.b + (mobile ? 6 : 8);
     });
     layer.classList.add("is-placed");
+    layer.classList.remove("is-cycle");
   }
 
   const wantMode = () => {
@@ -282,52 +229,81 @@ function heroExtras() {
     cards.forEach((c) => { c.classList.remove("is-lit", "is-out"); c.style.display = "none"; });
     cycCur = null;
   }
-  // місце для однієї картки: випадкове, подалі від нещодавніх місць
-  function placeOne(c) {
+  // v14.5: слот під текстом hero (під мітками послуг), вирівняний по лівому краю текстової колонки
+  function slotGeom() {
+    const hr = hero.getBoundingClientRect();
+    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const tr = tags.getBoundingClientRect();
+    const anchor = title.getBoundingClientRect();
+    return { hr, left: anchor.left - hr.left, right: hr.width - Math.max(12, anchor.left - hr.left), top: tr.bottom - hr.top + (hr.width < 981 ? 12 : 7) };
+  }
+  // шукаємо для картки місце в слоті: спершу біля лівого краю, за потреби — правіше (якщо там шнурок), і менший шрифт, якщо тісно
+  function slotPlace(c, y0, placedRects) {
     const { hr, obs } = obstacles();
-    const mobile = hr.width < 981;
+    const g = slotGeom();
     const W = hr.width, H = hr.height;
-    const hdr = document.querySelector(".site-header, header");
-    const top0 = Math.max(0, hdr ? hdr.getBoundingClientRect().bottom - hr.top : 0) + 10;
     c.style.display = "";
-    c._rot = rnd(mobile ? -6 : -9, mobile ? 6 : 9);
-    c._base = mobile ? rnd(0.94, 1.02) : rnd(0.96, 1.1);
-    for (const f of [1, 0.92, 0.84, 0.76]) {
-      const sc = c._base * f;
-      c.style.setProperty("--rot", c._rot.toFixed(2) + "deg");
-      c.style.setProperty("--sc", sc.toFixed(3));
+    c.style.setProperty("--rot", "0deg");
+    c.style.setProperty("--sc", "1");
+    c.style.removeProperty("--fs");
+    const top = y0 == null ? g.top : y0;
+    for (const fs of [1, 0.92, 0.84, 0.76, 0.68]) {
+      c.style.setProperty("--fs", fs.toFixed(2));
       c.style.left = "0px"; c.style.top = "0px";
-      const w = c.offsetWidth * sc, h = c.offsetHeight * sc;
-      const an = Math.abs(c._rot) * Math.PI / 180;
-      const bw = w * Math.cos(an) + h * Math.sin(an), bh = w * Math.sin(an) + h * Math.cos(an);
-      const area = { l: 14, r: W - 14, t: top0, b: H - 12 };
-      const ok = (x, y) => {
-        const r = { l: x - bw / 2, t: y - bh / 2, r: x + bw / 2, b: y + bh / 2 };
-        if (r.l < area.l || r.r > area.r || r.t < area.t || r.b > area.b) return null;
+      const w = c.offsetWidth, h = c.offsetHeight;
+      const fits = (x, y) => {
+        const r = { l: x, t: y, r: x + w, b: y + h };
+        if (r.l < 10 || r.r > W - 10 || r.b > H - 8) return null;
         if (obs.some((o) => hit(r, o, o.pad))) return null;
+        if (placedRects && placedRects.some((o) => hit(r, o, 8))) return null;
         return r;
       };
-      const cand = [];
-      const step = mobile ? 12 : 20;
-      for (let x = area.l + bw / 2; x <= area.r - bw / 2; x += step) for (let y = area.t + bh / 2; y <= area.b - bh / 2; y += step) cand.push([x + rnd(-step / 2, step / 2), y + rnd(-step / 2, step / 2)]);
-      for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
-      const good = [];
-      for (const [x, y] of cand) { if (ok(x, y)) good.push([x, y]); if (good.length >= 80) break; }
-      if (!good.length) continue;
-      // «інше місце»: серед підхожих беремо те, що далі від попередніх (останні 3), з випадковістю
-      let best = null, bs = -Infinity;
-      for (const [x, y] of good) {
-        let dmin = 1e9;
-        for (const o of recent) dmin = Math.min(dmin, Math.hypot(o.x - x, o.y - y));
-        const score = (recent.length ? Math.min(dmin, 700) : 0) + rnd(0, 260);
-        if (score > bs) { bs = score; best = { x, y }; }
+      // варіанти по вертикалі: основний рядок і трохи нижче, якщо там вільніше
+      // спершу тримаємось лівого краю колонки й за потреби опускаємось нижче; правіше — лише якщо ліворуч ніяк
+      for (let x = g.left; x + w <= Math.min(W - 10, g.left + Math.max(w, g.right - g.left)) && x <= g.left + (hr.width < 981 ? 170 : 260); x += 8) {
+        for (const dy of [0, 4, 8, 12, 18, 24, 32, 40, 50, 60]) {
+          const y = top + dy;
+          const r = fits(x, y);
+          if (r) {
+            c.style.left = x.toFixed(1) + "px";
+            c.style.top = y.toFixed(1) + "px";
+            c._p = { x, y };
+            return r;
+          }
+        }
       }
-      c._p = best; c._psc = sc;
-      c.style.left = (best.x - c.offsetWidth / 2).toFixed(1) + "px";
-      c.style.top = (best.y - c.offsetHeight / 2).toFixed(1) + "px";
-      recent.push(best); if (recent.length > 3) recent.shift();
-      return true;
     }
+    return null;
+  }
+  // статичний список: кожна наступна картка під попередньою, біля лівого краю слота
+  function slotStack(c, y0, placedRects) {
+    const { hr, obs } = obstacles();
+    const g = slotGeom();
+    const W = hr.width, H = hr.height;
+    c.style.display = "";
+    c.style.setProperty("--rot", "0deg");
+    c.style.setProperty("--sc", "1");
+    for (const fs of [1, 0.92, 0.84, 0.76, 0.68, 0.6]) {
+      c.style.setProperty("--fs", fs.toFixed(2));
+      c.style.left = "0px"; c.style.top = "0px";
+      const w = c.offsetWidth, h = c.offsetHeight;
+      for (let x = g.left; x + w <= Math.min(W - 10, g.left + Math.max(w, g.right - g.left)) && x <= g.left + (hr.width < 981 ? 170 : 260); x += 8) {
+        for (const dy of [0, 6, 12, 20, 30]) {
+          const y = y0 + dy;
+          const r = { l: x, t: y, r: x + w, b: y + h };
+          if (r.b > H - 8) break;
+          if (obs.some((o) => hit(r, o, o.pad))) continue;
+          if (placedRects.some((o) => hit(r, o, 6))) continue;
+          c.style.left = x.toFixed(1) + "px";
+          c.style.top = y.toFixed(1) + "px";
+          return r;
+        }
+      }
+    }
+    return null;
+  }
+  function placeOne(c) {
+    if (slotPlace(c, null, null)) return true;
     c.style.display = "none";
     return false;
   }
