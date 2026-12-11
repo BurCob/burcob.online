@@ -14,36 +14,69 @@ function boot() {
   const ctx = gsap.context(() => {});
   const splits = [];
   const blocks = [...document.querySelectorAll("[data-svc]")];
+  // v15.5: на телефоні — лише transform/opacity (без blur-фільтрів і scrub-паралаксу), на десктопі — повний ефект
+  const rich = matchMedia("(min-width: 761px) and (pointer: fine)").matches;
+  const blur = (px) => (rich ? `blur(${px}px)` : "none");
   ctx.add(() => {
-    blocks.forEach((el) => {
+    // прогрес 01→06
+    let rail = null;
+    if (blocks.length && rich) {
+      rail = document.createElement("div");
+      rail.className = "svc-rail";
+      rail.setAttribute("aria-hidden", "true");
+      blocks.forEach(() => rail.appendChild(document.createElement("i")));
+      document.body.appendChild(rail);
+      const sec = document.querySelector("#poslugy");
+      if (sec) ScrollTrigger.create({ trigger: sec, start: "top 40%", end: "bottom 60%", onToggle: (st) => rail.classList.toggle("is-on", st.isActive) });
+    }
+    blocks.forEach((el, n) => {
       const head = el.querySelector("h3");
       const text = el.querySelector(".svc-text");
       const rest = [...el.querySelectorAll(".svc-num, .svc-tags, .svc-btn")];
       const art = el.querySelector("[data-svc-art]");
+      const img = art && art.querySelector("img");
       const sh = SplitText.create(head, { type: "words", wordsClass: "svc-w" });
       const sp = SplitText.create(text, { type: "lines", linesClass: "svc-split-line", autoSplit: true,
         onSplit: (self) => {
           if (el._lt) el._lt.kill();
-          gsap.set(self.lines, { opacity: 0, y: 16, filter: "blur(8px)" });
-          el._lt = gsap.to(self.lines, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.09, delay: 0.2, paused: true });
+          gsap.set(self.lines, { opacity: 0, y: 16, filter: blur(8) });
+          el._lt = gsap.to(self.lines, { opacity: 1, y: 0, filter: blur(0), duration: 0.9, ease: "power3.out", stagger: 0.09, delay: 0.25, paused: true });
           if (el._shown) el._lt.progress(1);
         } });
       splits.push(sh, sp);
-      gsap.set(sh.words, { opacity: 0, y: 22, filter: "blur(10px)" });
+      gsap.set(sh.words, { opacity: 0, y: 22, filter: blur(10) });
       gsap.set(rest, { opacity: 0, y: 12 });
-      gsap.set(art, { opacity: 0, scale: 0.94, filter: "blur(6px)" });
+      // маска: панель розкривається з центру, картинка всередині «осідає» з легкого наближення
+      gsap.set(art, { clipPath: "inset(14% 10% 14% 10% round 30px)", opacity: 0 });
+      if (img) gsap.set(img, { scale: 1.16 });
       ScrollTrigger.create({
-        trigger: el, start: "top 62%", once: true,
+        trigger: el, start: rich ? "top 66%" : "top 78%", once: true,
         onEnter: () => {
           el._shown = true;
-          gsap.to(sh.words, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.85, ease: "power3.out", stagger: 0.06 });
+          gsap.to(art, { clipPath: "inset(0% 0% 0% 0% round 30px)", opacity: 1, duration: 1.15, ease: "expo.out", clearProps: "clipPath" });
+          if (img) gsap.to(img, { scale: 1, duration: 1.6, ease: "expo.out" });
+          gsap.to(sh.words, { opacity: 1, y: 0, filter: blur(0), duration: 0.85, ease: "power3.out", stagger: 0.06, delay: 0.1 });
           if (el._lt) el._lt.play();
           gsap.to(rest, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.08, delay: 0.45 });
-          gsap.to(art, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 1.2, ease: "power2.out" });
         }
       });
-      // легкий паралакс картинки
-      gsap.fromTo(art, { yPercent: 7 }, { yPercent: -7, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      if (rail) ScrollTrigger.create({ trigger: el, start: "top 55%", end: "bottom 55%",
+        onToggle: (st) => { if (st.isActive) [...rail.children].forEach((d, i) => d.classList.toggle("is-here", i === n)); } });
+      if (rich) {
+        // глибина: картинка всередині панелі й контурний номер рухаються в протилежні боки
+        if (img) gsap.fromTo(img, { yPercent: 4 }, { yPercent: -4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+        gsap.fromTo(el, { "--np": 60 }, { "--np": -60, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+        // легкий 3D-нахил панелі під курсором
+        const rx = gsap.quickTo(art, "rotationX", { duration: 0.6, ease: "power3.out" });
+        const ry = gsap.quickTo(art, "rotationY", { duration: 0.6, ease: "power3.out" });
+        gsap.set(art, { transformPerspective: 900 });
+        art.addEventListener("pointermove", (e) => {
+          const r = art.getBoundingClientRect();
+          ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+          rx(-((e.clientY - r.top) / r.height - 0.5) * 6);
+        });
+        art.addEventListener("pointerleave", () => { rx(0); ry(0); });
+      }
     });
     const ask = document.querySelector("[data-ask-split]");
     if (ask) {
@@ -67,6 +100,7 @@ function boot() {
     splits.forEach((s) => s.revert());
     ScrollTrigger.getAll().forEach((t) => { if (t.vars && t.vars.trigger && (t.vars.trigger.matches?.("[data-svc], [data-ask-split]"))) t.kill(); });
     blocks.forEach((el) => { if (el._lt) el._lt.kill(); });
+    const rl = document.querySelector(".svc-rail"); if (rl) rl.remove();
   }, { once: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
 }

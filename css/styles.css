@@ -4228,3 +4228,127 @@ body { background: transparent; }
   .site-footer .footer-inner nav { gap: 4px 14px; flex-wrap: nowrap; }
   .site-footer .footer-inner nav a { white-space: nowrap; }
 }
+
+/* =====================================================================
+   v15.5: послуги — скляні панелі з teal-сяйвом, контурні номери, ілюстрації в teal
+   ===================================================================== */
+.svc-item {
+  position: relative;
+  isolation: isolate;
+  --svc-glow: rgba(31, 111, 107, 0.28);
+  --svc-line: rgba(31, 111, 107, 0.26);
+  --svc-panel: rgba(255, 252, 246, 0.5);
+  --svc-stroke: rgba(31, 111, 107, 0.42);
+}
+:root[data-theme="dark"] .svc-item {
+  --svc-glow: rgba(79, 176, 168, 0.22);
+  --svc-line: rgba(116, 207, 198, 0.24);
+  --svc-panel: rgba(12, 20, 24, 0.55);
+  --svc-stroke: rgba(116, 207, 198, 0.4);
+}
+/* великий контурний номер — лише з боку ілюстрації, не за текстом */
+.svc-item::before {
+  content: attr(data-n);
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 0.62em);
+  right: -0.06em;
+  font-family: Manrope, Arial, sans-serif;
+  font-size: clamp(120px, 15vw, 230px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--svc-stroke);
+  pointer-events: none;
+  user-select: none;
+  transform: translateY(calc(var(--np, 0) * 1px));
+}
+.svc-item.is-flip::before { right: auto; left: -0.04em; }
+.svc-art {
+  position: relative;
+  padding: clamp(8px, 0.9vw, 12px);
+  border: 1px solid var(--svc-line);
+  border-radius: clamp(22px, 2.2vw, 32px);
+  background: var(--svc-panel);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 70px -40px rgba(12, 52, 49, 0.55),
+    0 0 46px -14px var(--svc-glow);
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+.svc-art img {
+  border-radius: clamp(15px, 1.6vw, 23px);
+  box-shadow: none;
+  max-height: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+:root[data-theme="dark"] .svc-art img { filter: brightness(0.86) saturate(0.95); }
+@media (min-width: 761px) and (pointer: fine) {
+  .svc-art { -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1); }
+}
+.svc-num,
+:root[data-theme="dark"] .svc-num { color: #1f6f6b; letter-spacing: 0.2em; }
+:root[data-theme="dark"] .svc-num { color: #74cfc6; }
+.svc-btn.btn-ghost,
+.svc-btn {
+  border-color: color-mix(in srgb, #1f6f6b 55%, transparent);
+  color: #1f6f6b;
+}
+.svc-btn:hover { border-color: #1f6f6b; background: color-mix(in srgb, #1f6f6b 10%, transparent); color: #1f6f6b; }
+:root[data-theme="dark"] .svc-btn { border-color: color-mix(in srgb, #4fb0a8 55%, transparent); color: #74cfc6; }
+:root[data-theme="dark"] .svc-btn:hover { border-color: #4fb0a8; background: color-mix(in srgb, #4fb0a8 12%, transparent); color: #9ee0d8; }
+
+/* прогрес 01→06 (десктоп): тонка рейка зліва, видима лише в секції послуг */
+.svc-rail {
+  position: fixed;
+  z-index: 20;
+  left: clamp(10px, 1.4vw, 22px);
+  top: 50%;
+  display: grid;
+  gap: 10px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.svc-rail.is-on { opacity: 1; }
+.svc-rail i {
+  display: block;
+  width: 3px;
+  height: 22px;
+  border-radius: 3px;
+  background: color-mix(in srgb, #1f6f6b 22%, transparent);
+  transition: background-color 0.3s ease, height 0.3s ease;
+}
+.svc-rail i.is-here { height: 34px; background: #1f6f6b; }
+:root[data-theme="dark"] .svc-rail i { background: rgba(116, 207, 198, 0.22); }
+:root[data-theme="dark"] .svc-rail i.is-here { background: #4fb0a8; }
+@media (max-width: 1099px) { .svc-rail { display: none; } }
+
+/* мобільний: панель не вища за попередню картинку, номер — у правому верхньому куті над панеллю */
+@media (max-width: 760px) {
+  .svc-item::before,
+  .svc-item.is-flip::before {
+    top: 4px;
+    right: -2px;
+    left: auto;
+    font-size: 96px;
+    -webkit-text-stroke-width: 1.2px;
+  }
+  .svc-art,
+  .svc-item.is-flip .svc-art { width: min(100%, calc(24svh * 4 / 3 + 18px)); margin-top: 18px; padding: 7px; }
+  .svc-item { padding: 14px 0; }
+  .svc-art img { max-height: none; width: 100%; }
+}
+
+/* контурні номери трохи виразніші */
+.svc-item { --svc-stroke: rgba(31, 111, 107, 0.5); }
+:root[data-theme="dark"] .svc-item { --svc-stroke: rgba(116, 207, 198, 0.5); }
+@media (min-width: 761px) {
+  .svc-item::before { top: -0.2em; right: 1.5%; font-size: clamp(110px, 11vw, 180px); }
+  .svc-item.is-flip::before { right: auto; left: 1.5%; }
+}
