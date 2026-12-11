@@ -484,10 +484,11 @@ cord.frustumCulled = false;
   }
   // верх липкої сцени у в'юпорті при скролі s
   function finStageTop(s) {
-    const a = FIN.top, b = FIN.top + FIN.h - H;
-    if (s < a) return a - s;
-    if (s > b) return b - s;
-    return 0;
+    // v15.2: беремо справжній верх липкої сцени з DOM (а не за innerHeight): на мобільному висота
+    // сцени — 100svh, а innerHeight міняється разом із рядком адреси Chrome
+    const r = FIN.stage.getBoundingClientRect().top;
+    void s;
+    return r;
   }
   function setFv(v) {
     const r = Math.round(v * 1000) / 1000;
@@ -499,7 +500,8 @@ cord.frustumCulled = false;
     bag.visible = coins.visible = false;
   }
   function finPose(s, now) {
-    const f = seg(s, FIN.top, FIN.top + FIN.h - H);
+    const fr = finEl.getBoundingClientRect();
+    const f = MathUtils.clamp(-fr.top / Math.max(1, fr.height - FIN.stage.offsetHeight), 0, 1);
     const top = finStageTop(s);
     const floor = top + FIN.floor;
     const ww = FIN.ww, wl = FIN.wl;
@@ -723,7 +725,8 @@ cord.frustumCulled = false;
     leapCache = null;
     // v14.7: на низьких десктопах напис «burcob» менший — птах не більший за ~0.9 висоти напису, щоб не налазити на список
     const wmFsNow = parseFloat(getComputedStyle(hero.querySelector(".k3d-bigtype")).fontSize) || 0;
-    const kWm = !mobile && wmFsNow > 0 ? (wmFsNow * 0.9) / REST.h : Infinity;
+    // v15.2: на мобільному птах теж пропорційний напису (≈1.45 висоти шрифту), а не 66% висоти екрана
+    const kWm = wmFsNow > 0 ? (wmFsNow * (mobile ? 1.45 : 0.9)) / REST.h : Infinity;
     const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm, mobile ? Infinity : (W * 0.5) / REST.w);
     M.kinfo = { kTop, kBot, kRight, kLeft, kMax, k };
     const restPx = k * REST.h;
@@ -1003,7 +1006,12 @@ cord.frustumCulled = false;
   function cordTopPx(sy) {
     // v11: мобільний — з-під підзаголовка (шнурок не перетинає текст); десктоп — з-за верхнього краю,
     // верх розчиняється (cordFade) ще до рівня прозорої шапки
-    if (mobile && subTextEl) return subTextEl.getBoundingClientRect().bottom + 10;
+    // v15.2: і нижче списку «болів» — шнурок короткий і ніколи не перетинає текст
+    if (mobile && subTextEl) {
+      const lst = hero.querySelector(".k3d-list");
+      const lb = lst ? lst.getBoundingClientRect().bottom : 0;
+      return Math.max(subTextEl.getBoundingClientRect().bottom + 10, lb + 12);
+    }
     // десктоп: від самого верху вікна; верхня частина розчиняється (cordFade) ще до рівня шапки
     return Math.max(M.heroTop - sy, 0) - 12;
   }

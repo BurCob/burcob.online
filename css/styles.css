@@ -3994,3 +3994,128 @@ body { background: transparent; }
   .ask { padding-bottom: 32px; }
 }
 :root[data-theme="dark"] .cta-visual img.cta-img-light { filter: brightness(0.8) saturate(0.92); }
+
+/* =====================================================================
+   v15.2: мобільні виправлення (hero, фінал, шапка, картка контактів, футер)
+   ===================================================================== */
+/* перемикач мови — teal скрізь (і в шапці, і в футері) */
+.lang-switch a[aria-current="page"],
+.lang-switch a[aria-current="page"]:hover { background: #1f6f6b; color: #fff; }
+:root[data-theme="dark"] .lang-switch a[aria-current="page"],
+:root[data-theme="dark"] .lang-switch a[aria-current="page"]:hover { background: #2a8a84; color: #fff; }
+
+/* hero: напис з полем зліва ≥16px, праворуч — місце для хвоста меншого птаха */
+@media (max-width: 650px) {
+  .k3d { --wm-pad: 16px; --wm-r: 72px; }
+}
+
+/* фінал на мобільному: напис з полями 22px, репліка нижче шапки, висоти — у svh (рядок адреси Chrome) */
+@media (max-width: 650px) {
+  .fin-word { --fin-fs: min(calc((100cqw - 44px) / 3.13), 40svh); }
+  .fin-line {
+    top: calc(var(--header-h) + clamp(18px, 4svh, 40px));
+    width: calc(100% - 40px);
+    font-size: clamp(22px, 6.2vw, 28px);
+  }
+}
+.ask { scroll-margin-top: 80px; }
+
+/* шапка на мобільному: майже суцільна, без розмиття (воно давало бірюзові «плями») */
+@media (max-width: 760px) {
+  .site-header::before {
+    inset: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .site-header.is-stuck .brand-name,
+  .site-header.is-stuck .anim-toggle,
+  .site-header.is-stuck .lang-switch,
+  .site-header.is-stuck .icon-btn { filter: none; }
+}
+
+/* тумблер анімації на мобільному — кругла кнопка з іконкою, як кнопка теми */
+@media (max-width: 560px) {
+  .site-header .anim-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--card-line);
+    border-radius: 50%;
+    color: var(--ink);
+  }
+  .site-header .anim-label {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .site-header .anim-switch,
+  .site-header .anim-toggle[aria-pressed="true"] .anim-switch {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 0;
+    opacity: 1;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .site-header .anim-switch::after { display: none; }
+  /* анімацію вимкнено — іконка тьмяна, перекреслена */
+  .site-header .anim-toggle[aria-pressed="true"] { color: var(--muted); border-color: color-mix(in srgb, var(--teal) 55%, transparent); }
+  .site-header .anim-toggle[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    width: 22px; height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: rotate(-45deg);
+  }
+  .header-tools { gap: 6px; }
+}
+
+/* футер: перемикач мови такий самий компактний, як у шапці (загальні правила nav його роздували) */
+.site-footer .footer-inner .footer-tools nav.lang-switch {
+  display: inline-flex;
+  grid-column: auto;
+  width: auto;
+  margin: 0;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, var(--teal-a) 35%, transparent);
+  border-radius: 999px;
+}
+.site-footer .footer-inner .footer-tools nav.lang-switch a {
+  display: inline-block;
+  min-height: 0;
+  min-width: 2.1rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink);
+}
+.site-footer .footer-inner .footer-tools nav.lang-switch a[aria-current="page"] { color: #fff; }
+
+/* картка контактів на мобільному: без конверта, щільніші відступи */
+@media (max-width: 600px) {
+  .contact { padding: 20px 16px; gap: 14px; }
+  .cta-intro { gap: 14px; }
+  .cta-visual, .contact figure.origami.cta-visual { display: none; }
+  .cta-side { gap: 10px; }
+  .cta-side .actions { gap: 8px; }
+  .cta-side .actions .btn { min-height: 44px; padding: 10px 16px; }
+  .cta-path { gap: 8px; margin-top: 4px; }
+  .cta-path li { padding: 12px 14px; }
+  .cta-path li b { margin-bottom: 2px; }
+  .cform { padding: 16px 14px; gap: 12px; }
+}
