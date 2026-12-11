@@ -360,7 +360,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=141";
+    script.src = "/js/hero3d.js?v=148";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -371,4 +371,55 @@
       placePoster();
     }
   }
+})();
+
+// v14.8: фонова історія — далеке місто (hero) → затемнене й розмите місто (послуги) → тераса на даху (фінал)
+(function () {
+  var bg = document.querySelector(".bg-story");
+  var hero = document.querySelector("[data-k3d]");
+  if (!bg || !hero) return;
+  var root = document.documentElement;
+  var ask = document.querySelector(".ask");
+  var fin = document.querySelector(".fin");
+  var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var smooth = function (v) { v = clamp01(v); return v * v * (3 - 2 * v); };
+  var ticking = false;
+  var roofLoaded = false;
+  function update() {
+    ticking = false;
+    var vh = window.innerHeight;
+    var y = window.scrollY || window.pageYOffset;
+    var hr = hero.getBoundingClientRect();
+    var heroBottom = hr.bottom + y;
+    // далеке місто проявляється, коли hero йде вгору
+    var farO = smooth((y - (heroBottom - vh) + vh * 0.1) / (vh * 0.8));
+    if (y <= 2) farO = 0;
+    var svcP = clamp01((y - heroBottom + vh) / Math.max(1, (ask ? ask.getBoundingClientRect().top + y : heroBottom + vh * 3) - heroBottom));
+    var still = root.classList.contains("anim-off") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var farS = still ? 1 : 1 + 0.1 * svcP;
+    // перехід на терасу: від появи блоку «пиши нам» до початку фіналу
+    var roofO = 0, roofS = 1.14;
+    if (ask && fin) {
+      var askTop = ask.getBoundingClientRect().top + y;
+      var finTop = fin.getBoundingClientRect().top + y;
+      var start = askTop - vh * 0.9;
+      var end = finTop - vh * 0.15;
+      var p = smooth((y + vh - start - vh) / Math.max(1, end - start));
+      roofO = p;
+      roofS = still ? 1 : 1.14 - 0.14 * p;
+      if (!roofLoaded && y + vh > start - vh * 0.5) { roofLoaded = true; bg.classList.add("is-roof"); }
+    }
+    var dimO = 0.62 * smooth(svcP * 1.4) * (1 - roofO);
+    root.style.setProperty("--bg-far-o", farO.toFixed(3));
+    root.style.setProperty("--bg-far-s", farS.toFixed(4));
+    root.style.setProperty("--bg-dim-o", dimO.toFixed(3));
+    root.style.setProperty("--bg-roof-o", roofO.toFixed(3));
+    root.style.setProperty("--bg-roof-s", roofS.toFixed(4));
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  window.addEventListener("load", onScroll);
+  document.addEventListener("burcob:theme", onScroll);
+  update();
 })();

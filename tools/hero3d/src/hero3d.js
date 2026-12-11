@@ -506,7 +506,7 @@ cord.frustumCulled = false;
     const u = unitPx();
     setFv(smooth(seg(f, 0.3, 0.46)));
     // мішечок
-    const bagX = wl + ww * 0.31;
+    const bagX = wl + ww * 0.105; // v14.8: мішечок на першій «b»
     const bs = FIN.bagPx / (1.5 * u);
     const fall = seg(f, 0.02, 0.2);
     const imp = seg(f, 0.2, 0.32);
@@ -561,7 +561,7 @@ cord.frustumCulled = false;
     resetPose();
     pose.legs = 1;
     pose.fold = 1;
-    const L1 = [bagX + ww * 0.12, floor];
+    const L1 = [wl + ww * 0.555, floor]; // v14.8: кобчик на «c», окремо від мішечка
     const L2 = [lerp(L1[0], FIN.oCx, 0.5), floor];
     const L3 = [FIN.oCx, top + FIN.oInB];
     const e = seg(f, 0.24, 0.44);
