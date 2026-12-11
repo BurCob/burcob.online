@@ -4246,25 +4246,6 @@ body { background: transparent; }
   --svc-panel: rgba(12, 20, 24, 0.55);
   --svc-stroke: rgba(116, 207, 198, 0.4);
 }
-/* великий контурний номер — лише з боку ілюстрації, не за текстом */
-.svc-item::before {
-  content: attr(data-n);
-  position: absolute;
-  z-index: -1;
-  top: calc(50% - 0.62em);
-  right: -0.06em;
-  font-family: Manrope, Arial, sans-serif;
-  font-size: clamp(120px, 15vw, 230px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--svc-stroke);
-  pointer-events: none;
-  user-select: none;
-  transform: translateY(calc(var(--np, 0) * 1px));
-}
-.svc-item.is-flip::before { right: auto; left: -0.04em; }
 .svc-art {
   position: relative;
   padding: clamp(8px, 0.9vw, 12px);
@@ -4302,53 +4283,49 @@ body { background: transparent; }
 :root[data-theme="dark"] .svc-btn { border-color: color-mix(in srgb, #4fb0a8 55%, transparent); color: #74cfc6; }
 :root[data-theme="dark"] .svc-btn:hover { border-color: #4fb0a8; background: color-mix(in srgb, #4fb0a8 12%, transparent); color: #9ee0d8; }
 
-/* прогрес 01→06 (десктоп): тонка рейка зліва, видима лише в секції послуг */
-.svc-rail {
-  position: fixed;
-  z-index: 20;
-  left: clamp(10px, 1.4vw, 22px);
-  top: 50%;
-  display: grid;
-  gap: 10px;
-  transform: translateY(-50%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-.svc-rail.is-on { opacity: 1; }
-.svc-rail i {
-  display: block;
-  width: 3px;
-  height: 22px;
-  border-radius: 3px;
-  background: color-mix(in srgb, #1f6f6b 22%, transparent);
-  transition: background-color 0.3s ease, height 0.3s ease;
-}
-.svc-rail i.is-here { height: 34px; background: #1f6f6b; }
-:root[data-theme="dark"] .svc-rail i { background: rgba(116, 207, 198, 0.22); }
-:root[data-theme="dark"] .svc-rail i.is-here { background: #4fb0a8; }
-@media (max-width: 1099px) { .svc-rail { display: none; } }
-
-/* мобільний: панель не вища за попередню картинку, номер — у правому верхньому куті над панеллю */
+/* мобільний: панель */
 @media (max-width: 760px) {
-  .svc-item::before,
-  .svc-item.is-flip::before {
-    top: 4px;
-    right: -2px;
-    left: auto;
-    font-size: 96px;
-    -webkit-text-stroke-width: 1.2px;
-  }
   .svc-art,
   .svc-item.is-flip .svc-art { width: min(100%, calc(24svh * 4 / 3 + 18px)); margin-top: 18px; padding: 7px; }
   .svc-item { padding: 14px 0; }
   .svc-art img { max-height: none; width: 100%; }
 }
 
-/* контурні номери трохи виразніші */
-.svc-item { --svc-stroke: rgba(31, 111, 107, 0.5); }
-:root[data-theme="dark"] .svc-item { --svc-stroke: rgba(116, 207, 198, 0.5); }
-@media (min-width: 761px) {
-  .svc-item::before { top: -0.2em; right: 1.5%; font-size: clamp(110px, 11vw, 180px); }
-  .svc-item.is-flip::before { right: auto; left: 1.5%; }
+
+/* =====================================================================
+   v15.6: без нумерації послуг; «Детальніше» зі стрілкою; сторінки послуг (заглушки)
+   ===================================================================== */
+.svc-btn .svc-arrow { display: inline-block; margin-left: 6px; transition: transform 0.25s ease; }
+.svc-btn:hover .svc-arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .svc-btn .svc-arrow { transition: none; } }
+@media (max-width: 760px) {
+  /* на телефоні картинка без верхнього відступу під прибраний номер */
+  .svc-art,
+  .svc-item.is-flip .svc-art { margin-top: 0; }
+}
+
+.svc-page { padding-top: calc(var(--header-h) + clamp(20px, 4svh, 48px)); padding-bottom: clamp(40px, 8svh, 96px); min-height: 80svh; }
+.svc-page-back {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: clamp(18px, 3svh, 32px);
+  color: #1f6f6b;
+  font-weight: 600;
+  text-decoration: none;
+}
+.svc-page-back:hover { text-decoration: underline; }
+:root[data-theme="dark"] .svc-page-back { color: #74cfc6; }
+.svc-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.svc-page-art { margin: 0; order: 2; }
+.svc-page-title { margin: 0; font-size: clamp(32px, 4.4vw, 64px); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.svc-page .svc-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 600px; }
+.svc-page-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.svc-page-cta .btn-primary { background: #1f6f6b; border-color: #1f6f6b; color: #fff; }
+.svc-page-cta .btn-primary:hover { background: #185a57; border-color: #185a57; color: #fff; }
+.svc-page-cta .btn-ghost { border-color: color-mix(in srgb, #1f6f6b 55%, transparent); color: #1f6f6b; }
+:root[data-theme="dark"] .svc-page-cta .btn-ghost { border-color: color-mix(in srgb, #4fb0a8 55%, transparent); color: #74cfc6; }
+@media (max-width: 760px) {
+  .svc-page-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .svc-page-art { order: 0; width: min(100%, calc(30svh * 4 / 3 + 18px)); }
+  .svc-page-cta .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
 }

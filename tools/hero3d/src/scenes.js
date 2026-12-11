@@ -18,21 +18,10 @@ function boot() {
   const rich = matchMedia("(min-width: 761px) and (pointer: fine)").matches;
   const blur = (px) => (rich ? `blur(${px}px)` : "none");
   ctx.add(() => {
-    // прогрес 01→06
-    let rail = null;
-    if (blocks.length && rich) {
-      rail = document.createElement("div");
-      rail.className = "svc-rail";
-      rail.setAttribute("aria-hidden", "true");
-      blocks.forEach(() => rail.appendChild(document.createElement("i")));
-      document.body.appendChild(rail);
-      const sec = document.querySelector("#poslugy");
-      if (sec) ScrollTrigger.create({ trigger: sec, start: "top 40%", end: "bottom 60%", onToggle: (st) => rail.classList.toggle("is-on", st.isActive) });
-    }
     blocks.forEach((el, n) => {
       const head = el.querySelector("h3");
       const text = el.querySelector(".svc-text");
-      const rest = [...el.querySelectorAll(".svc-num, .svc-tags, .svc-btn")];
+      const rest = [...el.querySelectorAll(".svc-tags, .svc-btn")];
       const art = el.querySelector("[data-svc-art]");
       const img = art && art.querySelector("img");
       const sh = SplitText.create(head, { type: "words", wordsClass: "svc-w" });
@@ -60,12 +49,8 @@ function boot() {
           gsap.to(rest, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.08, delay: 0.45 });
         }
       });
-      if (rail) ScrollTrigger.create({ trigger: el, start: "top 55%", end: "bottom 55%",
-        onToggle: (st) => { if (st.isActive) [...rail.children].forEach((d, i) => d.classList.toggle("is-here", i === n)); } });
       if (rich) {
-        // глибина: картинка всередині панелі й контурний номер рухаються в протилежні боки
         if (img) gsap.fromTo(img, { yPercent: 4 }, { yPercent: -4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
-        gsap.fromTo(el, { "--np": 60 }, { "--np": -60, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
         // легкий 3D-нахил панелі під курсором
         const rx = gsap.quickTo(art, "rotationX", { duration: 0.6, ease: "power3.out" });
         const ry = gsap.quickTo(art, "rotationY", { duration: 0.6, ease: "power3.out" });
@@ -100,7 +85,6 @@ function boot() {
     splits.forEach((s) => s.revert());
     ScrollTrigger.getAll().forEach((t) => { if (t.vars && t.vars.trigger && (t.vars.trigger.matches?.("[data-svc], [data-ask-split]"))) t.kill(); });
     blocks.forEach((el) => { if (el._lt) el._lt.kill(); });
-    const rl = document.querySelector(".svc-rail"); if (rl) rl.remove();
   }, { once: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
