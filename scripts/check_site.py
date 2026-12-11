@@ -85,7 +85,7 @@ for html, lang, canonical, title_part in (
     need(f'hreflang="x-default" href="{ORIGIN}/en/"' not in html, f"x-default лишився англійським {lang}")
     # v14.1: сторінка — hero → послуги → «пиши нам» → фінал → форма; старі блоки (умови, переваги, «окремі послуги»,
     # чому так, процес, роботи, стек, FAQ) прибрані разом із якорями й JSON-LD FAQPage
-    order = [html.find(m) for m in ('id="hero"', 'id="poslugy"', 'id="pyshy"', 'id="fin"', 'id="zayavka"', "</main>")]
+    order = [html.find(m) for m in ('id="hero"', 'id="poslugy"', 'id="fin"', 'id="pyshy"', 'id="zayavka"', "</main>")]
     need(all(o >= 0 for o in order) and order == sorted(order), f"порядок секцій порушено {lang}")
     need(html.count('class="svc-item') == 6 and html.count('class="btn btn-ghost svc-btn"') == 6, f"має бути 6 екранів послуг із кнопкою {lang}")
     need("finale-poster.webp" in html, f"немає постера фіналу {lang}")

@@ -394,17 +394,16 @@
     // далеке місто проявляється, коли hero йде вгору
     var farO = smooth((y - (heroBottom - vh) + vh * 0.1) / (vh * 0.8));
     if (y <= 2) farO = 0;
-    var svcP = clamp01((y - heroBottom + vh) / Math.max(1, (ask ? ask.getBoundingClientRect().top + y : heroBottom + vh * 3) - heroBottom));
+    var svcP = clamp01((y - heroBottom + vh) / Math.max(1, (fin ? fin.getBoundingClientRect().top + y : heroBottom + vh * 3) - heroBottom));
     var still = root.classList.contains("anim-off") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     var farS = still ? 1 : 1 + 0.1 * svcP;
-    // перехід на терасу: від появи блоку «пиши нам» до початку фіналу
+    // v15.1: перехід на терасу — починається наприкінці послуг і завершується до появи фіналу
     var roofO = 0, roofS = 1.14;
-    if (ask && fin) {
-      var askTop = ask.getBoundingClientRect().top + y;
+    if (fin) {
       var finTop = fin.getBoundingClientRect().top + y;
-      var start = askTop - vh * 0.9;
-      var end = finTop - vh * 0.15;
-      var p = smooth((y + vh - start - vh) / Math.max(1, end - start));
+      var start = finTop - vh * 1.7;
+      var end = finTop - vh * 0.1;
+      var p = smooth((y - start) / Math.max(1, end - start));
       roofO = p;
       roofS = still ? 1 : 1.14 - 0.14 * p;
       if (!roofLoaded && y + vh > start - vh * 0.5) { roofLoaded = true; bg.classList.add("is-roof"); }

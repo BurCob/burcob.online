@@ -3962,7 +3962,7 @@ body { background: transparent; }
 }
 .footer-inner nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .cta-visual { background: transparent; overflow: visible; width: min(100%, 300px); }
-.cta-visual img.cta-img-dark { display: none; }
+.cta-visual img { display: block; }
 :root[data-theme="dark"] .cta-visual img.cta-img-light { display: none; }
 :root[data-theme="dark"] .cta-visual img.cta-img-dark { display: block; }
 .contact figure.origami.cta-visual { background: transparent; padding: 0; box-shadow: none; border: 0; }
@@ -3971,3 +3971,26 @@ body { background: transparent; }
   .cform-foot { display: grid; gap: 10px; }
   .cta-side .actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
 }
+
+/* =====================================================================
+   v15.1: фінал перед «Не знаєш…»; чиста ілюстрація в темній темі; менші відступи
+   ===================================================================== */
+/* темна тема: чиста світла ілюстрація на спокійній темній панелі (без артефактів вирізання) */
+:root[data-theme="dark"] .cta-visual img.cta-img-light { display: block; }
+:root[data-theme="dark"] .cta-visual img.cta-img-dark { display: none !important; }
+.contact figure.origami.cta-visual { border-radius: var(--r-card); overflow: hidden; }
+:root[data-theme="dark"] .contact figure.origami.cta-visual {
+  background: #1d2a2d;
+  padding: 10px;
+  box-shadow: 0 0 0 1px rgba(160, 210, 205, 0.14), 0 18px 40px -26px rgba(0, 0, 0, 0.8);
+}
+:root[data-theme="dark"] .cta-visual img { box-shadow: none; border-radius: calc(var(--r-card) - 6px); }
+
+/* фінал → «Не знаєш…»: менший проміжок */
+.fin + .ask { padding-top: clamp(28px, 5svh, 56px); }
+.ask { padding-bottom: clamp(36px, 6svh, 64px); }
+@media (max-width: 760px) {
+  .fin + .ask { padding-top: 24px; }
+  .ask { padding-bottom: 32px; }
+}
+:root[data-theme="dark"] .cta-visual img.cta-img-light { filter: brightness(0.8) saturate(0.92); }
