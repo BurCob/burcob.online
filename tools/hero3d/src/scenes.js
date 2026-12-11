@@ -273,6 +273,99 @@ function heroExtras() {
     if (!live) return "static";
     return hero.classList.contains("is-solved") || hero.classList.contains("is-pulled") ? "sol" : "pain";
   };
+
+  // v14.4: у живому режимі картки світяться по черзі — одна за раз, щоразу в іншому вільному місці
+  const CYC = { first: 700, in: 1500, hold: 3400, out: 1300, gap: 450 };
+  let cycT = 0, cycIdx = -1, cycCur = null, recent = [];
+  const stopCycle = () => { clearTimeout(cycT); cycT = 0; };
+  function hideAll() {
+    cards.forEach((c) => { c.classList.remove("is-lit", "is-out"); c.style.display = "none"; });
+    cycCur = null;
+  }
+  // місце для однієї картки: випадкове, подалі від нещодавніх місць
+  function placeOne(c) {
+    const { hr, obs } = obstacles();
+    const mobile = hr.width < 981;
+    const W = hr.width, H = hr.height;
+    const hdr = document.querySelector(".site-header, header");
+    const top0 = Math.max(0, hdr ? hdr.getBoundingClientRect().bottom - hr.top : 0) + 10;
+    c.style.display = "";
+    c._rot = rnd(mobile ? -6 : -9, mobile ? 6 : 9);
+    c._base = mobile ? rnd(0.94, 1.02) : rnd(0.96, 1.1);
+    for (const f of [1, 0.92, 0.84, 0.76]) {
+      const sc = c._base * f;
+      c.style.setProperty("--rot", c._rot.toFixed(2) + "deg");
+      c.style.setProperty("--sc", sc.toFixed(3));
+      c.style.left = "0px"; c.style.top = "0px";
+      const w = c.offsetWidth * sc, h = c.offsetHeight * sc;
+      const an = Math.abs(c._rot) * Math.PI / 180;
+      const bw = w * Math.cos(an) + h * Math.sin(an), bh = w * Math.sin(an) + h * Math.cos(an);
+      const area = { l: 14, r: W - 14, t: top0, b: H - 12 };
+      const ok = (x, y) => {
+        const r = { l: x - bw / 2, t: y - bh / 2, r: x + bw / 2, b: y + bh / 2 };
+        if (r.l < area.l || r.r > area.r || r.t < area.t || r.b > area.b) return null;
+        if (obs.some((o) => hit(r, o, o.pad))) return null;
+        return r;
+      };
+      const cand = [];
+      const step = mobile ? 12 : 20;
+      for (let x = area.l + bw / 2; x <= area.r - bw / 2; x += step) for (let y = area.t + bh / 2; y <= area.b - bh / 2; y += step) cand.push([x + rnd(-step / 2, step / 2), y + rnd(-step / 2, step / 2)]);
+      for (let k = cand.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
+      const good = [];
+      for (const [x, y] of cand) { if (ok(x, y)) good.push([x, y]); if (good.length >= 80) break; }
+      if (!good.length) continue;
+      // «інше місце»: серед підхожих беремо те, що далі від попередніх (останні 3), з випадковістю
+      let best = null, bs = -Infinity;
+      for (const [x, y] of good) {
+        let dmin = 1e9;
+        for (const o of recent) dmin = Math.min(dmin, Math.hypot(o.x - x, o.y - y));
+        const score = (recent.length ? Math.min(dmin, 700) : 0) + rnd(0, 260);
+        if (score > bs) { bs = score; best = { x, y }; }
+      }
+      c._p = best; c._psc = sc;
+      c.style.left = (best.x - c.offsetWidth / 2).toFixed(1) + "px";
+      c.style.top = (best.y - c.offsetHeight / 2).toFixed(1) + "px";
+      recent.push(best); if (recent.length > 3) recent.shift();
+      return true;
+    }
+    c.style.display = "none";
+    return false;
+  }
+  // чи поточне місце ще вільне (птах/шнурок рухаються під час вступу)
+  function stillFree(c) {
+    if (!c || !c._p) return true;
+    const { obs } = obstacles();
+    const r = c.getBoundingClientRect(); const hr = hero.getBoundingClientRect();
+    const rr = { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top };
+    return !obs.some((o) => hit(rr, o, o.pad * 0.5));
+  }
+  function cycleStep() {
+    if (!layer || mode === "static" || !cards.length) return;
+    if (cycCur) { cycCur.classList.remove("is-lit"); cycCur.classList.add("is-out"); }
+    const prev = cycCur;
+    cycT = setTimeout(() => {
+      if (prev) { prev.classList.remove("is-out"); prev.style.display = "none"; }
+      let shown = false;
+      for (let k = 0; k < cards.length && !shown; k++) {
+        cycIdx = (cycIdx + 1) % cards.length;
+        shown = placeOne(cards[cycIdx]);
+      }
+      cycCur = shown ? cards[cycIdx] : null;
+      if (cycCur) { void cycCur.offsetWidth; cycCur.classList.add("is-lit"); }
+      cycT = setTimeout(cycleStep, shown ? CYC.in + CYC.hold : 1200);
+    }, prev ? CYC.out : 0);
+  }
+  function startCycle(delay) {
+    stopCycle(); hideAll();
+    layer.classList.add("is-placed", "is-cycle");
+    cycT = setTimeout(cycleStep, delay);
+  }
+  // поки картка світиться, стежимо, щоб вона не опинилась на птаху/шнурку
+  setInterval(() => {
+    if (!cycCur || !cycCur.classList.contains("is-lit")) return;
+    if (!stillFree(cycCur)) { if (placeOne(cycCur)) { cycCur.classList.remove("is-lit"); void cycCur.offsetWidth; cycCur.classList.add("is-lit"); } }
+  }, 600);
+
   let tries = 0;
   function sync(reshuffle) {
     if (!layer) return;
@@ -280,20 +373,24 @@ function heroExtras() {
     if (m !== mode) {
       const prev = mode;
       mode = m;
+      stopCycle();
       build(m === "pain" ? "pain" : "sol");
       layer.dataset.mode = m;
-      layout(true);
-      if (prev === "pain" && m === "sol") { layer.classList.remove("is-swap"); void layer.offsetWidth; layer.classList.add("is-swap"); }
-    } else layout(!!reshuffle);
+      layer.classList.remove("is-swap", "is-cycle");
+      cycIdx = -1; recent = [];
+      if (m === "static") { cards.forEach((c) => c.classList.remove("is-lit", "is-out")); layout(true); }
+      else startCycle(prev === "pain" && m === "sol" ? 500 : CYC.first);
+    } else if (m === "static") layout(!!reshuffle);
+    else if (cycCur && !stillFree(cycCur)) { if (!placeOne(cycCur)) cycCur.style.display = "none"; }
   }
-  // птах і шнурок зʼявляються не одразу — кілька повторних розкладок на старті
-  const settle = () => { tries = 0; const id = setInterval(() => { layout(false); if (++tries > 8) clearInterval(id); }, 700); };
+  // птах і шнурок зʼявляються не одразу — кілька повторних перевірок на старті
+  const settle = () => { tries = 0; const id = setInterval(() => { if (mode === "static") layout(false); else if (cycCur && cycCur.classList.contains("is-lit") && !stillFree(cycCur)) placeOne(cycCur); if (++tries > 8) clearInterval(id); }, 700); };
   sync(true);
   settle();
   let rt = 0;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { cards.forEach((c) => { c._p = null; }); layout(true); }, 150); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { cards.forEach((c) => { c._p = null; }); layout(true); });
-  window.addEventListener("load", () => setTimeout(() => layout(false), 400));
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (mode === "static") { cards.forEach((c) => { c._p = null; }); layout(true); } else if (cycCur) placeOne(cycCur); }, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mode === "static") { cards.forEach((c) => { c._p = null; }); layout(true); } else if (cycCur) placeOne(cycCur); });
+  window.addEventListener("load", () => setTimeout(() => { if (mode === "static") layout(false); }, 400));
   new MutationObserver(() => sync(false)).observe(hero, { attributes: true, attributeFilter: ["class"] });
   new MutationObserver(() => { mode = ""; sync(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   window.__k3dCards = { sync, layout, obstacles };
