@@ -1801,7 +1801,46 @@ cord.frustumCulled = false;
   gsap.ticker.add(tick);
   docEl.classList.add("k3d-ready");
   document.dispatchEvent(new CustomEvent("burcob:k3d-ready"));
-  window.__k3d = { LIFE, cordX: () => ((ropeAnchorX != null ? ropeAnchorX : leapGeom().x) / visW + 0.5) * W, FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
+  // v14.3: екранні рамки птаха й шнурка для розкладки карток «болів»
+  const heroBoxes = () => {
+    const W2 = window.innerWidth, H2 = window.innerHeight;
+    const out = { bird: null, cord: null };
+    try {
+      if (bird.root.visible) {
+        bird.root.updateMatrixWorld(true);
+        let mesh = null; bird.root.traverse((o) => { if (!mesh && o.isSkinnedMesh) mesh = o; });
+        if (mesh) {
+          mesh.computeBoundingBox();
+          const bb = mesh.boundingBox; const pts = [];
+          for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+            const v = new Vector3(x, y, z); mesh.applyBoneTransform(0, v); mesh.localToWorld(v); v.project(camera);
+            pts.push([(v.x + 1) / 2 * W2, (1 - v.y) / 2 * H2]);
+          }
+          // applyBoneTransform зі сталою вершиною неточний для скінінгу — беремо всі вершини з кроком
+          const pos = mesh.geometry.getAttribute("position");
+          let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          const v = new Vector3();
+          for (let i = 0; i < pos.count; i += 2) {
+            mesh.getVertexPosition(i, v); mesh.localToWorld(v); v.project(camera);
+            const sx = (v.x + 1) / 2 * W2, sy = (1 - v.y) / 2 * H2;
+            if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+          }
+          out.bird = [x0, y0, x1, y1];
+        }
+      }
+      if (cord.visible && rope.init) {
+        let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, y0 = Infinity;
+        for (let i = 0; i < RN; i++) {
+          const v = new Vector3(rope.x[i], rope.y[i], 0.4).project(camera);
+          const sx = (v.x + 1) / 2 * W2, sy = (1 - v.y) / 2 * H2;
+          x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+        }
+        out.cord = [x0 - 14, 0, x1 + 14, y1 + 30];
+      }
+    } catch (e) { /* noop */ }
+    return out;
+  };
+  window.__k3d = { heroBoxes, LIFE, cordX: () => ((ropeAnchorX != null ? ropeAnchorX : leapGeom().x) / visW + 0.5) * W, FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
 }
 
 boot().catch((err) => {

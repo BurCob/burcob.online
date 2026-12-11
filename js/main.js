@@ -332,8 +332,8 @@
   // v14: поява тексту послуг / «пиши нам» на скролі (GSAP); без анімації — усе видно одразу
   function initScenes() {
     var root = document.documentElement;
-    if (root.classList.contains("anim-off")) return;
-    if (!document.querySelector("[data-svc]")) return;
+    // v14.3: при вимкненій анімації scenes.js теж потрібен — для статичних карток рішень у hero
+    if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
     script.src = "/js/scenes.js?v=141";

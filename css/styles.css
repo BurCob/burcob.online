@@ -2883,3 +2883,270 @@ html.anim-off .k3d-notes-a li:not(:last-child)::after {
     display: none;
   }
 }
+
+/* ===================== v14.3: картки «болів» → рішень, розкидані по hero ===================== */
+html.js .k3d-notes { display: none !important; }
+
+.k3d-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.k3d-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  transform: rotate(var(--rot, 0deg)) scale(var(--sc, 1));
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.k3d-cards.is-placed .k3d-card { visibility: visible; }
+
+.k3d-card-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.62em 1em 0.66em 0.8em;
+  font-size: clamp(17px, 1.35vw, 25px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #2a1a12;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%),
+    url("/assets/k3d/paper.webp") 0 0 / 180px 180px,
+    #f6ecdc;
+  background-blend-mode: normal, multiply, normal;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  box-shadow: 0 14px 28px -14px rgba(60, 35, 20, 0.45);
+  filter: drop-shadow(0 10px 14px rgba(60, 35, 20, 0.18));
+}
+
+/* загнутий кутик паперу */
+.k3d-card-face::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(225deg, rgba(120, 80, 50, 0.28), rgba(255, 250, 240, 0.95) 60%);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+.k3d-card[style*="--v:1"] .k3d-card-face,
+.k3d-card[style*="--v: 1"] .k3d-card-face { background-color: #fbeee0; }
+.k3d-card-pain .k3d-card-face { border-left: 5px solid #c2542f; }
+.k3d-card-sol .k3d-card-face { border-left: 5px solid #1f7a73; }
+
+.k3d-card-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: #fff6ec;
+  background: #c2542f;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.k3d-card-check {
+  position: relative;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  background: #1f7a73;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.k3d-card-check::after {
+  content: "";
+  position: absolute;
+  left: 0.42em;
+  top: 0.26em;
+  width: 0.38em;
+  height: 0.7em;
+  border: solid #f4fffc;
+  border-width: 0 0.16em 0.16em 0;
+  transform: rotate(42deg);
+}
+
+/* темна тема */
+:root[data-theme="dark"] .k3d-card-face {
+  color: #fbeedd;
+  background:
+    linear-gradient(135deg, rgba(255, 220, 180, 0.08), rgba(0, 0, 0, 0) 45%),
+    url("/assets/k3d/paper.webp") 0 0 / 180px 180px,
+    #3a2c24;
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.7);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+}
+:root[data-theme="dark"] .k3d-card-face::after { background: linear-gradient(225deg, rgba(0, 0, 0, 0.45), rgba(110, 86, 66, 0.95) 60%); }
+:root[data-theme="dark"] .k3d-card-pain .k3d-card-face { border-left-color: #e5764e; }
+:root[data-theme="dark"] .k3d-card-sol .k3d-card-face { border-left-color: #4fb0a8; }
+:root[data-theme="dark"] .k3d-card-mark { background: #d9603a; }
+:root[data-theme="dark"] .k3d-card-check { background: #3f9a92; }
+
+/* поява: падає згори, розгортається як аркуш, з хитанням */
+html.js:not(.anim-off) .k3d-cards.is-placed .k3d-card {
+  animation: k3d-card-in 1.05s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation-delay: var(--d, 0.4s);
+}
+
+html.js:not(.anim-off) .k3d-cards.is-swap .k3d-card {
+  animation: k3d-card-flip 1s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation-delay: calc(var(--d, 0.4s) * 0.45 + 0.3s);
+}
+
+@keyframes k3d-card-in {
+  0% { opacity: 0; transform: translate(var(--dx, 0px), -140px) rotate(calc(var(--rot, 0deg) - 22deg)) scale(calc(var(--sc, 1) * 0.6)) rotateX(70deg); }
+  55% { opacity: 1; transform: translate(0, 10px) rotate(calc(var(--rot, 0deg) + 4deg)) scale(calc(var(--sc, 1) * 1.04)); }
+  78% { transform: translate(0, -4px) rotate(calc(var(--rot, 0deg) - 2deg)) scale(var(--sc, 1)); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(var(--rot, 0deg)) scale(var(--sc, 1)); }
+}
+
+@keyframes k3d-card-flip {
+  0% { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(var(--sc, 1)) rotateY(90deg) translate(var(--dx, 0px), 30px); }
+  60% { opacity: 1; transform: rotate(calc(var(--rot, 0deg) - 3deg)) scale(calc(var(--sc, 1) * 1.06)) rotateY(-12deg); }
+  100% { opacity: 1; transform: rotate(var(--rot, 0deg)) scale(var(--sc, 1)) rotateY(0); }
+}
+
+/* без анімації: статичні картки рішень, видимі */
+html.anim-off .k3d-card,
+html:not(.js) .k3d-card { opacity: 1; }
+
+@media (max-width: 980px) {
+  .k3d-card-face {
+    font-size: 14px;
+    padding: 0.5em 0.75em 0.52em 0.6em;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .k3d-card-face::after { width: 12px; height: 12px; }
+}
+
+/* ===================== v14.3: фонові паперові орігамі-форми ===================== */
+.k3d-shards i {
+  background: none;
+  clip-path: none;
+  opacity: 1;
+  width: var(--s);
+  height: var(--s);
+  transform: translate3d(calc(var(--mx) * var(--d, 12px) * var(--z, 1)), calc(var(--my) * var(--d, 12px) * var(--z, 1)), 0);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.k3d-shards i b { position: absolute; inset: 0; display: block; }
+.k3d-shards i .f1 { background: linear-gradient(140deg, rgba(255, 252, 246, 0.95), rgba(232, 206, 172, 0.85)); }
+.k3d-shards i .f2 { background: linear-gradient(200deg, rgba(222, 184, 140, 0.9), rgba(196, 150, 104, 0.8)); }
+.k3d-shards i .f3 { background: linear-gradient(20deg, rgba(66, 140, 134, 0.55), rgba(31, 111, 107, 0.4)); }
+.k3d-shards i .f4 { background: linear-gradient(160deg, rgba(214, 120, 82, 0.55), rgba(194, 92, 58, 0.45)); }
+
+/* складений квадрат */
+.sh-sq .f1 { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+.sh-sq .f2 { clip-path: polygon(0 0, 100% 0, 0 100%); opacity: 0.8; }
+.sh-sq .f3 { clip-path: polygon(100% 0, 100% 100%, 0 100%); opacity: 0.55; }
+/* ромб */
+.sh-rh .f1 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.sh-rh .f2 { clip-path: polygon(50% 0, 50% 100%, 0 50%); opacity: 0.75; }
+/* пір'їнка */
+.sh-fe { height: calc(var(--s) * 1.6) !important; }
+.sh-fe .f1 { clip-path: polygon(50% 0, 88% 30%, 80% 78%, 50% 100%, 20% 78%, 12% 30%); }
+.sh-fe .f2 { clip-path: polygon(50% 0, 50% 100%, 20% 78%, 12% 30%); background: linear-gradient(180deg, rgba(206, 160, 112, 0.9), rgba(170, 122, 80, 0.8)); }
+.sh-fe .f3 { inset: 8% 49% 6% 49%; background: rgba(90, 58, 36, 0.45); }
+/* літачок */
+.sh-pl .f1 { clip-path: polygon(0 45%, 100% 0, 62% 100%); }
+.sh-pl .f2 { clip-path: polygon(0 45%, 62% 100%, 56% 62%); }
+.sh-pl .f3 { clip-path: polygon(56% 62%, 62% 100%, 70% 66%); opacity: 0.8; }
+/* журавлик */
+.sh-cr .f1 { clip-path: polygon(5% 60%, 50% 35%, 95% 55%, 55% 70%); }
+.sh-cr .f2 { clip-path: polygon(50% 35%, 62% 0, 70% 30%, 95% 55%); }
+.sh-cr .f3 { clip-path: polygon(5% 60%, 0 30%, 30% 50%, 50% 35%); opacity: 0.8; }
+.sh-cr .f4 { clip-path: polygon(50% 35%, 55% 70%, 42% 92%, 40% 60%); }
+/* трикутник зі згином */
+.sh-tri .f1 { clip-path: polygon(8% 12%, 96% 30%, 42% 94%); }
+.sh-tri .f2 { clip-path: polygon(8% 12%, 60% 50%, 42% 94%); opacity: 0.7; }
+
+.k3d-shards i { filter: drop-shadow(0 6px 8px rgba(80, 50, 30, 0.14)); }
+:root[data-theme="dark"] .k3d-shards i .f1 { background: linear-gradient(140deg, rgba(214, 180, 140, 0.42), rgba(150, 112, 78, 0.36)); }
+:root[data-theme="dark"] .k3d-shards i .f2 { background: linear-gradient(200deg, rgba(150, 110, 76, 0.42), rgba(110, 78, 54, 0.36)); }
+:root[data-theme="dark"] .k3d-shards i .f3 { background: linear-gradient(20deg, rgba(79, 176, 168, 0.36), rgba(50, 130, 124, 0.3)); }
+:root[data-theme="dark"] .k3d-shards i .f4 { background: linear-gradient(160deg, rgba(214, 120, 82, 0.4), rgba(170, 80, 50, 0.32)); }
+:root[data-theme="dark"] .k3d-shards i { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+
+/* розмір, місце, глибина */
+.k3d-shards i:nth-child(1) { left: 55%; top: 10%; --s: 120px; --d: 26px; --z: 1.2; }
+.k3d-shards i:nth-child(2) { left: 88%; top: 22%; --s: 64px; --d: -18px; --z: 0.8; }
+.k3d-shards i:nth-child(3) { left: 45%; top: 44%; --s: 70px; --d: 34px; --z: 1.4; }
+.k3d-shards i:nth-child(4) { left: 6%; top: 60%; --s: 96px; --d: -24px; --z: 1; }
+.k3d-shards i:nth-child(5) { left: 72%; top: 6%; --s: 58px; --d: 14px; --z: 0.6; }
+.k3d-shards i:nth-child(6) { left: 30%; top: 20%; --s: 84px; --d: -30px; --z: 1.3; }
+.k3d-shards i:nth-child(7) { left: 92%; top: 64%; --s: 50px; --d: 20px; --z: 0.9; }
+.k3d-shards i:nth-child(8) { left: 14%; top: 14%; --s: 46px; --d: 12px; --z: 0.5; }
+.k3d-shards i:nth-child(9) { left: 62%; top: 70%; --s: 54px; --d: -14px; --z: 0.7; }
+
+html.js:not(.anim-off) .k3d-shards i { animation: k3d-origami-drift 34s ease-in-out infinite alternate; }
+html.js:not(.anim-off) .k3d-shards i:nth-child(3n) { animation-duration: 46s; animation-direction: alternate-reverse; }
+html.js:not(.anim-off) .k3d-shards i:nth-child(3n + 1) { animation-duration: 40s; animation-delay: -12s; }
+@keyframes k3d-origami-drift {
+  0% { translate: 0 0; rotate: -6deg; }
+  50% { translate: 22px -30px; rotate: 8deg; }
+  100% { translate: -18px 24px; rotate: -3deg; }
+}
+
+@media (max-width: 980px) {
+  .k3d-shards i:nth-child(n + 6) { display: none; }
+  .k3d-shards i { scale: 0.7; }
+}
+@media (max-width: 700px) {
+  .k3d-shards i:nth-child(n + 5) { display: none; }
+}
+.k3d-shards i:nth-child(n) { clip-path: none; }
+
+/* v14.3b: фон помітніший — 15 орігамі-форм, більший контраст граней, глибина, повільне обертання */
+.k3d-shards i .f1 { background: linear-gradient(140deg, #fffdf8, #ecd3ae); }
+.k3d-shards i .f2 { background: linear-gradient(200deg, #dcbb8f, #c09568); }
+.k3d-shards i .f3 { background: linear-gradient(20deg, rgba(52, 134, 128, 0.85), rgba(24, 100, 96, 0.8)); }
+.k3d-shards i .f4 { background: linear-gradient(160deg, rgba(214, 112, 72, 0.85), rgba(184, 82, 48, 0.8)); }
+.sh-sq .f2 { opacity: 0.9; }
+.sh-sq .f3 { opacity: 0.75; }
+.k3d-shards i { filter: drop-shadow(0 8px 10px rgba(80, 50, 30, 0.22)); opacity: calc(0.62 + 0.3 * var(--z, 1)); }
+:root[data-theme="dark"] .k3d-shards i .f1 { background: linear-gradient(140deg, #c9a47a, #9c7650); }
+:root[data-theme="dark"] .k3d-shards i .f2 { background: linear-gradient(200deg, #8e6846, #6a4a30); }
+:root[data-theme="dark"] .k3d-shards i .f3 { background: linear-gradient(20deg, rgba(79, 176, 168, 0.7), rgba(50, 130, 124, 0.6)); }
+:root[data-theme="dark"] .k3d-shards i .f4 { background: linear-gradient(160deg, rgba(214, 120, 82, 0.7), rgba(170, 80, 50, 0.6)); }
+:root[data-theme="dark"] .k3d-shards i { filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45)); opacity: calc(0.5 + 0.28 * var(--z, 1)); }
+.k3d-shards i { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.k3d-shards i:nth-child(10) { left: 80%; top: 44%; --s: 62px; --d: -36px; --z: 1.5; }
+.k3d-shards i:nth-child(11) { left: 3%; top: 34%; --s: 90px; --d: 28px; --z: 1.1; }
+.k3d-shards i:nth-child(12) { left: 50%; top: 66%; --s: 44px; --d: -20px; --z: 0.8; }
+.k3d-shards i:nth-child(13) { left: 95%; top: 8%; --s: 54px; --d: 22px; --z: 0.9; }
+.k3d-shards i:nth-child(14) { left: 20%; top: 82%; --s: 66px; --d: -26px; --z: 1.2; }
+.k3d-shards i:nth-child(15) { left: 38%; top: 6%; --s: 40px; --d: 16px; --z: 0.6; }
+.k3d-shards i:nth-child(1) { --s: 140px; }
+.k3d-shards i:nth-child(6) { left: 33%; top: 16%; }
+html.js:not(.anim-off) .k3d-shards i { animation: k3d-origami-drift2 30s ease-in-out infinite alternate; }
+html.js:not(.anim-off) .k3d-shards i:nth-child(3n) { animation-duration: 42s; animation-direction: alternate-reverse; }
+html.js:not(.anim-off) .k3d-shards i:nth-child(3n + 1) { animation-duration: 36s; animation-delay: -14s; }
+html.js:not(.anim-off) .k3d-shards i:nth-child(4n + 2) { animation-duration: 48s; animation-delay: -22s; }
+@keyframes k3d-origami-drift2 {
+  0% { translate: 0 0; rotate: -14deg; }
+  50% { translate: 30px -40px; rotate: 16deg; }
+  100% { translate: -26px 32px; rotate: -6deg; }
+}
+@media (max-width: 980px) {
+  .k3d-shards i:nth-child(n + 6) { display: none; }
+  .k3d-shards i:nth-child(11) { display: block; }
+  .k3d-shards i { scale: 0.7; }
+}
+@media (max-width: 700px) {
+  .k3d-shards i:nth-child(n + 5) { display: none; }
+  .k3d-shards i:nth-child(11) { display: none; }
+}
