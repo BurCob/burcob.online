@@ -4119,3 +4119,40 @@ body { background: transparent; }
   .cta-path li b { margin-bottom: 2px; }
   .cform { padding: 16px 14px; gap: 12px; }
 }
+
+/* =====================================================================
+   v15.3: реальний Android — стабільні висоти (рядок адреси), коротший шлях до фіналу
+   ===================================================================== */
+/* канвас 3D — висотою 100svh, зверху; рядок адреси Chrome його не розтягує */
+.k3d-canvas {
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+/* фон історії — найбільша висота екрана, щоб не перемасштабовувався при появі/зникненні рядка адреси */
+.bg-story { bottom: auto; height: 100vh; height: 100lvh; }
+@media (max-width: 760px), (pointer: coarse) {
+  /* на телефоні без розмиття й масштабу на скролі — лише прозорість (дешево для GPU) */
+  .bg-far, .bg-roof { filter: none; transform: none; will-change: opacity; }
+}
+
+/* коротший шлях до фінального «burcob» на мобільному */
+@media (max-width: 760px) {
+  .svc-head { padding: 40px 0 20px; }
+  .svc-item { gap: 14px; padding: 22px 0; }
+  .svc-art img { max-height: 28svh; width: auto; max-width: 100%; }
+  .svc-copy { gap: 10px; }
+  .svc-copy h3 { font-size: clamp(26px, 7.4vw, 32px); }
+  .svc-text { font-size: 16px; line-height: 1.5; }
+}
+@media (max-width: 650px) {
+  .k3d-live .fin { height: 150svh; }
+}
+/* старий постер фіналу знято з десктопної сцени й на телефоні не збігається з літерами — ховаємо */
+@media (max-width: 700px) {
+  .fin-poster { display: none; }
+}

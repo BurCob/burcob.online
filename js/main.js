@@ -230,6 +230,8 @@
     var copy = hero.querySelector(".k3d-sub");
     if (copy && window.innerWidth < 700) topLimit = Math.max(topLimit, copy.getBoundingClientRect().bottom - hr.top + 16);
     var h = Math.max(110, Math.min(520, (topY - topLimit) / fy));
+    // v15.3: на телефоні постер-птах — пропорційний напису й сидить НАД «b», не закриваючи її
+    if (window.innerWidth < 700) h = Math.min(h, Math.max(90, fs * 1.55));
     var w = h * ratio;
     var right = hr.width - 8;
     if (stemX + (1 - fx) * w > right) { w = (right - stemX) / (1 - fx); h = w / ratio; }
@@ -336,7 +338,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=147";
+    script.src = "/js/scenes.js?v=153";
     document.head.appendChild(script);
   }
 
@@ -355,12 +357,13 @@
     }
     var lose = gl.getExtension && gl.getExtension("WEBGL_lose_context");
     if (lose) lose.loseContext();
-    var failsafe = window.setTimeout(giveUp, 9000);
+    // v15.3: на мобільному холодне завантаження 3D (≈1 МБ) часто довше за 9 с — чекаємо довше
+    var failsafe = window.setTimeout(giveUp, window.innerWidth < 700 || (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 22000 : 12000);
     document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=149";
+    script.src = "/js/hero3d.js?v=153";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -385,9 +388,18 @@
   var smooth = function (v) { v = clamp01(v); return v * v * (3 - 2 * v); };
   var ticking = false;
   var roofLoaded = false;
+  // v15.3: висота «екрана» — 100svh, а не innerHeight (рядок адреси Chrome не смикає фон)
+  var probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  var vhCache = 0, vhW = -1;
+  function stableVh() {
+    if (vhW !== window.innerWidth || !vhCache) { vhW = window.innerWidth; vhCache = probe.offsetHeight || window.innerHeight; }
+    return vhCache;
+  }
   function update() {
     ticking = false;
-    var vh = window.innerHeight;
+    var vh = stableVh();
     var y = window.scrollY || window.pageYOffset;
     var hr = hero.getBoundingClientRect();
     var heroBottom = hr.bottom + y;

@@ -308,10 +308,12 @@ async function boot() {
   function setDpr(d) {
     perf.dpr = d;
     renderer.setPixelRatio(d);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    if (composer) composer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setSize(W, H, false);
+    if (composer) composer.setSize(W, H, false);
   }
   let perfCool = 0;
+  // v15.3: на телефонах (DPR 2.6–3) нижче 1.25 птах стає «милом» — тримаємо мінімум
+  const dprFloor = () => Math.min(window.devicePixelRatio || 1, isMobileDev ? 1.25 : 1);
   function perfSample(dtMs) {
     if (capture || dtMs <= 0 || dtMs > 250) return;
     perf.ft += (dtMs - perf.ft) * 0.05;
@@ -319,7 +321,7 @@ async function boot() {
     if (--perfCool > 0) return;
     if (perf.ft > 24) {
       // повільно: спершу знижуємо DPR, потім вимикаємо постобробку
-      if (perf.dpr > 1.01) setDpr(Math.max(1, perf.dpr - 0.25));
+      if (perf.dpr > dprFloor() + 0.01) setDpr(Math.max(dprFloor(), perf.dpr - 0.25));
       else if (fxOn) { fxOn = false; perf.fx = false; renderer.setPixelRatio(perf.dpr); }
       perfCool = 45;
     } else if (perf.ft < 12.5 && perf.dpr < perf.dprMax - 0.01) {
@@ -610,6 +612,10 @@ cord.frustumCulled = false;
   }
 
   // ---------- геометрія екрана ----------
+  const svhProbe = document.createElement("div");
+  svhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+  body.appendChild(svhProbe);
+  const svhPx = () => svhProbe.offsetHeight || window.innerHeight;
   let W = 1, H = 1, visH = 1, visW = 1, mobile = false, birdScale = 1, storyScale = 1, propScale = 1;
   const M = { perchX: 0, perchY: 0, heroTop: 0, heroH: 1, stageLeft: 0, stageH: 0, tiles: [] };
   const wx = (px) => (px / W - 0.5) * visW;
@@ -678,9 +684,11 @@ cord.frustumCulled = false;
   }
   function measure() {
     W = window.innerWidth;
-    H = window.innerHeight;
+    // v15.3: висота канваса — 100svh (як у липких сцен), а не innerHeight: рядок адреси Chrome
+    // більше не міняє розмір канваса й масштаб птаха під час скролу
+    H = svhPx();
     mobile = W < 700;
-    perf.dprMax = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+    perf.dprMax = Math.min(window.devicePixelRatio || 1, mobile ? 2 : 1.75);
     if (!perf.t0) { perf.dpr = perf.dprMax; perf.t0 = 1; }
     perf.dpr = Math.min(perf.dpr, perf.dprMax);
     renderer.setPixelRatio(perf.dpr);
@@ -1335,7 +1343,11 @@ cord.frustumCulled = false;
   function scrollPose(s, now) {
     bag.visible = coins.visible = confetti.visible = false;
     bird.root.visible = true;
-    if (FIN.on && s > FIN.top - H * 1.05 && s < FIN.top + FIN.h + 20) return finPose(s, now);
+    if (FIN.on) {
+      // v15.3: межі фіналу — з живого DOM (лінива підвантажка картинок послуг зсуває сторінку після measure)
+      const fr = finEl.getBoundingClientRect();
+      if (fr.top < H * 1.05 && fr.bottom > -20) return finPose(s, now);
+    }
     if (FIN.on && FIN.fv !== 0) setFv(0);
     const ps0 = perchSpot(s);
     const px = ps0.x, py = ps0.y;
@@ -1537,12 +1549,13 @@ cord.frustumCulled = false;
     if (live && lastNow) {
       frames++;
       perfSample((now - lastNow) * 1000);
-      if (frames > 8 && frames <= 40) slowAcc += now - lastNow;
-      if (frames === 40 && !forced && slowAcc / 32 > 0.045) {
-        // спершу пробуємо без постобробки й з DPR 1, і лише потім — статичний постер
-        if (fxOn || perf.dpr > 1) {
-          fxOn = false; perf.fx = false; setDpr(1);
-          frames = 8; slowAcc = 0;
+      if (frames > 30 && frames <= 90) slowAcc += now - lastNow;
+      // v15.3: перші кадри (компіляція шейдерів, декодування) не рахуємо; на телефоні поріг м'якший —
+      // раніше справжній Android через стартові «гальма» здавався й показував статичний постер
+      if (frames === 90 && !forced && slowAcc / 60 > (isMobileDev ? 0.075 : 0.045)) {
+        if (fxOn || perf.dpr > dprFloor() + 0.01) {
+          fxOn = false; perf.fx = false; setDpr(dprFloor());
+          frames = 30; slowAcc = 0;
         } else {
           giveUp();
           return;
@@ -1804,7 +1817,15 @@ cord.frustumCulled = false;
   });
   watched.forEach((el) => io.observe(el));
 
-  window.addEventListener("resize", () => { measure(); });
+  // v15.3: на сенсорних пристроях зміна лише висоти (рядок адреси) — не привід перебудовувати сцену
+  let lastRW = window.innerWidth;
+  window.addEventListener("resize", () => {
+    const w = window.innerWidth;
+    if (isMobileDev && w === lastRW && Math.abs(svhPx() - H) < 1) return;
+    lastRW = w;
+    measure();
+  }, { passive: true });
+  ScrollTrigger.config({ ignoreMobileResize: true });
   ScrollTrigger.addEventListener("refresh", () => { measure(); });
   document.addEventListener("burcob:theme", () => { dirty = true; });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
