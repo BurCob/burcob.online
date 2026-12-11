@@ -83,14 +83,22 @@ for html, lang, canonical, title_part in (
     need(f'{ORIGIN}/"' in html and f'{ORIGIN}/en/"' in html, f"hreflang без обох URL {lang}")
     need(f'hreflang="x-default" href="{ORIGIN}/"' in html, f"x-default має вести на українську {lang}")
     need(f'hreflang="x-default" href="{ORIGIN}/en/"' not in html, f"x-default лишився англійським {lang}")
-    need("FAQPage" in html and html.count('class="faq-item"') == 6, f"немає шести питань FAQ {lang}")
-    need("kanban-doshka.webp" in html and "kanban-kartka.webp" in html, f"немає webp канбану {lang}")
-    need("kanban-doshka.jpg" not in html and "kanban-kartka.jpg" not in html, f"jpg канбану лишився {lang}")
-    need('href="#produkt"' in html, f"немає розділу продукту {lang}")
+    # v14.1: сторінка — hero → послуги → «пиши нам» → фінал → форма; старі блоки (умови, переваги, «окремі послуги»,
+    # чому так, процес, роботи, стек, FAQ) прибрані разом із якорями й JSON-LD FAQPage
+    order = [html.find(m) for m in ('id="hero"', 'id="poslugy"', 'id="fin"', 'id="pyshy"', 'id="zayavka"', "</main>")]
+    need(all(o >= 0 for o in order) and order == sorted(order), f"порядок секцій порушено {lang}")
+    need(html.count('class="svc-item') == 6 and html.count('class="btn btn-ghost svc-btn"') == 6, f"має бути 6 екранів послуг із кнопкою {lang}")
+    need("finale-poster.webp" in html, f"немає постера фіналу {lang}")
+    need(len(re.findall(r"<section[\s>]", html)) == 5, f"зайві секції на сторінці {lang}")
+    for gone in ('id="produkt"', 'id="faq"', 'id="proces"', 'id="chomu"', 'id="stek"', 'id="zvyazka"', 'id="umovy"', 'class="pledges"', 'class="strip"', "FAQPage", 'class="faq-item"', "kanban"):
+        need(gone not in html, f"прибраний блок лишився ({gone}) {lang}")
+    for anchor in re.findall(r'href="#([^"]+)"', html):
+        need(f'id="{anchor}"' in html, f"якір #{anchor} веде в нікуди {lang}")
     need("noindex" not in html.lower(), f"noindex на сторінці {lang}")
-    need("https://t.me/tony_kobs" in html and "https://t.me/Groteskzp" in html, f"немає обох Telegram {lang}")
+    need("https://t.me/tony_kobs" in html and "Groteskzp" not in html, f"має бути один Telegram (tony_kobs) {lang}")
+    need("mailto:admin@burcob.online" in html and "Telegram · " not in html, f"немає пошти або лишилась підпис Telegram · ім’я {lang}")
+    need("data-contact-form" in html and 'action="/api/contact"' in html and "company_website" in html, f"немає форми заявки або honeypot {lang}")
     need("https://github.com/BurCob" in html, f"немає GitHub організації {lang}")
-    need("https://kanban.burcob.online" in html, f"немає посилання на канбан {lang}")
     need("https://brief.burcob.online" in html, f"немає брифу {lang}")
     need("50%" in html, f"немає передоплати 50% {lang}")
     need('rel="manifest"' in html, f"немає manifest {lang}")
@@ -113,7 +121,8 @@ need("IntersectionObserver" in main_js and "initReveal" in main_js, "немає 
 need(":focus-visible" in styles and "scroll-behavior: smooth" in styles, "немає фокуса або плавного скролу")
 need(index.count("<h1") == 1 and english.count("<h1") == 1, "зайвий h1")
 need("noindex" not in page_404.lower(), "noindex на 404")
-need("https://t.me/tony_kobs" in page_404 and "https://t.me/Groteskzp" in page_404, "404 без Telegram")
+need("https://t.me/tony_kobs" in page_404 and "Groteskzp" not in page_404 and "mailto:admin@burcob.online" in page_404, "404: один Telegram і пошта")
+need("SMTP_PASS" in (ROOT / "api/contact.js").read_text(encoding="utf-8") and not re.search(r"SMTP_PASS\s*[:=]\s*[\"'][^\"']+[\"']", (ROOT / "api/contact.js").read_text(encoding="utf-8")), "api/contact.js: пароль має бути лише зі змінних середовища")
 
 for banned in (
     "₴",
@@ -154,16 +163,15 @@ for banned in (
     "hour",
 ):
     need(banned not in index and banned not in english, f"лишилась ціна або години: {banned}")
-need("14 днів" in index and "14 days" in english, "немає гарантії 14 днів")
 need("пропозицію з етапами та бюджетом" in index, "немає нейтральної фрази про пропозицію")
 
 for stale in ("400&nbsp;₴/год", "400&nbsp;₴/hour", "400 ₴/год", "від 5&nbsp;000", "from 5&nbsp;000", "від 9&nbsp;000", "from 9&nbsp;000", "Студія випускників GoIT", "A studio of GoIT graduates"):
     need(stale not in index and stale not in english, f"застарілий фрагмент лишився: {stale}")
 
-need(">Продукт<" in index and ">Product<" in english, "навігація не перейменована на Продукт")
+# v11: меню з шапки прибрано на прохання власника (якорі секцій лишились); якщо меню є — пункт «Продукт»
+need(all('id="site-nav"' not in page or label in page for page, label in ((index, ">Продукт<"), (english, ">Product<"))), "навігація не перейменована на Продукт")
+need('data-anim-toggle' in index and 'data-anim-toggle' in english, "немає тумблера анімації в шапці")
 need(">Кейс<" not in index and ">Case<" not in english, "пункт навігації Кейс лишився")
-need("Кейси додаємо лише за згодою замовника" in index, "немає фрази про згоду на кейси")
-need("We add case studies only with the client’s consent." in english, "немає англійської фрази про згоду на кейси")
 need("GoIT" not in index and "GoIT" not in english, "згадка GoIT лишилась після видалення команди")
 need("BurCob — орігамі-птах кобчик" in index, "немає alt героя")
 need('src="/assets/logo.webp" alt=""' in index and 'src="/assets/logo.webp" alt=""' in english, "логотип у шапці має бути декоративним")
@@ -232,8 +240,6 @@ for asset in (
     "assets/favicon-32.png",
     "assets/apple-touch-icon.png",
     "assets/icon-512.png",
-    "assets/kanban-doshka.webp",
-    "assets/kanban-kartka.webp",
     "favicon.ico",
     ".nojekyll",
 ):

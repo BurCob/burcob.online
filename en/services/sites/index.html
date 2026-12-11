@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BurCob — Sites and front-end</title>
+  <meta name="description" content="A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.">
+  <meta name="author" content="BurCob">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#fbf5ec">
+  <link rel="canonical" href="https://www.burcob.online/en/services/sites/">
+  <link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/sites/">
+  <link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/sites/">
+  <link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/sites/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="uk_UA">
+  <meta property="og:site_name" content="BurCob">
+  <meta property="og:title" content="BurCob — Sites and front-end">
+  <meta property="og:description" content="A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.">
+  <meta property="og:url" content="https://www.burcob.online/en/services/sites/">
+  <meta property="og:image" content="https://www.burcob.online/assets/og-en.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BurCob — sites, bots and automation">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BurCob — Sites and front-end">
+  <meta name="twitter:description" content="A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.">
+  <meta name="twitter:image" content="https://www.burcob.online/assets/og-en.jpg">
+  <meta name="twitter:image:alt" content="BurCob — sites, bots and automation">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=158">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var stored = localStorage.getItem("burcob-theme");
+        var theme = stored === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#1a1411" : "#fbf5ec");
+      } catch (error) {}
+      try {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 2) || conn.saveData;
+        // v11: тумблер «анімація вимк.» (localStorage "burcob-anim"); без вибору — за reduced motion
+        var anim = null;
+        try { anim = localStorage.getItem("burcob-anim"); } catch (e) {}
+        if (anim === "off" || (anim !== "on" && reduce)) root.classList.add("anim-off");
+        else if ("WebGLRenderingContext" in window && !weak) root.classList.add("k3d-live");
+      } catch (error) {}
+      // v14.6: попередньо завантажуємо фонове фото міста активної теми
+      try {
+        var dk = document.documentElement.getAttribute("data-theme") === "dark";
+        var small = window.innerWidth < 760;
+        var pl = document.createElement("link");
+        pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
+        document.head.appendChild(pl);
+      } catch (error) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": "https://www.burcob.online/#organization",
+        "name": "BurCob",
+        "url": "https://www.burcob.online/en/",
+        "logo": "https://www.burcob.online/assets/logo.webp",
+        "image": "https://www.burcob.online/assets/og-en.jpg",
+        "description": "BurCob studio: landing pages, sites, admin panels, integrations, ERP and SaaS. Scope is named in a proposal after we talk.",
+        "knowsLanguage": ["uk", "en"],
+        "areaServed": "UA",
+        "sameAs": ["https://github.com/BurCob"],
+        "email": "admin@burcob.online",
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "admin@burcob.online",
+            "url": "https://t.me/tony_kobs",
+            "availableLanguage": ["Ukrainian", "English"]
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "BurCob services",
+          "itemListElement": [
+            {"@type": "Service", "name": "Sites and front-end", "description": "A landing page, corporate site or shop. Scope is in the proposal after we talk."},
+            {"@type": "Service", "name": "Process automation", "description": "Forms, spreadsheets and notices. Scope is in the proposal after we talk."},
+            {"@type": "Service", "name": "Admin panels", "description": "A panel for a site that already exists. Scope is in the proposal after we talk."},
+            {"@type": "Service", "name": "Integrations", "description": "Payments, delivery, CRM, spreadsheets and Telegram bots. Scope is in the proposal after we talk."},
+            {"@type": "Service", "name": "ERP and internal accounting", "description": "Accounting shaped to the task. Scope is in the proposal after we talk."},
+            {"@type": "Service", "name": "SaaS and web services", "description": "A separate web service with a cabinet and roles. Scope is in the proposal after we talk."}
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body><div class="bg-story" aria-hidden="true"><span class="bg-far"></span><span class="bg-dim"></span><span class="bg-roof"></span><span class="bg-shade"></span></div>
+  <a class="skip" href="#zmist">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/">
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="brand-name">
+          <span class="wordmark">
+            <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+            <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+          </span>
+          <small>sites and services</small>
+        </span>
+      </a>
+      <button class="anim-toggle" type="button" data-anim-toggle aria-pressed="false"><span class="anim-switch" aria-hidden="true"></span><span class="anim-label">animation off</span></button>
+      <div class="header-tools" data-header-tools>
+        <nav class="lang-switch" aria-label="Language">
+          <a href="/services/sites/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
+          <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+        </nav>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch to dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="zmist" class="svc-page">
+    <div class="wrap">
+      <a class="svc-page-back" href="/en/#poslugy">← All services</a>
+      <div class="svc-page-grid">
+        <figure class="svc-art svc-page-art"><img src="/assets/origami/service-sites-teal.webp" srcset="/assets/origami/service-sites-teal-480.webp 480w, /assets/origami/service-sites-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
+        <div class="svc-copy">
+          <h1 class="svc-page-title">Sites and front-end</h1>
+          <p class="svc-text">A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.</p>
+          <p class="svc-tags">Landing · Site · Shop</p>
+          <div class="svc-page-cta">
+            <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
+            <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/en/">
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="wordmark">
+          <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="71" height="30">
+          <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="71" height="30">
+        </span>
+      </a>
+      <span>Sites, automation, internal services. Not a public offer.</span>
+      <span>© 2026 BurCob</span>
+      <div class="footer-tools" role="group" aria-label="Page settings">
+        <nav class="lang-switch footer-lang" aria-label="Language">
+              <a href="/services/sites/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
+              <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+            </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
+      </div>
+      <nav aria-label="Footer contacts">
+        <a href="mailto:admin@burcob.online">admin@burcob.online</a>
+        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://github.com/BurCob" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/js/main.js?v=158" defer></script>
+</body>
+</html>

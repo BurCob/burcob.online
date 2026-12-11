@@ -17,19 +17,28 @@
   initNav();
   initLangSwitch();
   initHeader();
+  initAnimToggle();
+  initPoster();
   initReveal();
-  initRotator();
-  initSlider();
   initSectionSpy();
+  initHero3d();
+  initScenes();
+
+  function themeButtons() {
+    return document.querySelectorAll("#theme-toggle, [data-theme-toggle]");
+  }
 
   function initTheme() {
-    var button = document.getElementById("theme-toggle");
-    if (!button) return;
-    button.addEventListener("click", function () {
-      var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("burcob-theme", next); } catch (error) {}
-      updateThemeLabel();
+    var buttons = themeButtons();
+    if (!buttons.length) return;
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("burcob-theme", next); } catch (error) {}
+        updateThemeLabel();
+        document.dispatchEvent(new CustomEvent("burcob:theme", { detail: next }));
+      });
     });
     updateThemeLabel();
     var media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -45,10 +54,10 @@
   }
 
   function updateThemeLabel() {
-    var button = document.getElementById("theme-toggle");
-    if (!button) return;
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
-    button.setAttribute("aria-label", dark ? t.themeToLight : t.themeToDark);
+    themeButtons().forEach(function (button) {
+      button.setAttribute("aria-label", dark ? t.themeToLight : t.themeToDark);
+    });
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", dark ? "#1a1411" : "#fbf5ec");
   }
@@ -149,9 +158,170 @@
     if (!header) return;
     var onScroll = function () {
       header.classList.toggle("is-stuck", window.scrollY > 8);
+      // v11: стрілка «гортай» у hero ховається, щойно почався скрол
+      if (window.scrollY > 10) document.documentElement.classList.add("has-scrolled");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  // v11: тумблер «анімація вимк.» у шапці; вибір — у localStorage ("burcob-anim"),
+  // без вибору — за prefers-reduced-motion (див. ранній скрипт у <head>)
+  function initAnimToggle() {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll("[data-anim-toggle]");
+    if (!buttons.length) return;
+    var sync = function () {
+      var off = root.classList.contains("anim-off");
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-pressed", off ? "true" : "false"); });
+    };
+    sync();
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener("click", function () {
+        var off = !root.classList.contains("anim-off");
+        try { localStorage.setItem("burcob-anim", off ? "off" : "on"); } catch (error) {}
+        if (off) {
+          root.classList.add("anim-off");
+          sync();
+          // живу сцену зупиняє hero3d.js (постер + фінальний текст)
+          document.dispatchEvent(new CustomEvent("burcob:anim-off"));
+          if (!root.classList.contains("k3d-ready")) {
+            root.classList.remove("k3d-live", "k3d-static");
+            root.classList.add("k3d-off");
+          }
+          placePoster();
+        } else {
+          root.classList.remove("anim-off");
+          sync();
+          location.reload();
+        }
+      });
+    });
+  }
+
+  // v11: постер без WebGL / з вимкненою анімацією — лапками точно на верхівці останньої «b»
+  function placePoster() {
+    var img = document.querySelector(".k3d-fallback");
+    var b = document.querySelector(".k3d-perch");
+    var hero = document.querySelector("[data-k3d]");
+    if (!img || !b || !hero) return;
+    var root = document.documentElement;
+    if ((root.classList.contains("k3d-live") || root.classList.contains("k3d-static")) && !root.classList.contains("k3d-off")) return;
+    var cs = getComputedStyle(b);
+    var fs = parseFloat(cs.fontSize);
+    var ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx || !fs) return;
+    ctx.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily;
+    var m = ctx.measureText("b");
+    var r = b.getBoundingClientRect();
+    var hr = hero.getBoundingClientRect();
+    var asc = m.fontBoundingBoxAscent || fs * 0.92;
+    var desc = m.fontBoundingBoxDescent || fs * 0.24;
+    var baseline = r.top + (r.height - (asc + desc)) / 2 + asc;
+    var ink = glyphInk(cs, fs);
+    var topY = baseline - (ink ? ink.asc : (m.actualBoundingBoxAscent || fs * 0.72)) - hr.top;
+    var stemX = (ink ? r.left + ink.stem : r.left + fs * 0.068) - hr.left;
+    var fx = parseFloat(img.getAttribute("data-feet-x")) || 0.5;
+    var fy = parseFloat(img.getAttribute("data-feet-y")) || 1;
+    var ratio = (img.naturalWidth || img.width) / (img.naturalHeight || img.height) || 1;
+    // висота: від низу шапки до верхівки «b», не ширше за простір праворуч від тексту
+    var hdr = document.querySelector(".site-header");
+    var topLimit = (hdr ? hdr.getBoundingClientRect().bottom - hr.top : 80) + 16;
+    var copy = hero.querySelector(".k3d-sub");
+    if (copy && window.innerWidth < 700) topLimit = Math.max(topLimit, copy.getBoundingClientRect().bottom - hr.top + 16);
+    var h = Math.max(110, Math.min(520, (topY - topLimit) / fy));
+    // v15.3: на телефоні постер-птах — пропорційний напису й сидить НАД «b», не закриваючи її
+    if (window.innerWidth < 700) h = Math.min(h, Math.max(90, fs * 1.55));
+    var w = h * ratio;
+    var right = hr.width - 8;
+    if (stemX + (1 - fx) * w > right) { w = (right - stemX) / (1 - fx); h = w / ratio; }
+    img.style.height = h.toFixed(1) + "px";
+    img.style.right = "auto";
+    img.style.bottom = "auto";
+    img.style.left = (stemX - fx * w).toFixed(1) + "px";
+    img.style.top = (topY - fy * h).toFixed(1) + "px";
+    placeCord2d(hero, img, stemX - fx * w, topY - fy * h, w, h);
+  }
+
+  // v15.4: шнурок і смик без 3D (3D не завантажилось / здалося): CSS-шнурок біля дзьоба постер-птаха.
+  // Дотик до шнурка чи hero, скрол або 2,5 с очікування — смик: болі змінюються на рішення, шнурок втягується.
+  var cord2dState = "";
+  function placeCord2d(hero, img, left, top, w, h) {
+    var root = document.documentElement;
+    if (!cord2dState) {
+      if (root.classList.contains("anim-off") || !root.classList.contains("k3d-off") || window.scrollY > 60 || hero.classList.contains("is-pulled")) { cord2dState = "no"; return; }
+      cord2dState = "on";
+      root.classList.add("cord2d");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "k3d-cord2d";
+      btn.setAttribute("aria-label", document.documentElement.lang === "en" ? "Pull the cord" : "Смикнути шнурок");
+      btn.innerHTML = '<span class="k3d-cord2d-line"></span><span class="k3d-cord2d-bead"></span>';
+      hero.appendChild(btn);
+      var pulled = false;
+      var pull = function () {
+        if (pulled) return;
+        pulled = true;
+        btn.classList.add("is-tug");
+        window.setTimeout(function () {
+          hero.classList.add("is-pulled", "is-solved");
+          window.setTimeout(function () { hero.classList.add("is-hl"); }, 700);
+          btn.classList.add("is-gone");
+        }, 520);
+      };
+      btn.addEventListener("click", function (e) { e.stopPropagation(); pull(); });
+      hero.addEventListener("click", function (e) { if (!(e.target.closest && e.target.closest("a, button, input, textarea, select, label"))) pull(); });
+      window.addEventListener("scroll", function () { if (window.scrollY > 10) pull(); }, { passive: true });
+      window.setTimeout(pull, 4200);
+    }
+    if (cord2dState !== "on") return;
+    var btn2 = hero.querySelector(".k3d-cord2d");
+    if (!btn2) return;
+    var hr = hero.getBoundingClientRect();
+    var floor = 0;
+    var els = hero.querySelectorAll(".k3d-sub, .k3d-tags, .k3d-list");
+    for (var i = 0; i < els.length; i++) floor = Math.max(floor, els[i].getBoundingClientRect().bottom - hr.top);
+    var x = left - 4;
+    var bottom = top + h * 0.4;
+    var t = floor + 10;
+    if (bottom - t < 36) t = bottom - 36;
+    btn2.style.left = (x - 12).toFixed(1) + "px";
+    btn2.style.top = t.toFixed(1) + "px";
+    btn2.style.height = Math.max(36, bottom - t).toFixed(1) + "px";
+  }
+
+  // верх і «ніжка» літери «b» за пікселями (canvas), як у hero3d.js
+  function glyphInk(cs, fs) {
+    try {
+      var S = Math.min(fs, 360), k = fs / S;
+      var c = document.createElement("canvas");
+      c.width = Math.ceil(S * 1.4); c.height = Math.ceil(S * 1.5);
+      var g = c.getContext("2d");
+      g.font = cs.fontWeight + " " + S + "px " + cs.fontFamily;
+      var ox = S * 0.2, base = S * 1.2;
+      g.fillText("b", ox, base);
+      var d = g.getImageData(0, 0, c.width, c.height).data, w = c.width, top = -1, x, y;
+      for (y = 0; y < c.height && top < 0; y++) for (x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 127) { top = y; break; }
+      if (top < 0) return null;
+      var row = Math.round(top + S * 0.1), x0 = -1, x1 = -1;
+      for (x = 0; x < w; x++) {
+        var on = d[(row * w + x) * 4 + 3] > 127;
+        if (on && x0 < 0) x0 = x;
+        if (!on && x0 >= 0) { x1 = x; break; }
+      }
+      return { asc: (base - top) * k, stem: ((x0 + x1) / 2 - ox) * k };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function initPoster() {
+    placePoster();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePoster);
+    window.addEventListener("resize", placePoster);
+    window.addEventListener("load", placePoster);
+    document.addEventListener("burcob:k3d-off", placePoster);
+    [600, 1500, 3000].forEach(function (t) { window.setTimeout(placePoster, t); });
   }
 
   function initReveal() {
@@ -176,10 +346,6 @@
       });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     nodes.forEach(function (node) {
-      node.querySelectorAll(".card, .why-grid > article, .tech-groups > article, .process-step").forEach(function (child, index) {
-        child.classList.add("reveal-child");
-        child.style.setProperty("--d", Math.min(index, 7) * 70 + "ms");
-      });
       observer.observe(node);
     });
     document.documentElement.classList.add("reveal-ready");
@@ -188,119 +354,6 @@
       if (block) show(block);
     });
     window.setTimeout(showAll, 2500);
-  }
-
-  function initRotator() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    document.querySelectorAll("[data-rotate]").forEach(function (el) {
-      var words = el.getAttribute("data-rotate").split("|").filter(Boolean);
-      if (words.length < 2) return;
-      var index = 0;
-      window.setInterval(function () {
-        el.classList.add("is-out");
-        window.setTimeout(function () {
-          index = (index + 1) % words.length;
-          el.textContent = words[index];
-          el.classList.remove("is-out");
-        }, 220);
-      }, 2400);
-    });
-  }
-
-  function initSlider() {
-    var root = document.querySelector("[data-slider]");
-    if (!root) return;
-    var viewport = root.querySelector(".case-viewport");
-    var track = root.querySelector(".case-track");
-    var slides = track ? Array.prototype.slice.call(track.children) : [];
-    var dotsWrap = root.querySelector("[data-slider-dots]");
-    var prev = root.querySelector("[data-slider-prev]");
-    var next = root.querySelector("[data-slider-next]");
-    if (!viewport || !track || slides.length < 2) return;
-    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var index = 0;
-    slides.forEach(function (slide) {
-      slide.querySelectorAll("img").forEach(function (img) {
-        var src = img.getAttribute("src");
-        if (!src) return;
-        img.loading = "eager";
-        var warm = new Image();
-        warm.src = src;
-      });
-    });
-    var timer = 0;
-    var startX = 0;
-    var dotLabel = dotsWrap ? (dotsWrap.getAttribute("data-dot-label") || "Slide") : "Slide";
-
-    slides.forEach(function (_, slideIndex) {
-      if (!dotsWrap) return;
-      var dot = document.createElement("button");
-      dot.type = "button";
-      dot.className = "slider-dot";
-      dot.setAttribute("aria-label", dotLabel + " " + (slideIndex + 1));
-      dot.addEventListener("click", function () { go(slideIndex, true); });
-      dotsWrap.appendChild(dot);
-    });
-
-    function paint() {
-      track.style.transform = "translateX(" + (-index * 100) + "%)";
-      slides.forEach(function (slide, slideIndex) {
-        var on = slideIndex === index;
-        slide.setAttribute("aria-hidden", on ? "false" : "true");
-        if ("inert" in slide) slide.inert = !on;
-      });
-      if (!dotsWrap) return;
-      Array.prototype.forEach.call(dotsWrap.children, function (dot, dotIndex) {
-        if (dotIndex === index) dot.setAttribute("aria-current", "true");
-        else dot.removeAttribute("aria-current");
-      });
-    }
-
-    function go(nextIndex, user) {
-      index = (nextIndex + slides.length) % slides.length;
-      paint();
-      if (user) restart();
-    }
-
-    function stop() {
-      if (timer) window.clearInterval(timer);
-      timer = 0;
-    }
-
-    function restart() {
-      stop();
-      if (reduced || document.hidden) return;
-      timer = window.setInterval(function () { go(index + 1, false); }, 6800);
-    }
-
-    if (prev) prev.addEventListener("click", function () { go(index - 1, true); });
-    if (next) next.addEventListener("click", function () { go(index + 1, true); });
-    viewport.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowRight") { event.preventDefault(); go(index + 1, true); }
-      if (event.key === "ArrowLeft") { event.preventDefault(); go(index - 1, true); }
-    });
-    viewport.addEventListener("touchstart", function (event) {
-      startX = event.touches[0].clientX;
-      stop();
-    }, { passive: true });
-    viewport.addEventListener("touchend", function (event) {
-      var delta = event.changedTouches[0].clientX - startX;
-      if (delta < -48) go(index + 1, true);
-      else if (delta > 48) go(index - 1, true);
-      else restart();
-    }, { passive: true });
-    root.addEventListener("mouseenter", stop);
-    root.addEventListener("mouseleave", restart);
-    root.addEventListener("focusin", stop);
-    root.addEventListener("focusout", function (event) {
-      if (!root.contains(event.relatedTarget)) restart();
-    });
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) stop();
-      else restart();
-    });
-    paint();
-    restart();
   }
 
   function initSectionSpy() {
@@ -326,4 +379,107 @@
     pairs.forEach(function (pair) { observer.observe(pair.section); });
   }
 
+
+  // v14: поява тексту послуг / «пиши нам» на скролі (GSAP); без анімації — усе видно одразу
+  function initScenes() {
+    var root = document.documentElement;
+    // v14.3: при вимкненій анімації scenes.js теж потрібен — для статичних карток рішень у hero
+    if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
+    var script = document.createElement("script");
+    script.type = "module";
+    script.src = "/js/scenes.js?v=158";
+    document.head.appendChild(script);
+  }
+
+  function initHero3d() {
+    var root = document.documentElement;
+    var stage = document.querySelector("[data-k3d]");
+    if (!stage) return;
+    var live = root.classList.contains("k3d-live") || root.classList.contains("k3d-static");
+    if (!live) return;
+    var probe = document.createElement("canvas");
+    var gl = null;
+    try { gl = probe.getContext("webgl2") || probe.getContext("webgl"); } catch (error) {}
+    if (!gl) {
+      giveUp();
+      return;
+    }
+    var lose = gl.getExtension && gl.getExtension("WEBGL_lose_context");
+    if (lose) lose.loseContext();
+    // v15.3: на мобільному холодне завантаження 3D (≈1 МБ) часто довше за 9 с — чекаємо довше
+    var failsafe = window.setTimeout(giveUp, window.innerWidth < 700 || (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 22000 : 12000);
+    document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
+    document.addEventListener("burcob:k3d-error", giveUp, { once: true });
+    var script = document.createElement("script");
+    script.type = "module";
+    script.src = "/js/hero3d.js?v=158";
+    script.onerror = giveUp;
+    document.head.appendChild(script);
+
+    function giveUp() {
+      if (root.classList.contains("k3d-ready")) return;
+      root.classList.remove("k3d-live", "k3d-static");
+      root.classList.add("k3d-off");
+      placePoster();
+    }
+  }
+})();
+
+// v14.8: фонова історія — далеке місто (hero) → затемнене й розмите місто (послуги) → тераса на даху (фінал)
+(function () {
+  var bg = document.querySelector(".bg-story");
+  var hero = document.querySelector("[data-k3d]");
+  if (!bg || !hero) return;
+  var root = document.documentElement;
+  var ask = document.querySelector(".ask");
+  var fin = document.querySelector(".fin");
+  var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var smooth = function (v) { v = clamp01(v); return v * v * (3 - 2 * v); };
+  var ticking = false;
+  var roofLoaded = false;
+  // v15.3: висота «екрана» — 100svh, а не innerHeight (рядок адреси Chrome не смикає фон)
+  var probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  var vhCache = 0, vhW = -1;
+  function stableVh() {
+    if (vhW !== window.innerWidth || !vhCache) { vhW = window.innerWidth; vhCache = probe.offsetHeight || window.innerHeight; }
+    return vhCache;
+  }
+  function update() {
+    ticking = false;
+    var vh = stableVh();
+    var y = window.scrollY || window.pageYOffset;
+    var hr = hero.getBoundingClientRect();
+    var heroBottom = hr.bottom + y;
+    // далеке місто проявляється, коли hero йде вгору
+    var farO = smooth((y - (heroBottom - vh) + vh * 0.1) / (vh * 0.8));
+    if (y <= 2) farO = 0;
+    var svcP = clamp01((y - heroBottom + vh) / Math.max(1, (fin ? fin.getBoundingClientRect().top + y : heroBottom + vh * 3) - heroBottom));
+    var still = root.classList.contains("anim-off") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var farS = still ? 1 : 1 + 0.1 * svcP;
+    // v15.1: перехід на терасу — починається наприкінці послуг і завершується до появи фіналу
+    var roofO = 0, roofS = 1.14;
+    if (fin) {
+      var finTop = fin.getBoundingClientRect().top + y;
+      var start = finTop - vh * 1.7;
+      var end = finTop - vh * 0.1;
+      var p = smooth((y - start) / Math.max(1, end - start));
+      roofO = p;
+      roofS = still ? 1 : 1.14 - 0.14 * p;
+      if (!roofLoaded && y + vh > start - vh * 0.5) { roofLoaded = true; bg.classList.add("is-roof"); }
+    }
+    var dimO = 0.62 * smooth(svcP * 1.4) * (1 - roofO);
+    root.style.setProperty("--bg-far-o", farO.toFixed(3));
+    root.style.setProperty("--bg-far-s", farS.toFixed(4));
+    root.style.setProperty("--bg-dim-o", dimO.toFixed(3));
+    root.style.setProperty("--bg-roof-o", roofO.toFixed(3));
+    root.style.setProperty("--bg-roof-s", roofS.toFixed(4));
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  window.addEventListener("load", onScroll);
+  document.addEventListener("burcob:theme", onScroll);
+  update();
 })();

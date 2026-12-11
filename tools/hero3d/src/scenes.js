@@ -1,0 +1,329 @@
+// v14: поява тексту послуг і екрана «пиши нам» на скролі (GSAP ScrollTrigger + SplitText).
+// Без JS, зі зниженим рухом або «анімація вимк.» — модуль не вантажиться / нічого не ховає: усе видно одразу.
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const root = document.documentElement;
+const off = () => root.classList.contains("anim-off");
+
+function boot() {
+  if (off()) return;
+  const ctx = gsap.context(() => {});
+  const splits = [];
+  const blocks = [...document.querySelectorAll("[data-svc]")];
+  // v15.5: на телефоні — лише transform/opacity (без blur-фільтрів і scrub-паралаксу), на десктопі — повний ефект
+  const rich = matchMedia("(min-width: 761px) and (pointer: fine)").matches;
+  const blur = (px) => (rich ? `blur(${px}px)` : "none");
+  ctx.add(() => {
+    blocks.forEach((el, n) => {
+      const head = el.querySelector("h3");
+      const text = el.querySelector(".svc-text");
+      const rest = [...el.querySelectorAll(".svc-tags, .svc-btn")];
+      const art = el.querySelector("[data-svc-art]");
+      const img = art && art.querySelector("img");
+      const sh = SplitText.create(head, { type: "words", wordsClass: "svc-w" });
+      const sp = SplitText.create(text, { type: "lines", linesClass: "svc-split-line", autoSplit: true,
+        onSplit: (self) => {
+          if (el._lt) el._lt.kill();
+          gsap.set(self.lines, { opacity: 0, y: 16, filter: blur(8) });
+          el._lt = gsap.to(self.lines, { opacity: 1, y: 0, filter: blur(0), duration: 0.9, ease: "power3.out", stagger: 0.09, delay: 0.25, paused: true });
+          if (el._shown) el._lt.progress(1);
+        } });
+      splits.push(sh, sp);
+      gsap.set(sh.words, { opacity: 0, y: 22, filter: blur(10) });
+      gsap.set(rest, { opacity: 0, y: 12 });
+      // маска: панель розкривається з центру, картинка всередині «осідає» з легкого наближення
+      gsap.set(art, { clipPath: "inset(14% 10% 14% 10% round 30px)", opacity: 0 });
+      if (img) gsap.set(img, { scale: 1.16 });
+      ScrollTrigger.create({
+        trigger: el, start: rich ? "top 66%" : "top 78%", once: true,
+        onEnter: () => {
+          el._shown = true;
+          gsap.to(art, { clipPath: "inset(0% 0% 0% 0% round 30px)", opacity: 1, duration: 1.15, ease: "expo.out", clearProps: "clipPath" });
+          if (img) gsap.to(img, { scale: 1, duration: 1.6, ease: "expo.out" });
+          gsap.to(sh.words, { opacity: 1, y: 0, filter: blur(0), duration: 0.85, ease: "power3.out", stagger: 0.06, delay: 0.1 });
+          if (el._lt) el._lt.play();
+          gsap.to(rest, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out", stagger: 0.08, delay: 0.45 });
+        }
+      });
+      if (rich) {
+        if (img) gsap.fromTo(img, { yPercent: 4 }, { yPercent: -4, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+        // легкий 3D-нахил панелі під курсором
+        const rx = gsap.quickTo(art, "rotationX", { duration: 0.6, ease: "power3.out" });
+        const ry = gsap.quickTo(art, "rotationY", { duration: 0.6, ease: "power3.out" });
+        gsap.set(art, { transformPerspective: 900 });
+        art.addEventListener("pointermove", (e) => {
+          const r = art.getBoundingClientRect();
+          ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+          rx(-((e.clientY - r.top) / r.height - 0.5) * 6);
+        });
+        art.addEventListener("pointerleave", () => { rx(0); ry(0); });
+      }
+    });
+    const ask = document.querySelector("[data-ask-split]");
+    if (ask) {
+      const sa = SplitText.create(ask, { type: "words", wordsClass: "svc-w" });
+      splits.push(sa);
+      gsap.set(sa.words, { opacity: 0, y: 20, filter: "blur(10px)" });
+      const down = document.querySelector("[data-ask-down]");
+      if (down) gsap.set(down, { opacity: 0 });
+      ScrollTrigger.create({
+        trigger: ask, start: "top 70%", once: true,
+        onEnter: () => {
+          gsap.to(sa.words, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power3.out", stagger: 0.05 });
+          if (down) gsap.to(down, { opacity: 1, duration: 0.8, delay: 0.9 });
+        }
+      });
+    }
+  });
+  // якщо анімацію вимкнули на ходу — повертаємо все як було
+  document.addEventListener("burcob:anim-off", () => {
+    ctx.revert();
+    splits.forEach((s) => s.revert());
+    ScrollTrigger.getAll().forEach((t) => { if (t.vars && t.vars.trigger && (t.vars.trigger.matches?.("[data-svc], [data-ask-split]"))) t.kill(); });
+    blocks.forEach((el) => { if (el._lt) el._lt.kill(); });
+  }, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+}
+
+boot();
+
+// ---------- v14.2: hero — «болі»/рішення, місце для них праворуч від заголовка, стрілка, уламки фону ----------
+// ---------- v14.3: hero — картки «болів» і рішень, розкидані по вільних зонах; стрілка; паперові орігамі-форми на фоні ----------
+function heroExtras() {
+  const hero = document.querySelector("[data-k3d]");
+  if (!hero) return;
+  const notes = hero.querySelector(".k3d-notes");
+  const title = hero.querySelector(".k3d-title");
+  const copy = hero.querySelector(".k3d-copy");
+  const down = hero.querySelector("[data-k3d-down]");
+  const shards = hero.querySelector(".k3d-clouds"); // v14.7: паралакс хмаринок від миші
+  const anim = () => !off();
+
+  // стрілка видима, поки hero на екрані
+  if (down && "IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => down.classList.toggle("is-away", e.intersectionRatio < 0.35)), { threshold: [0, 0.35, 1] }).observe(hero);
+  }
+
+  // шар карток — прямо в секції hero (не в текстовому блоці)
+  let layer = null;
+  if (notes) {
+    layer = document.createElement("div");
+    layer.className = "k3d-cards";
+    layer.setAttribute("aria-hidden", "true");
+    hero.appendChild(layer);
+    notes.hidden = true;
+  }
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const hit = (a, b, pad) => a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
+  const rectOf = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+  const lineRects = (el) => {
+    if (!el) return [];
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
+  };
+
+  // wordmark: рамки самих літер (чорнило), а не рядковий бокс — над «urco» є вільне місце під картки
+  let mctx = null;
+  function wmInk(wm) {
+    const cs = getComputedStyle(wm);
+    const chars = [];
+    const walk = (n) => { for (const c of n.childNodes) { if (c.nodeType === 3) { for (let i = 0; i < c.length; i++) { const r = document.createRange(); r.setStart(c, i); r.setEnd(c, i + 1); chars.push([c.data[i], r.getBoundingClientRect()]); } } else walk(c); } };
+    walk(wm);
+    if (!chars.length) return [];
+    try {
+      if (!mctx) mctx = document.createElement("canvas").getContext("2d");
+      mctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+      const fb = mctx.measureText("b").fontBoundingBoxAscent;
+      if (!(fb > 0)) throw new Error("no metrics");
+      const blur = 6;
+      return chars.map(([ch, cr]) => {
+        const q = mctx.measureText(ch);
+        const base = cr.top + fb;
+        const pen = cr.left;
+        return { l: pen - q.actualBoundingBoxLeft - blur, t: base - q.actualBoundingBoxAscent - blur, r: pen + q.actualBoundingBoxRight + blur, b: base + q.actualBoundingBoxDescent + blur };
+      });
+    } catch (e) {
+      const r = wm.getBoundingClientRect();
+      return [{ l: r.left, t: r.top, r: r.right + r.height * 0.05, b: r.bottom }];
+    }
+  }
+
+  let cordLane = null;
+  function obstacles() {
+    const hr = hero.getBoundingClientRect();
+    const obs = [];
+    // усе переводимо в координати hero (картки позиціонуються відносно нього)
+    const add = (r, pad) => { if (r) obs.push({ l: r.l - hr.left, t: r.t - hr.top, r: r.r - hr.left, b: r.b - hr.top, pad }); };
+    const addA = (a, pad) => { if (a) add({ l: a[0], t: a[1], r: a[2], b: a[3] }, pad); };
+    lineRects(title).forEach((r) => add(r, 18));
+    lineRects(hero.querySelector(".k3d-sub")).forEach((r) => add(r, 14));
+    const tags = hero.querySelector(".k3d-tags");
+    if (tags) lineRects(tags).forEach((r) => add(r, 6));
+    add(rectOf(document.querySelector(".site-header, header")), 8);
+    const wm = hero.querySelector(".k3d-bigtype");
+    if (wm) {
+      const ink = wmInk(wm);
+      ink.forEach((r) => add(r, 12));
+      // птах сидить на останній «b» і може стирчати праворуч від неї
+      if (ink.length) { const last = ink[ink.length - 1]; add({ l: last.r, t: last.t, r: last.r + (last.b - last.t) * 0.35, b: last.b }, 8); }
+    }
+    add(rectOf(down && !down.classList.contains("is-away") ? down : null), 10);
+    const hint = hero.querySelector(".k3d-hint, [data-k3d-hint]");
+    add(rectOf(hint), 8);
+    const live = document.documentElement.classList.contains("k3d-live") && window.__k3d && window.__k3d.heroBoxes;
+    if (live) {
+      const bx = window.__k3d.heroBoxes();
+      addA(bx.bird, 16);
+      addA(bx.cord, 8);
+      if (bx.cord && hr.width < 981) cordLane = [bx.cord[0], bx.cord[2]];
+      // на мобільному шнурок після скролу зникає — тримаємо його смугу зайнятою, щоб список не стрибав ліворуч
+      if (!bx.cord && cordLane && hr.width < 981) addA([cordLane[0], 0, cordLane[1], hr.bottom], 8);
+    } else {
+      add(rectOf(hero.querySelector(".k3d-fallback")), 16);
+    }
+    return { hr, obs };
+  }
+
+  const pains = notes ? [...notes.querySelectorAll(".k3d-notes-q li")].map((l) => l.textContent.trim()) : [];
+  const sols = notes ? [...notes.querySelectorAll(".k3d-notes-a li")].map((l) => l.textContent.trim()) : [];
+
+  // v14.5: слот під текстом hero (під мітками послуг), вирівняний по лівому краю текстової колонки
+  function slotGeom() {
+    const hr = hero.getBoundingClientRect();
+    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const tr = tags.getBoundingClientRect();
+    const anchor = title.getBoundingClientRect();
+    return { hr, left: anchor.left - hr.left, right: hr.width - Math.max(12, anchor.left - hr.left), top: tr.bottom - hr.top + (hr.width < 981 ? 12 : 7) };
+  }
+  // v14.6: список у слоті під текстом hero — пункти з'являються по черзі й лишаються видимими
+  const STEP = 620, FIRST = 800;
+  let seqT = [], seqShown = 0, grid = null;
+  const clearSeq = () => { seqT.forEach(clearTimeout); seqT = []; };
+
+  function measureGrid(cols, fs, maxW) {
+    grid.style.setProperty("--fs", fs.toFixed(2));
+    grid.style.gridTemplateColumns = "repeat(" + cols + ", max-content)";
+    grid.style.width = "max-content";
+    const items = [...grid.children];
+    items.forEach((c) => { c.style.display = ""; });
+    // порядок по колонках зверху вниз: перша колонка — найвища
+    const rows = Math.ceil(items.length / cols);
+    items.forEach((c, i) => { c.style.gridColumn = String(Math.floor(i / rows) + 1); c.style.gridRow = String((i % rows) + 1); });
+    return { w: grid.offsetWidth, h: grid.offsetHeight, rows };
+  }
+
+  function layoutList() {
+    if (!layer || !grid) return;
+    const g = slotGeom();
+    const items = [...grid.children];
+    // v14.7: завжди одна колонка, усі 5 пунктів, по лівому краю текстової колонки
+    const short = g.hr.height < 820 && g.hr.width >= 981;
+    grid.style.setProperty("--fs", short ? "0.9" : "1");
+    grid.style.gridTemplateColumns = "max-content";
+    grid.style.width = "max-content";
+    items.forEach((c, i) => { c.style.display = ""; c.style.gridColumn = "1"; c.style.gridRow = String(i + 1); });
+    const gap = g.hr.width < 981 ? 8 : short ? 2 : 5;
+    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const top = tags.getBoundingClientRect().bottom - g.hr.top + gap;
+    grid.style.left = g.left.toFixed(1) + "px";
+    grid.style.top = top.toFixed(1) + "px";
+    layer.classList.add("is-placed");
+    layer.dataset.cols = "1";
+    if (mode === "static") showAll();
+    else cards.forEach((c, i) => { if (i < seqShown) c.classList.add("is-in"); });
+  }
+
+  function build(kind) {
+    layer.textContent = "";
+    grid = document.createElement("div");
+    grid.className = "k3d-list k3d-list-" + kind;
+    const list = kind === "pain" ? pains : sols;
+    cards = [];
+    list.forEach((txt) => {
+      const c = document.createElement("div");
+      c.className = "k3d-li k3d-li-" + kind;
+      const mk = document.createElement("span");
+      mk.className = kind === "sol" ? "k3d-li-check" : "k3d-li-mark";
+      if (kind !== "sol") mk.textContent = "!";
+      const t = document.createElement("span"); t.className = "k3d-li-text"; t.textContent = txt;
+      c.appendChild(mk); c.appendChild(t);
+      grid.appendChild(c);
+      cards.push(c);
+    });
+    layer.appendChild(grid);
+  }
+
+  const visibleItems = () => cards.filter((c) => c.style.display !== "none");
+  function showAll() { visibleItems().forEach((c) => c.classList.add("is-in")); seqShown = cards.length; }
+  function startSeq(delay) {
+    clearSeq();
+    const items = cards;
+    seqShown = 0;
+    items.forEach((c, i) => {
+      seqT.push(setTimeout(() => { c.classList.add("is-in"); seqShown = i + 1; }, delay + i * STEP));
+    });
+  }
+
+  const wantMode = () => {
+    if (!anim()) return "static";
+    const live = document.documentElement.classList.contains("k3d-live");
+    // v15.4: без 3D, але з CSS-шнурком — так само болі → рішення після смику
+    if (!live && document.documentElement.classList.contains("cord2d")) return hero.classList.contains("is-pulled") ? "sol" : "pain";
+    if (!live) return "static";
+    return hero.classList.contains("is-solved") || hero.classList.contains("is-pulled") ? "sol" : "pain";
+  };
+
+  let mode = "";
+  let cards = [];
+  function sync(relayout) {
+    if (!layer) return;
+    const m = wantMode();
+    if (m !== mode) {
+      const prev = mode;
+      mode = m;
+      clearSeq();
+      const swap = prev === "pain" && m === "sol";
+      const go = () => {
+        build(m === "pain" ? "pain" : "sol");
+        layer.dataset.mode = m;
+        layer.classList.remove("is-swap");
+        layoutList();
+        if (m === "static") showAll();
+        else startSeq(swap ? 350 : FIRST);
+      };
+      if (swap && grid) {
+        // болі м'яко згасають, потім рішення з'являються по черзі
+        layer.classList.add("is-swap");
+        seqT.push(setTimeout(go, 450));
+      } else go();
+    } else if (relayout) layoutList();
+  }
+  // птах і шнурок зʼявляються не одразу — кілька повторних перевірок на старті
+  let tries = 0;
+  const settle = () => { tries = 0; const id = setInterval(() => { layoutList(); if (++tries > 6) clearInterval(id); }, 700); };
+  sync(true);
+  settle();
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => layoutList(), 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => layoutList());
+  window.addEventListener("load", () => setTimeout(() => layoutList(), 400));
+  new MutationObserver(() => sync(false)).observe(hero, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { mode = ""; sync(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  window.__k3dCards = { sync, layout: layoutList, obstacles };
+
+  // орігамі-форми: легкий зсув від миші з різною глибиною (лише там, де є курсор)
+  if (shards && anim() && matchMedia("(pointer: fine)").matches) {
+    let tx = 0, ty = 0, raf = 0;
+    window.addEventListener("pointermove", (e) => {
+      tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ty = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; shards.style.setProperty("--mx", tx.toFixed(3)); shards.style.setProperty("--my", ty.toFixed(3)); });
+    }, { passive: true });
+  }
+}
+heroExtras();

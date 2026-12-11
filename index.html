@@ -36,7 +36,7 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/styles.css?v=158">
   <script>
     (function () {
       var KEY = "burcob-lang";
@@ -69,6 +69,26 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "dark" ? "#1a1411" : "#fbf5ec");
       } catch (error) {}
+      try {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 2) || conn.saveData;
+        // v11: тумблер «анімація вимк.» (localStorage "burcob-anim"); без вибору — за reduced motion
+        var anim = null;
+        try { anim = localStorage.getItem("burcob-anim"); } catch (e) {}
+        if (anim === "off" || (anim !== "on" && reduce)) root.classList.add("anim-off");
+        else if ("WebGLRenderingContext" in window && !weak) root.classList.add("k3d-live");
+      } catch (error) {}
+      // v14.6: попередньо завантажуємо фонове фото міста активної теми
+      try {
+        var dk = document.documentElement.getAttribute("data-theme") === "dark";
+        var small = window.innerWidth < 760;
+        var pl = document.createElement("link");
+        pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
+        document.head.appendChild(pl);
+      } catch (error) {}
     })();
   </script>
   <script type="application/ld+json">
@@ -86,17 +106,13 @@
         "knowsLanguage": ["uk", "en"],
         "areaServed": "UA",
         "sameAs": ["https://github.com/BurCob"],
+        "email": "admin@burcob.online",
         "contactPoint": [
           {
             "@type": "ContactPoint",
             "contactType": "customer support",
+            "email": "admin@burcob.online",
             "url": "https://t.me/tony_kobs",
-            "availableLanguage": ["Ukrainian", "English"]
-          },
-          {
-            "@type": "ContactPoint",
-            "contactType": "customer support",
-            "url": "https://t.me/Groteskzp",
             "availableLanguage": ["Ukrainian", "English"]
           }
         ],
@@ -136,67 +152,13 @@
             }
           ]
         }
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "https://www.burcob.online/#faq",
-        "url": "https://www.burcob.online/#faq",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Скільки коштує робота?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Вартість залежить від обсягу. Після розмови готуємо пропозицію з етапами та бюджетом. На сайті суму не публікуємо."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Що входить у сайт?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Для лендінгу чи сайту з дизайном у пропозиції фіксуємо структуру, тексти в межах задачі, вигляд на великому екрані й на телефоні, збірку, форму, базове SEO, перевірку і запуск. Якщо потрібна верстка за макетом, макет має бути готовим. Хостинг, домен, платні фото, реклама, логотип і контент понад задачу до пропозиції не входять."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Як відбувається оплата?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Після пропозиції — передоплата 50%, решта після приймання. Додатковий обсяг описуємо окремою пропозицією."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Що з гарантією?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Після здачі є 14 днів на дрібні правки в межах узгодженого обсягу. Підтримка після цих 14 днів узгоджується окремо."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Як проходить робота?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Бриф, технічна пропозиція, дизайн, розробка етапами з переглядами, тестування, запуск і підтримка. Термін називаємо в пропозиції після розмови, ще до старту."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Чому на сайті немає суми?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Обсяг щоразу інший, тож прайс на сайті не публікуємо. Після розмови надсилаємо пропозицію з етапами та бюджетом, ще до передоплати 50%."
-            }
-          }
-        ]
       }
     ]
   }
   </script>
 </head>
 <body>
+  <div class="bg-story" aria-hidden="true"><span class="bg-far"></span><span class="bg-dim"></span><span class="bg-roof"></span><span class="bg-shade"></span></div>
   <a class="skip" href="#zmist">До змісту</a>
   <header class="site-header" id="top">
     <div class="wrap header-inner">
@@ -210,24 +172,8 @@
           <small>сайти і сервіси</small>
         </span>
       </a>
-      <div class="header-end">
-        <nav class="nav" id="site-nav" aria-label="Розділи сторінки">
-          <a href="#poslugy">Послуги</a>
-          <a href="#proces">Як працюємо</a>
-          <a href="#produkt">Продукт</a>
-          <a href="#stek">Стек</a>
-          <a href="#faq">Питання</a>
-          <div class="nav-actions">
-            <a class="btn btn-primary nav-brief" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
-          </div>
-          <div class="nav-lang">
-            <nav class="lang-switch" aria-label="Мова">
-              <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
-              <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
-            </nav>
-          </div>
-        </nav>
-        <a class="btn btn-primary header-cta header-brief" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
+      <button class="anim-toggle" type="button" data-anim-toggle aria-pressed="false"><span class="anim-switch" aria-hidden="true"></span><span class="anim-label">анімація вимк.</span></button>
+      <div class="header-tools" data-header-tools>
         <nav class="lang-switch" aria-label="Мова">
           <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
           <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
@@ -241,513 +187,141 @@
             <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
           </svg>
         </button>
-        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-          <span class="sr-only">Меню</span>
-          <svg class="icon-burger" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M4 7h16M4 12h16M4 17h16"></path>
-          </svg>
-          <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M6 6l12 12M18 6 6 18"></path>
-          </svg>
-        </button>
       </div>
     </div>
   </header>
 
   <main id="zmist">
-    <div class="wrap">
-      <div class="hero">
-        <div class="hero-mesh" aria-hidden="true"></div>
-        <div>
-          <p class="kicker hero-kicker"><span class="hero-kicker-brand">burcob</span><span class="hero-kicker-sep" aria-hidden="true">·</span><span class="hero-kicker-slogan">центр твоїх цифрових рішень</span></p>
-          <h1>Сайти і сервіси,<br>що <em>працюють</em><br>на ваш бізнес</h1>
-          <p class="rotator" aria-hidden="true"><span class="rotator-k">Робимо</span> <span class="rotator-word" data-rotate="лендінги|магазини|адмін-панелі|інтеграції|ERP і SaaS">лендінги</span></p>
-          <p class="intro">Створюємо цифрові продукти, що допомагають вашому бізнесу працювати й рости: лендінги, сайти-візитки, корпоративні сайти, інтернет-магазини, портали й сервіси, чат-боти та айдентику. А ще втілюємо в життя будь-яку вашу ідею.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф<svg class="hero-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg></a>
-            <a class="btn" href="#produkt"><svg class="mini" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f6efe3"></rect><path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16v12H8zM11 20l3-3 2 2 3-4 3 5"></path></svg>Дивитися роботи</a>
-          </div>
-        </div>
-        <div class="art">
-          <img class="art-hero" src="/assets/origami/hero.webp" width="1280" height="720" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
-          <span class="shard s1" aria-hidden="true"></span>
-          <span class="shard s2" aria-hidden="true"></span>
-          <span class="shard s3" aria-hidden="true"></span>
-          <span class="shard s4" aria-hidden="true"></span>
-          <span class="shard s5" aria-hidden="true"></span>
-        </div>
+    <section class="k3d" id="hero" data-k3d aria-labelledby="k3d-title">
+      <div class="k3d-bg" aria-hidden="true">
+        <span class="k3d-glow"></span>
+        <span class="k3d-photo"></span><span class="k3d-scrim"></span><span class="k3d-clouds" aria-hidden="true"><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span></span><span class="k3d-bigtype">burco<span class="k3d-perch">b</span></span>
       </div>
-      <ul class="strip">
-        <li><strong>Запуск на домені</strong><span>від брифу</span></li>
-        <li><strong>14 днів</strong><span>гарантія після здачі</span></li>
-        <li><strong>Етапи й бюджет</strong><span>ще до старту</span></li>
-        <li><strong>Підтримка</strong><span>після запуску</span></li>
-      </ul>
-
-      <section class="pledges" aria-label="Як працюємо">
-        <div class="pledge-grid">
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 12h16M8 20h16M12 10v4M20 18v4"></path>
-              </svg>
-            </span>
-            <h3>Раціональні рішення</h3>
-            <p>Пропонуємо лише той функціонал, який справді потрібен вашому бізнесу.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M10 12h12v10H10zM10 16h12M13 10v3M19 10v3"></path>
-              </svg>
-            </span>
-            <h3>Передбачувані терміни</h3>
-            <p>Одразу узгоджуємо реальні терміни та дотримуємося їх у процесі роботи.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M16 8l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z"></path>
-              </svg>
-            </span>
-            <h3>Фокус на результаті</h3>
-            <p>Створюємо сайти та рішення, які працюють на задачі бізнесу, а не просто існують.</p>
-          </article>
-          <article class="pledge">
-            <span class="pledge-badge">
-              <svg class="mini" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#f6efe3"></rect>
-                <path fill="none" stroke="#3c322c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 10h7v7H8zM17 10h7v7h-7zM8 19h7v7H8z"></path>
-              </svg>
-            </span>
-            <h3>Досвід і експертиза</h3>
-            <p>Працюємо з різними типами сайтів та задачами бізнесу.</p>
-          </article>
-        </div>
+      <img class="k3d-fallback" src="/assets/k3d/kestrel-poster.webp?v=141" width="640" height="656" data-feet-x="0.3874" data-feet-y="0.8882" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
+      <div class="wrap k3d-copy">
+        <h1 class="k3d-title" id="k3d-title" data-bulb><span class="k3d-swap"><span class="k3d-q" data-k3d-q>Думаєш, вести бізнес складно?</span> <span class="k3d-a" data-k3d-a>Зробимо його <span class="k3d-hl">простим</span>.</span></span></h1>
+        <p class="k3d-sub"><span class="k3d-swap"><span class="k3d-q" data-k3d-q>Заявки губляться, таблиць стає дедалі більше, а рутина з'їдає весь день.</span> <span class="k3d-a" data-k3d-a>Сайт, автоматизація, адмін-панель та інтеграції під твої процеси. Рутина працює сама, а ти займаєшся справою.</span></span></p>
+        <p class="k3d-tags" aria-label="Послуги"><span style="--i:0">сайти</span><span class="k3d-tags-sep" aria-hidden="true"> · </span><span style="--i:1">автоматизація</span><span class="k3d-tags-sep" aria-hidden="true"> · </span><span style="--i:2">адмінки</span><span class="k3d-tags-sep" aria-hidden="true"> · </span><span style="--i:3">інтеграції</span></p>
+        <div class="k3d-notes" aria-hidden="true"><ul class="k3d-notes-q"><li style="--i:0">заявки губляться в Telegram</li><li style="--i:1">Excel на 30 вкладок</li><li style="--i:2">звіт руками щоп’ятниці</li><li style="--i:3">статуси замовлень у чатах</li><li style="--i:4">дані переносять вручну</li></ul><ul class="k3d-notes-a"><li style="--i:0">заявки самі падають у CRM</li><li style="--i:1">одна адмінка замість Excel</li><li style="--i:2">звіт приходить сам щоп’ятниці</li><li style="--i:3">статуси видно в одному місці</li><li style="--i:4">дані передаються самі</li></ul></div>
+      </div>
+      <a class="k3d-down" href="#poslugy" aria-label="Гортати далі" data-k3d-down><svg viewBox="0 0 16 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v38M2.5 34.5 8 40l5.5-5.5"></path></svg><span class="k3d-down-hint" aria-hidden="true">гортай</span></a>
+    </section>
+    <div class="wrap">
+      <section class="svc" id="poslugy" aria-labelledby="svc-title">
+        <header class="svc-head">
+          <h2 id="svc-title">Які рішення для бізнесу ми пропонуємо?</h2>
+        </header>
+        <article class="svc-item" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-sites-teal.webp" srcset="/assets/origami/service-sites-teal-480.webp 480w, /assets/origami/service-sites-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>Сайти та верстка</h3>
+            <p class="svc-text" data-svc-split>Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстаємо за твоїм макетом або робимо дизайн у межах задачі. Рекламу і SMM не ведемо.</p>
+            <p class="svc-tags">Лендінг · Сайт · Магазин</p>
+            <a class="btn btn-ghost svc-btn" href="/services/sites/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="svc-item is-flip" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-automation-teal.webp" srcset="/assets/origami/service-automation-teal-480.webp 480w, /assets/origami/service-automation-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>Автоматизація процесів</h3>
+            <p class="svc-text" data-svc-split>Повторювані кроки зводимо в один хід: форма, таблиця, сповіщення. Заявка не губиться між файлами й повідомленнями, а рутина працює сама. Платні тарифи сторонніх сервісів оплачуєш ти, окремо від нашої роботи.</p>
+            <p class="svc-tags">Форми · Таблиці · Сповіщення</p>
+            <a class="btn btn-ghost svc-btn" href="/services/automation/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="svc-item" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-admin-teal.webp" srcset="/assets/origami/service-admin-teal-480.webp 480w, /assets/origami/service-admin-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>Адмін-панелі</h3>
+            <p class="svc-text" data-svc-split>Панель для вже наявного сайту: товари, заявки або внутрішні дії. Збираємо її під те, як працюють твої процеси. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця.</p>
+            <p class="svc-tags">Наявний сайт · Керування</p>
+            <a class="btn btn-ghost svc-btn" href="/services/admin/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="svc-item is-flip" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-integrations-teal.webp" srcset="/assets/origami/service-integrations-teal-480.webp 480w, /assets/origami/service-integrations-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>Інтеграції</h3>
+            <p class="svc-text" data-svc-split>Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти. Підключаємо, коли в задачі є відкрите API й документація.</p>
+            <p class="svc-tags">Оплата · Доставка · Боти</p>
+            <a class="btn btn-ghost svc-btn" href="/services/integrations/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="svc-item" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-erp-teal.webp" srcset="/assets/origami/service-erp-teal-480.webp 480w, /assets/origami/service-erp-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>ERP та внутрішній облік</h3>
+            <p class="svc-text" data-svc-split>Облік під твої процеси: ролі, звіти й зв’язок із сайтом або таблицею. Склад беремо з задачі, не з чужого шаблону.</p>
+            <p class="svc-tags">Облік · Ролі · Звіти</p>
+            <a class="btn btn-ghost svc-btn" href="/services/erp/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="svc-item is-flip" data-svc>
+          <figure class="svc-art" data-svc-art><img src="/assets/origami/service-saas-teal.webp" srcset="/assets/origami/service-saas-teal-480.webp 480w, /assets/origami/service-saas-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-copy">
+            <h3 data-svc-split>SaaS і веб-сервіси</h3>
+            <p class="svc-text" data-svc-split>Окремий веб-сервіс: кабінет, ролі й логіка продукту. Межі сервісу фіксуємо в пропозиції з етапами та бюджетом, ще до старту.</p>
+            <p class="svc-tags">Кабінет · Ролі · Продукт</p>
+            <a class="btn btn-ghost svc-btn" href="/services/saas/">Детальніше <span class="svc-arrow" aria-hidden="true">→</span></a>
+          </div>
+        </article>
       </section>
 
-      <section class="section" id="poslugy">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
-              <p class="kicker">01 / послуги</p>
-              <h2>Інструменти під вашу задачу</h2>
-            </div>
-            <p>Одна послуга або кілька, якщо вони мають працювати разом. Після розмови готуємо пропозицію з етапами та бюджетом.</p>
-          </div>
-          <div class="cards">
-            <article class="card is-lead">
-              <figure class="origami"><img src="/assets/origami/service-sites.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Сайти та верстка</h3>
-              <p class="card-text">Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстка за вашим макетом або з дизайном у межах задачі. Рекламу і SMM не ведемо.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Лендінг · Сайт · Магазин</div>
-            </article>
-
-            <article class="card">
-              <figure class="origami"><img src="/assets/origami/service-automation.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Автоматизація процесів</h3>
-              <p class="card-text">Повторювані кроки зводимо в один хід: форма, таблиця, сповіщення. Платні тарифи сторонніх сервісів оплачуєте ви, окремо від нашої роботи.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Форми · Таблиці · Сповіщення</div>
-            </article>
-
-            <article class="card">
-              <figure class="origami"><img src="/assets/origami/service-admin.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Адмін-панелі</h3>
-              <p class="card-text">Панель для вже наявного сайту: товари, заявки або внутрішні дії. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця картка.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Наявний сайт · Керування</div>
-            </article>
-
-            <article class="card">
-              <figure class="origami"><img src="/assets/origami/service-integrations.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Інтеграції</h3>
-              <p class="card-text">Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти — коли в задачі є відкрите API й документація.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Оплата · Доставка · Боти</div>
-            </article>
-
-            <article class="card">
-              <figure class="origami"><img src="/assets/origami/service-erp.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>ERP та внутрішній облік</h3>
-              <p class="card-text">Облік під ваші процеси: ролі, звіти й зв’язок із сайтом або таблицею. Склад беремо з задачі, не з чужого шаблону.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Облік · Ролі · Звіти</div>
-            </article>
-
-            <article class="card">
-              <figure class="origami"><img src="/assets/origami/service-saas.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>SaaS і веб-сервіси</h3>
-              <p class="card-text">Окремий веб-сервіс: кабінет, ролі й логіка продукту. Межі сервісу фіксуємо в пропозиції, ще до старту.</p>
-              <a class="btn btn-ghost card-choose" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-              <div class="tags">Кабінет · Ролі · Продукт</div>
-            </article>
-          </div>
-          <div class="help-row">
-            <div>
-              <h4>Ще обираю послугу</h4>
-              <p class="desc">Опишіть задачу. Запропонуємо послугу зі списку або підкажемо, з чого почати.</p>
-            </div>
-            <a class="btn btn-ghost" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Обговорити</a>
-          </div>
-          <aside class="exclusions" id="umovy">
-            <h3>Що лишається поза роботою</h3>
-            <ul>
-              <li>Хостинг, домен, SSL і платні тарифи сторонніх сервісів.</li>
-              <li>Платні стокові фото, реклама і SMM.</li>
-              <li>Логотип і брендинг з нуля, контент понад задачу.</li>
-              <li>Мобільні застосунки та інтеграції без відкритого API й документації.</li>
-              <li>Підтримка після 14 днів дрібних правок.</li>
-            </ul>
-            <p class="fine">Передоплата 50%, решта після приймання. Додатковий обсяг описуємо окремою пропозицією.</p>
-          </aside>
-        </div>
-      </section>
-
-      <section class="section" id="zvyazka">
-        <div class="feature reveal">
-          <div>
-            <p class="kicker">Менше розрізнених кроків</p>
-            <h2>Окремі послуги.<br>Спільний хід роботи.</h2>
-            <p>Якщо бриф зводить це разом, заявка зі сторінки може потрапити в таблицю, оплата й доставка підключаються до магазину, бот пише команді, а облік лишається окремим обсягом. Це можливий склад робіт, не клієнтський кейс.</p>
-            <a class="btn btn-primary" href="#zayavka">Продумати склад</a>
-          </div>
-          <ul>
-            <li><span>01</span>Лендінг, сайт або магазин приймає звернення</li>
-            <li><span>02</span>Інтеграція передає оплату, доставку або рядок у таблицю</li>
-            <li><span>03</span>Адмін-панель тримає товари й заявки</li>
-            <li><span>04</span>Бот сповіщає команду</li>
-            <li><span>05</span>ERP тримає внутрішній облік</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section" id="chomu">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
-              <p class="kicker">02 / чому так</p>
-              <h2>Межі відомі до старту</h2>
-            </div>
-            <p>Без публічного прайсу. Обсяг, етапи й бюджет — у пропозиції, ще до передоплати 50%.</p>
-          </div>
-          <div class="why-grid">
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-proposal.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Пропозиція до старту</h3>
-              <p>Після розмови готуємо пропозицію з етапами та бюджетом. Новий обсяг поза нею — окрема пропозиція.</p>
-            </article>
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-payment.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Оплата 50/50</h3>
-              <p>Передоплата 50%, решта після приймання. На сайті суми немає.</p>
-            </article>
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-revisions.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>14 днів правок</h3>
-              <p>Після здачі є 14 днів на дрібні правки в межах узгодженого обсягу. Далі підтримка узгоджується окремо.</p>
-            </article>
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-stages.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Етапи з переглядом</h3>
-              <p>Розробка йде частинами: можна подивитися проміжний результат, поки робота ще триває.</p>
-            </article>
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-tests.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>Тести і збірка</h3>
-              <p>Автоматичні тести й CI/CD там, де вони входять у задачу. Запуск — на ваш домен і хостинг.</p>
-            </article>
-            <article>
-              <figure class="origami"><img src="/assets/origami/why-ai.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <h3>ШІ і перевірка людиною</h3>
-              <p>Cursor і Claude прискорюють чорнову роботу. Архітектуру й код перед здачею переглядає людина.</p>
-            </article>
+      <section class="fin" id="fin" aria-label="BurCob: фінал" data-fin>
+        <div class="fin-stage">
+          <p class="fin-line">Менше ручної роботи — більше часу на бізнес</p>
+          <div class="fin-word" aria-hidden="true">
+            <span class="fin-type">burc<span class="fin-o" data-fin-o>o</span>b</span>
+            <img class="fin-poster" src="/assets/k3d/finale-poster.webp?v=141" width="1600" height="900" alt="Мішечок із золотом, монети й орігамі-кобчик у літері «o»" loading="lazy" decoding="async">
           </div>
         </div>
       </section>
 
-      <section class="section" id="proces">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
-              <p class="kicker">03 / як працюємо</p>
-              <h2>Від брифу до запуску</h2>
-            </div>
-            <p>Той самий хід на лендінгу, магазині й внутрішньому сервісі. Термін називаємо в пропозиції.</p>
-          </div>
-          <ol class="steps steps-many">
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-1-task.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>01 / бриф</strong>
-              <h3>Задача</h3>
-              <p>Розповідаєте, що вже є і який результат потрібен. Форма на цій сторінці або Telegram.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-2-proposal.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>02 / пропозиція</strong>
-              <h3>Межі до старту</h3>
-              <p>Технічна пропозиція з обсягом. Після розмови готуємо пропозицію з етапами та бюджетом, ще до передоплати 50%.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-3-design.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>03 / дизайн</strong>
-              <h3>Вигляд</h3>
-              <p>Макет або верстка за вашим макетом. Узгоджуємо ключові екрани до збірки.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-4-build.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>04 / розробка</strong>
-              <h3>Етапи</h3>
-              <p>Збираємо частинами й показуємо проміжний результат. Нові побажання поза обсягом — окрема пропозиція.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-5-test.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>05 / тест</strong>
-              <h3>Перевірка</h3>
-              <p>Перевіряємо сценарії задачі. Автоматичні тести — там, де вони входять в обсяг.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-6-launch.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>06 / запуск</strong>
-              <h3>Домен</h3>
-              <p>Викладаємо на домен і хостинг. Домен, хостинг і платні тарифи сторонніх сервісів лишаються вашими.</p>
-            </li>
-            <li class="process-step">
-              <figure class="origami"><img src="/assets/origami/process-7-support.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-              <strong>07 / підтримка</strong>
-              <h3>14 днів</h3>
-              <p>Дрібні правки після здачі — у межах гарантії 14 днів. Далі підтримка узгоджується окремо.</p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="section" id="produkt">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
-              <p class="kicker">04 / продукт</p>
-              <h2>Роботи, які можна відкрити</h2>
-            </div>
-            <p>Чотири живі продукти. Кейси додаємо лише за згодою замовника.</p>
-          </div>
-          <div class="case-slider" data-slider>
-            <div class="case-viewport" tabindex="0" aria-roledescription="carousel" aria-label="Роботи">
-              <div class="case-track studies">
-            <article class="study">
-              <div class="study-copy">
-                <p class="kicker">Свій продукт</p>
-                <h3>BurCob Kanban</h3>
-                <p class="study-lead">Канбан для невеликої команди: окремий простір, ролі й запрошення, а не одна спільна купа задач.</p>
-                <p class="study-problem">Коли дошка відкрита всім, чужі завдання змішуються зі своїми. Тут простір, права й запрошення розділені.</p>
-                <ul class="study-points">
-                  <li>Робочі простори, ролі власника, адміністратора й учасника, запрошення одноразовим посиланням.</li>
-                  <li>Вигляди: дошка, календар і список, фільтри й мобільна верстка.</li>
-                  <li>Необов’язковий облік часу й особисті API-токени.</li>
-                  <li>Безкоштовний план і платні з підпискою Monobank: вебхуки, повернення коштів, cron.</li>
-                </ul>
-                <p class="study-built">Зібрали інтерфейс на Next.js, вхід через Auth.js, дані в Prisma і MySQL, ліміт запитів, тести unit, integration і e2e, Docker і викладку після push.</p>
-                <div class="tags">Next.js · Auth.js · Prisma · MySQL · Docker · Monobank</div>
-                <a class="btn btn-primary" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити kanban.burcob.online</a>
-              </div>
-              <div class="study-media">
-                <figure class="shot">
-                  <img src="/assets/kanban-doshka.webp" width="1400" height="782" alt="BurCob Kanban: дошка демо-проєкту «Запуск інтернет-магазину» з колонками завдань" loading="lazy" decoding="async">
-                  <figcaption>Дошка з колонками</figcaption>
-                </figure>
-                <figure class="shot">
-                  <img src="/assets/kanban-kartka.webp" width="1400" height="782" alt="BurCob Kanban: картка завдання з описом, чеклістом, мітками, пріоритетом і терміном" loading="lazy" decoding="async">
-                  <figcaption>Картка завдання</figcaption>
-                </figure>
-              </div>
-            </article>
-
-            <article class="study is-flip">
-              <div class="study-copy">
-                <p class="kicker">Стрічка</p>
-                <h3>Книжковий навігатор</h3>
-                <p class="study-lead">Стрічка нових книжок з українських книгарень для тих, хто шукає, що щойно вийшло, і не обходить кожен магазин окремо.</p>
-                <p class="study-problem">Новинки, передзамовлення й анонси розкидані по крамницях. «Вийшла!» збирає їх в одну стрічку.</p>
-                <ul class="study-points">
-                  <li>Книжки, що за останні 14 днів вийшли з передзамовлення чи анонсу, далі передзамовлення, анонси й те, що вже на полиці.</li>
-                  <li>Пошук за назвою або автором. Фільтри за темою й крамницею можна поєднувати.</li>
-                  <li>На телефоні — стрічка з гортанням, на великому екрані — дев’ять карток на сторінку.</li>
-                  <li>Ціни в крамницях і перехід на сторінку крамниці.</li>
-                </ul>
-                <p class="study-built">Зібрали публічну стрічку на Next.js. Покупка лишається на сайті крамниці.</p>
-                <div class="tags">Next.js · React · Book Parse</div>
-                <a class="btn btn-primary" href="https://viyshla.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити viyshla.burcob.online</a>
-              </div>
-              <div class="study-media">
-                <figure class="shot">
-                  <img src="/assets/work-books.webp" width="1400" height="750" alt="Книжковий навігатор: картки стрічки «Вийшла!» з обкладинками, автором і крамницею" loading="lazy" decoding="async">
-                  <figcaption>Стрічка «Вийшла!»</figcaption>
-                </figure>
-              </div>
-            </article>
-
-            <article class="study">
-              <div class="study-copy">
-                <p class="kicker">Навчання</p>
-                <h3>LevelUP</h3>
-                <p class="study-lead">Онлайн-кабінет підготовки до НМТ з математики для тих, хто тренується регулярно, а не збирає завдання з різних місць.</p>
-                <p class="study-problem">Тест за темою, щоденне заняття й повний іспит інакше живуть окремо. Тут вони в одному кабінеті.</p>
-                <ul class="study-points">
-                  <li>Тести за темами, кожне питання з поясненням відповіді.</li>
-                  <li>Щоденний марафон на сайті або в Telegram.</li>
-                  <li>Симулятор НМТ у форматі УЦОЯО: таймер і підрахунок балів.</li>
-                  <li>Історія спроб, частка правильних відповідей і динаміка по темі.</li>
-                  <li>Після тесту підказка, що повторити далі.</li>
-                </ul>
-                <p class="study-built">Зібрали кабінет на Next.js. Марафон також відкривається в Telegram.</p>
-                <div class="tags">Next.js · React · Telegram</div>
-                <a class="btn btn-primary" href="https://nmt.in.ua" target="_blank" rel="noopener noreferrer">Відкрити nmt.in.ua</a>
-              </div>
-              <div class="study-media">
-                <figure class="shot">
-                  <img src="/assets/work-levelup.webp" width="1400" height="875" alt="LevelUP: головна кабінету підготовки до НМТ з демо-завданням з логарифмів" loading="lazy" decoding="async">
-                  <figcaption>Кабінет і демо-завдання</figcaption>
-                </figure>
-              </div>
-            </article>
-
-            <article class="study is-flip">
-              <div class="study-copy">
-                <p class="kicker">Магазин</p>
-                <h3>MaryBra</h3>
-                <p class="study-lead">Інтернет-магазин жіночої білизни та одягу для дому. Для покупця в Україні, якому потрібні розмір, доставка й оплата карткою в одному каталозі.</p>
-                <p class="study-problem">Каталог, розмір, доставка й фіскальний чек інакше роз’їжджаються між сайтом і службами.</p>
-                <ul class="study-points">
-                  <li>Каталог із фільтрами, розміром і брендами Acousma, Balaloum, Dominant.</li>
-                  <li>Доставка Новою Поштою та Укрпоштою.</li>
-                  <li>Оплата карткою через еквайринг mono, plata by mono.</li>
-                  <li>Фіскальні чеки Checkbox.</li>
-                  <li>Для накладеного платежу Нової Пошти — передоплата 150 UAH.</li>
-                </ul>
-                <p class="study-built">Зібрали вітрину на Next.js і ці інтеграції: доставка, еквайринг і Checkbox.</p>
-                <div class="tags">Next.js · mono · Nova Poshta · Checkbox</div>
-                <a class="btn btn-primary" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Відкрити marybra.com.ua</a>
-              </div>
-              <div class="study-media">
-                <figure class="shot">
-                  <img src="/assets/work-marybra.webp" width="1400" height="875" alt="MaryBra: каталог білизни Acousma з фільтром, розміром і картками товарів" loading="lazy" decoding="async">
-                  <figcaption>Каталог і розмір</figcaption>
-                </figure>
-              </div>
-            </article>
-              </div>
-            </div>
-            <div class="case-nav">
-              <button class="slider-btn" type="button" data-slider-prev aria-label="Попередня робота">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"></path></svg>
-              </button>
-              <div class="slider-dots" data-slider-dots data-dot-label="Робота"></div>
-              <button class="slider-btn" type="button" data-slider-next aria-label="Наступна робота">
-                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"></path></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="stek">
-        <div class="reveal">
-          <div class="section-head">
-            <div>
-              <p class="kicker">05 / стек</p>
-              <h2>Чим збираємо</h2>
-            </div>
-            <p>Не кожен проєкт використовує все зі списку. Склад фіксуємо в пропозиції під задачу.</p>
-          </div>
-          <div class="tech-groups">
-            <article>
-              <h3>Інтерфейс</h3>
-              <p>React, Next.js, TypeScript.</p>
-            </article>
-            <article>
-              <h3>Сервер</h3>
-              <p>Node.js і Express.</p>
-            </article>
-            <article>
-              <h3>Дані</h3>
-              <p>Prisma, MySQL, PostgreSQL, MongoDB.</p>
-            </article>
-            <article>
-              <h3>Запуск</h3>
-              <p>Docker, Vercel, автоматичні тести й CI/CD.</p>
-            </article>
-            <article>
-              <h3>ШІ-інструменти</h3>
-              <p>Cursor і Claude для чорнової роботи. Архітектуру й код переглядає людина.</p>
-            </article>
-            <article>
-              <h3>Зв’язок із сервісами</h3>
-              <p>mono, LiqPay, WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці, Telegram.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="faq">
-        <div class="faq-layout reveal">
-          <div class="faq-aside">
-            <p class="kicker">06 / деталі</p>
-            <h2>Перед стартом</h2>
-            <p>Обсяг, оплата і гарантія — коротко. Суму називаємо в пропозиції, ще до старту.</p>
-            <figure class="origami"><img src="/assets/origami/why-proposal.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
-          </div>
-          <div class="faq-list">
-            <details class="faq-item" open>
-              <summary>Скільки коштує робота?</summary>
-              <p>Вартість залежить від обсягу. Після розмови готуємо пропозицію з етапами та бюджетом. На сайті суму не публікуємо.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Що входить у сайт?</summary>
-              <p>Для лендінгу чи сайту з дизайном у пропозиції фіксуємо структуру, тексти в межах задачі, вигляд на великому екрані й на телефоні, збірку, форму, базове SEO, перевірку і запуск. Якщо потрібна верстка за макетом, макет має бути готовим. Хостинг, домен, платні фото, реклама, логотип і контент понад задачу до пропозиції не входять.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Як відбувається оплата?</summary>
-              <p>Після пропозиції — передоплата 50%, решта після приймання. Додатковий обсяг описуємо окремою пропозицією.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Що з гарантією?</summary>
-              <p>Після здачі є 14 днів на дрібні правки в межах узгодженого обсягу. Підтримка після цих 14 днів узгоджується окремо.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Як проходить робота?</summary>
-              <p>Бриф, технічна пропозиція, дизайн, розробка етапами з переглядами, тестування, запуск і підтримка. Термін називаємо в пропозиції після розмови, ще до старту.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Чому на сайті немає суми?</summary>
-              <p>Обсяг щоразу інший, тож прайс на сайті не публікуємо. Після розмови надсилаємо пропозицію з етапами та бюджетом, ще до передоплати 50%.</p>
-            </details>
-          </div>
-        </div>
+      <section class="ask" id="pyshy" aria-labelledby="ask-title">
+        <h2 class="ask-title" id="ask-title" data-ask-split>Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p class="ask-sub" data-ask-sub>Сайт, автоматизація, адмін-панель чи інтеграції: підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <a class="ask-cta" href="#zayavka">З чого почати розмову? <span aria-hidden="true">→</span></a>
+        <a class="ask-down" href="#zayavka" aria-label="Гортати далі" data-ask-down><svg viewBox="0 0 16 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v38M2.5 34.5 8 40l5.5-5.5"></path></svg></a>
       </section>
 
       <section class="section" id="zayavka">
         <div class="contact reveal">
           <div class="cta-intro">
-            <div class="cta-copy">
-              <p class="kicker">07 / наступний крок</p>
+            <div class="cta-head">
               <h2>З чого почати розмову?</h2>
-              <p class="contact-copy">Заповніть бриф або напишіть у Telegram. Далі — пропозиція з етапами та бюджетом.</p>
-              <div class="actions">
-                <a class="btn btn-primary" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
-                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
-              </div>
-              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a></p>
+              <p class="contact-copy">Розкажи про задачу — відповімо на пошту. Далі — пропозиція з етапами та бюджетом.</p>
             </div>
-            <figure class="origami cta-visual"><img src="/assets/origami/cta.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            <form class="cform" id="cform" data-contact-form data-lang="uk" action="/api/contact" method="post" novalidate aria-label="Форма заявки"
+              data-msg-sending="Надсилаємо…" data-msg-ok="Дякуємо! Заявку надіслано — відповімо на пошту." data-msg-err="Не вдалося надіслати заявку. Напиши нам на пошту або в Telegram:"
+              data-e-name="Вкажи, як до тебе звертатись." data-e-email-req="Вкажи email, на який відповісти." data-e-email="Перевір email: має бути на кшталт name@company.com." data-e-msg="Коротко опиши задачу.">
+              <div class="cform-honey" aria-hidden="true"><label>Company website<input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
+              <div class="cform-row">
+                <label class="cform-field"><span>Ім’я *</span><input type="text" name="name" maxlength="100" autocomplete="name" placeholder="Як до тебе звертатись" required></label>
+                <label class="cform-field"><span>Email *</span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="you@company.com" required></label>
+              </div>
+              <label class="cform-field"><span>Що потрібно?</span><input type="text" name="need" maxlength="200" placeholder="Сайт, автоматизація, інтеграції"></label>
+              <label class="cform-field"><span>Орієнтовний бюджет</span><input type="text" name="budget" maxlength="100" placeholder="Необов’язково"></label>
+              <label class="cform-field"><span>Коротко про задачу *</span><textarea name="message" rows="5" maxlength="5000" placeholder="Що потрібно зробити, для кого, що вже є: посилання на поточний сайт чи таблицю" required></textarea></label>
+              <div class="cform-foot">
+                <button class="btn btn-primary cform-submit" type="submit">Надіслати заявку</button>
+                <p class="cform-note">Поля з * обов’язкові. Дані використовуємо лише щоб відповісти на заявку.</p>
+              </div>
+              <p class="cform-status" role="status" aria-live="polite" hidden></p>
+              <p class="cform-fallback" hidden><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+            </form>
+            <div class="cta-side">
+              <div class="actions">
+                <a class="btn" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+                <a class="btn" href="https://brief.burcob.online/?from=burcob" target="_blank" rel="noopener noreferrer">Заповнити бриф</a>
+              </div>
+              <p class="fine"><a href="mailto:admin@burcob.online">admin@burcob.online</a> · <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a></p>
+              <figure class="origami cta-visual"><img class="cta-img-light" src="/assets/origami/cta-mail-teal.webp" srcset="/assets/origami/cta-mail-teal-480.webp 480w, /assets/origami/cta-mail-teal.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"><img class="cta-img-dark" src="/assets/origami/cta-mail-teal-dark.webp" srcset="/assets/origami/cta-mail-teal-dark-480.webp 480w, /assets/origami/cta-mail-teal-dark.webp 800w" sizes="(max-width: 760px) 80vw, 340px" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>
+            </div>
           </div>
           <ol class="cta-path">
-            <li><b>01</b><span>Бриф</span>Коротко про задачу</li>
-            <li><b>02</b><span>Пропозиція</span>Етапи та бюджет</li>
-            <li><b>03</b><span>Старт</span>Передоплата 50%</li>
+            <li><b>01</b><span>Залиш заявку</span>Опиши задачу у формі або брифі — цього досить, щоб почати</li>
+            <li><b>02</b><span>Отримай пропозицію</span>Етапи та бюджет — ще до старту</li>
+            <li><b>03</b><span>Стартуємо</span>Після передоплати 50% беремося до роботи</li>
           </ol>
         </div>
       </section>
@@ -765,17 +339,23 @@
       </a>
       <span>Сайти, автоматизація, внутрішні сервіси. Не публічна оферта.</span>
       <span>© 2026 BurCob</span>
+      <div class="footer-tools" role="group" aria-label="Налаштування сторінки">
+        <nav class="lang-switch footer-lang" aria-label="Мова">
+              <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+              <a href="/en/" hreflang="en" lang="en" data-lang="en">EN</a>
+            </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Увімкнути темну тему"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
+      </div>
       <nav aria-label="Контакти в підвалі">
-        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram · Антон</a>
-        <a href="https://t.me/Groteskzp" target="_blank" rel="noopener noreferrer">Telegram · Валентин</a>
+        <a href="mailto:admin@burcob.online">admin@burcob.online</a>
+        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
         <a href="https://github.com/BurCob" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="#produkt">Роботи</a>
-        <a href="#faq">Питання</a>
       </nav>
     </div>
   </footer>
 
-  <script src="/js/config.js" defer></script>
-  <script src="/js/main.js" defer></script>
+  <script src="/js/config.js?v=158" defer></script>
+  <script src="/js/contact.js?v=158" defer></script>
+  <script src="/js/main.js?v=158" defer></script>
 </body>
 </html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BurCob — Сайти та верстка</title>
+  <meta name="description" content="Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстаємо за твоїм макетом або робимо дизайн у межах задачі. Рекламу і SMM не ведемо.">
+  <meta name="author" content="BurCob">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#fbf5ec">
+  <link rel="canonical" href="https://www.burcob.online/services/sites/">
+  <link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/sites/">
+  <link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/sites/">
+  <link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/sites/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="BurCob">
+  <meta property="og:title" content="BurCob — Сайти та верстка">
+  <meta property="og:description" content="Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстаємо за твоїм макетом або робимо дизайн у межах задачі. Рекламу і SMM не ведемо.">
+  <meta property="og:url" content="https://www.burcob.online/services/sites/">
+  <meta property="og:image" content="https://www.burcob.online/assets/og-uk.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BurCob — сайти, боти й автоматизація">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BurCob — Сайти та верстка">
+  <meta name="twitter:description" content="Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстаємо за твоїм макетом або робимо дизайн у межах задачі. Рекламу і SMM не ведемо.">
+  <meta name="twitter:image" content="https://www.burcob.online/assets/og-uk.jpg">
+  <meta name="twitter:image:alt" content="BurCob — сайти, боти й автоматизація">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/styles.css?v=158">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js");
+      try {
+        var stored = localStorage.getItem("burcob-theme");
+        var theme = stored === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#1a1411" : "#fbf5ec");
+      } catch (error) {}
+      try {
+        var root = document.documentElement;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var conn = navigator.connection || {};
+        var weak = (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) || (navigator.deviceMemory && navigator.deviceMemory < 2) || conn.saveData;
+        // v11: тумблер «анімація вимк.» (localStorage "burcob-anim"); без вибору — за reduced motion
+        var anim = null;
+        try { anim = localStorage.getItem("burcob-anim"); } catch (e) {}
+        if (anim === "off" || (anim !== "on" && reduce)) root.classList.add("anim-off");
+        else if ("WebGLRenderingContext" in window && !weak) root.classList.add("k3d-live");
+      } catch (error) {}
+      // v14.6: попередньо завантажуємо фонове фото міста активної теми
+      try {
+        var dk = document.documentElement.getAttribute("data-theme") === "dark";
+        var small = window.innerWidth < 760;
+        var pl = document.createElement("link");
+        pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
+        document.head.appendChild(pl);
+      } catch (error) {}
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "ProfessionalService"],
+        "@id": "https://www.burcob.online/#organization",
+        "name": "BurCob",
+        "url": "https://www.burcob.online/",
+        "logo": "https://www.burcob.online/assets/logo.webp",
+        "image": "https://www.burcob.online/assets/og-uk.jpg",
+        "description": "Студія BurCob: лендінги, сайти, адмін-панелі, інтеграції, ERP і SaaS. Обсяг називаємо в пропозиції після розмови.",
+        "knowsLanguage": ["uk", "en"],
+        "areaServed": "UA",
+        "sameAs": ["https://github.com/BurCob"],
+        "email": "admin@burcob.online",
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "admin@burcob.online",
+            "url": "https://t.me/tony_kobs",
+            "availableLanguage": ["Ukrainian", "English"]
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Послуги BurCob",
+          "itemListElement": [
+            {
+              "@type": "Service",
+              "name": "Сайти та верстка",
+              "description": "Лендінг, корпоративний сайт або магазин. Обсяг у пропозиції після розмови."
+            },
+            {
+              "@type": "Service",
+              "name": "Автоматизація процесів",
+              "description": "Форми, таблиці й сповіщення. Обсяг у пропозиції після розмови."
+            },
+            {
+              "@type": "Service",
+              "name": "Адмін-панелі",
+              "description": "Панель для вже наявного сайту. Обсяг у пропозиції після розмови."
+            },
+            {
+              "@type": "Service",
+              "name": "Інтеграції",
+              "description": "Оплата, доставка, CRM, таблиці й Telegram-боти. Обсяг у пропозиції після розмови."
+            },
+            {
+              "@type": "Service",
+              "name": "ERP та внутрішній облік",
+              "description": "Облік під процеси задачі. Обсяг у пропозиції після розмови."
+            },
+            {
+              "@type": "Service",
+              "name": "SaaS і веб-сервіси",
+              "description": "Окремий веб-сервіс із кабінетом і ролями. Обсяг у пропозиції після розмови."
+            }
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body><div class="bg-story" aria-hidden="true"><span class="bg-far"></span><span class="bg-dim"></span><span class="bg-roof"></span><span class="bg-shade"></span></div>
+  <a class="skip" href="#zmist">До змісту</a>
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="brand-name">
+          <span class="wordmark">
+            <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="85" height="36">
+            <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="85" height="36">
+          </span>
+          <small>сайти і сервіси</small>
+        </span>
+      </a>
+      <button class="anim-toggle" type="button" data-anim-toggle aria-pressed="false"><span class="anim-switch" aria-hidden="true"></span><span class="anim-label">анімація вимк.</span></button>
+      <div class="header-tools" data-header-tools>
+        <nav class="lang-switch" aria-label="Мова">
+          <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+          <a href="/en/services/sites/" hreflang="en" lang="en" data-lang="en">EN</a>
+        </nav>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Увімкнути темну тему">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="zmist" class="svc-page">
+    <div class="wrap">
+      <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
+      <div class="svc-page-grid">
+        <figure class="svc-art svc-page-art"><img src="/assets/origami/service-sites-teal.webp" srcset="/assets/origami/service-sites-teal-480.webp 480w, /assets/origami/service-sites-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
+        <div class="svc-copy">
+          <h1 class="svc-page-title">Сайти та верстка</h1>
+          <p class="svc-text">Лендінг, корпоративний сайт або магазин: структура, мобільний вигляд, форма і базове SEO. Верстаємо за твоїм макетом або робимо дизайн у межах задачі. Рекламу і SMM не ведемо.</p>
+          <p class="svc-tags">Лендінг · Сайт · Магазин</p>
+          <div class="svc-page-cta">
+            <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+            <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <span class="wordmark">
+          <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="BurCob" width="71" height="30">
+          <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="BurCob" width="71" height="30">
+        </span>
+      </a>
+      <span>Сайти, автоматизація, внутрішні сервіси. Не публічна оферта.</span>
+      <span>© 2026 BurCob</span>
+      <div class="footer-tools" role="group" aria-label="Налаштування сторінки">
+        <nav class="lang-switch footer-lang" aria-label="Мова">
+              <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
+              <a href="/en/services/sites/" hreflang="en" lang="en" data-lang="en">EN</a>
+            </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Увімкнути темну тему"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"></path></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"></path></svg></button>
+      </div>
+      <nav aria-label="Контакти в підвалі">
+        <a href="mailto:admin@burcob.online">admin@burcob.online</a>
+        <a href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://github.com/BurCob" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/js/main.js?v=158" defer></script>
+</body>
+</html>

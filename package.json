@@ -1,0 +1,13 @@
+{
+  "name": "burcob-online",
+  "private": true,
+  "version": "15.0.0",
+  "description": "Лендінг BurCob (статичний) + serverless-функція /api/contact для заявок на пошту",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/contact.test.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
