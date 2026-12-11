@@ -336,7 +336,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=141";
+    script.src = "/js/scenes.js?v=146";
     document.head.appendChild(script);
   }
 
