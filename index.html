@@ -86,7 +86,7 @@
         var small = window.innerWidth < 760;
         var pl = document.createElement("link");
         pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
-        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (small ? "800" : "1280") + ".webp";
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
         document.head.appendChild(pl);
       } catch (error) {}
     })();
@@ -198,7 +198,7 @@
     <section class="k3d" id="hero" data-k3d aria-labelledby="k3d-title">
       <div class="k3d-bg" aria-hidden="true">
         <span class="k3d-glow"></span>
-        <span class="k3d-photo"></span><span class="k3d-scrim"></span><span class="k3d-bigtype">burco<span class="k3d-perch">b</span></span>
+        <span class="k3d-photo"></span><span class="k3d-scrim"></span><span class="k3d-clouds" aria-hidden="true"><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span><span class="k3d-cloud"><svg viewBox="0 0 200 92" aria-hidden="true"><path class="c3" d="M14 80 L30 56 L62 50 L80 26 L112 18 L138 34 L160 40 L186 60 L192 80 L176 88 L26 88 Z"/><path class="c2" d="M14 80 L30 56 L62 50 L56 88 L26 88 Z"/><path class="c1" d="M62 50 L80 26 L112 18 L104 52 L56 88 Z" opacity=".9"/><path class="c2" d="M112 18 L138 34 L160 40 L150 60 L104 52 Z"/><path class="c1" d="M160 40 L186 60 L192 80 L150 60 Z" opacity=".85"/><path class="c4" d="M56 88 L104 52 L150 60 L176 88 Z" opacity=".6"/><path class="c5" d="M80 26 L112 18 L104 52 Z" opacity=".5"/></svg></span></span><span class="k3d-bigtype">burco<span class="k3d-perch">b</span></span>
       </div>
       <img class="k3d-fallback" src="/assets/k3d/kestrel-poster.webp?v=141" width="640" height="656" data-feet-x="0.3874" data-feet-y="0.8882" alt="BurCob — орігамі-птах кобчик" fetchpriority="high" decoding="async">
       <div class="wrap k3d-copy">
@@ -212,9 +212,7 @@
     <div class="wrap">
       <section class="svc" id="poslugy" aria-labelledby="svc-title">
         <header class="svc-head">
-          <p class="kicker">01 / послуги</p>
-          <h2 id="svc-title">Послуги</h2>
-          <p>Одна послуга або кілька, якщо вони мають працювати разом. Після розмови готуємо пропозицію з етапами та бюджетом.</p>
+          <h2 id="svc-title">Які рішення для бізнесу ми пропонуємо?</h2>
         </header>
         <article class="svc-item" data-svc>
           <figure class="svc-art" data-svc-art><img src="/assets/origami/service-sites.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></figure>

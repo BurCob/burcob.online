@@ -3437,3 +3437,102 @@ html.anim-off .k3d-li, html:not(.js) .k3d-li { opacity: 1; transform: none; tran
   }
 }
 html.anim-off .k3d-photo { transition: none; transform: none; }
+
+/* =====================================================================
+   v14.7: список — одна колонка по лівому краю тексту; напис «burcob» менший на низьких екранах,
+   щоб під списком було місце; чіткіше фото з легким блюром; хмаринки поверх фото; компактніші послуги
+   ===================================================================== */
+@media (min-width: 981px) {
+  .k3d { --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh, 36svh); }
+}
+.k3d-cards .k3d-list { row-gap: 0.22em; }
+@media (min-width: 981px) and (max-height: 820px) {
+  .k3d-cards .k3d-list { row-gap: 0.14em; line-height: 1.16; }
+}
+
+/* фото: трохи блюру для глибини, трохи більший масштаб, щоб краї блюру не було видно */
+.k3d-photo {
+  inset: -3%;
+  filter: blur(2px);
+  background-image: url("/assets/k3d/city-light-1920.jpg");
+  background-image: image-set(url("/assets/k3d/city-light-1920.webp") type("image/webp"), url("/assets/k3d/city-light-1920.jpg") type("image/jpeg"));
+}
+:root[data-theme="dark"] .k3d-photo {
+  background-image: url("/assets/k3d/city-dark-1920.jpg");
+  background-image: image-set(url("/assets/k3d/city-dark-1920.webp") type("image/webp"), url("/assets/k3d/city-dark-1920.jpg") type("image/jpeg"));
+}
+@media (max-width: 760px) {
+  .k3d-photo {
+    background-image: url("/assets/k3d/city-light-800.jpg");
+    background-image: image-set(url("/assets/k3d/city-light-800.webp") type("image/webp"), url("/assets/k3d/city-light-800.jpg") type("image/jpeg"));
+  }
+  :root[data-theme="dark"] .k3d-photo {
+    background-image: url("/assets/k3d/city-dark-800.jpg");
+    background-image: image-set(url("/assets/k3d/city-dark-800.webp") type("image/webp"), url("/assets/k3d/city-dark-800.jpg") type("image/jpeg"));
+  }
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  .k3d-photo {
+    background-image: url("/assets/k3d/city-light-1280.jpg");
+    background-image: image-set(url("/assets/k3d/city-light-1280.webp") type("image/webp"), url("/assets/k3d/city-light-1280.jpg") type("image/jpeg"));
+  }
+  :root[data-theme="dark"] .k3d-photo {
+    background-image: url("/assets/k3d/city-dark-1280.jpg");
+    background-image: image-set(url("/assets/k3d/city-dark-1280.webp") type("image/webp"), url("/assets/k3d/city-dark-1280.jpg") type("image/jpeg"));
+  }
+}
+@media (min-width: 1921px) {
+  .k3d-photo {
+    background-image: url("/assets/k3d/city-light-2560.jpg");
+    background-image: image-set(url("/assets/k3d/city-light-2560.webp") type("image/webp"), url("/assets/k3d/city-light-2560.jpg") type("image/jpeg"));
+  }
+  :root[data-theme="dark"] .k3d-photo {
+    background-image: url("/assets/k3d/city-dark-2560.jpg");
+    background-image: image-set(url("/assets/k3d/city-dark-2560.webp") type("image/webp"), url("/assets/k3d/city-dark-2560.jpg") type("image/jpeg"));
+  }
+}
+
+/* хмаринки поверх фото, під написом; м'якші й пухкіші */
+.k3d-clouds { z-index: 0; }
+.k3d-cloud svg { filter: blur(1.6px); }
+.k3d-cloud { filter: drop-shadow(0 8px 18px rgba(90, 110, 110, 0.16)); }
+:root[data-theme="dark"] .k3d-cloud { filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.35)); }
+.k3d-cloud .c1 { fill: #ffffff; }
+.k3d-cloud .c2 { fill: #f8f1e6; }
+.k3d-cloud .c3 { fill: #f1e6d6; }
+:root[data-theme="dark"] .k3d-cloud .c1 { fill: #5f6f78; }
+:root[data-theme="dark"] .k3d-cloud .c2 { fill: #4c5b64; }
+:root[data-theme="dark"] .k3d-cloud .c3 { fill: #3f4d56; }
+:root[data-theme="dark"] .k3d-cloud .c4 { fill: #35424b; }
+:root[data-theme="dark"] .k3d-cloud .c5 { fill: #6b7c86; }
+
+/* послуги: один центрований рядок-вступ і менші відступи */
+.svc-head {
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  max-width: none;
+  padding: 88px 0 72px;
+}
+.svc-head h2 {
+  font-size: clamp(28px, 3.4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.svc-item {
+  min-height: 0;
+  padding: clamp(44px, 6svh, 68px) 0;
+}
+@media (max-width: 760px) {
+  .svc-head { padding: 52px 0 40px; }
+  .svc-item { padding: 32px 0; }
+}
+/* v14.7: на низьких екранах напис ще менший, щоб список з 5 пунктів став над ним */
+@media (min-width: 981px) and (max-height: 940px) { .k3d { --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 34svh); } }
+@media (min-width: 981px) and (max-height: 840px) { .k3d { --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 28svh); } }
+@media (min-width: 981px) and (max-height: 760px) { .k3d { --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 27svh); } }
+@media (min-width: 981px) and (max-height: 660px) { .k3d { --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 17svh); } }
+/* v14.7: нижня права хмаринка — правіше від останньої «b» напису */
+.k3d-cloud:nth-child(6) { --x: 84%; --y: 72%; }
+@media (min-width: 1441px) { .k3d-cloud:nth-child(6) { --x: 82%; } }

@@ -82,7 +82,7 @@ function heroExtras() {
   const title = hero.querySelector(".k3d-title");
   const copy = hero.querySelector(".k3d-copy");
   const down = hero.querySelector("[data-k3d-down]");
-  const shards = hero.querySelector(".k3d-photo"); // v14.6: легкий паралакс фонового фото від миші
+  const shards = hero.querySelector(".k3d-clouds"); // v14.7: паралакс хмаринок від миші
   const anim = () => !off();
 
   // стрілка видима, поки hero на екрані
@@ -201,86 +201,21 @@ function heroExtras() {
 
   function layoutList() {
     if (!layer || !grid) return;
-    const { hr, obs } = obstacles();
     const g = slotGeom();
-    const W = hr.width, H = hr.height;
-    const mobile = W < 981;
     const items = [...grid.children];
-    const n = items.length;
-    const pad = 6;
-    const free = (x, y, w, h) => {
-      const r = { l: x, t: y, r: x + w, b: y + h };
-      if (r.l < 8 || r.r > W - 8 || r.b > H - 6) return false;
-      return !obs.some((o) => hit(r, o, Math.min(o.pad, 2)));
-    };
-    // розкладка k пунктів у cols колонок (по колонках зверху вниз); повертає розмір
-    const arrange = (k, cols, fs) => {
-      grid.style.setProperty("--fs", fs.toFixed(2));
-      grid.style.gridTemplateColumns = "repeat(" + cols + ", max-content)";
-      grid.style.width = "max-content";
-      items.forEach((c, i) => { c.style.display = i < k ? "" : "none"; });
-      const rows = Math.ceil(k / cols);
-      items.forEach((c, i) => { if (i < k) { c.style.gridColumn = String(Math.floor(i / rows) + 1); c.style.gridRow = String((i % rows) + 1); } });
-      return { w: grid.offsetWidth, h: grid.offsetHeight };
-    };
-    const colsFor = (k) => (mobile ? [1, 2] : [1, 2, 3, 5]).filter((c) => c <= k);
-    const fss = mobile ? [1, 0.93, 0.86] : [1, 0.94, 0.88, 0.82];
-    const dys = [0, 4, 8, 14, 20];
-    const xLimit = mobile ? 200 : 420;
-    // шукаємо місце: спершу біля лівого краю текстової колонки, потім правіше
-    const find = (k, cols, fs, leftOnly) => {
-      const m = arrange(k, cols, fs);
-      const xMax = leftOnly ? g.left : Math.min(W - 8 - m.w, g.left + xLimit);
-      for (let x = g.left; x <= xMax + 0.5; x += 6) {
-        for (const dy of dys) {
-          const y = g.top + dy;
-          if (free(x, y, m.w, m.h)) return { x, y, cols, fs, k, w: m.w, h: m.h };
-        }
-      }
-      return null;
-    };
-    let best = null;
-    const scan = (k, fonts, leftOnly, multiRowOnly) => {
-      for (const fs of fonts) {
-        for (const cols of colsFor(k)) {
-          if (multiRowOnly && cols >= k && k > 1) continue; // один рядок — не список
-          const r = find(k, cols, fs, leftOnly);
-          if (r) return r;
-        }
-      }
-      return null;
-    };
-    const readable = fss.filter((f) => f >= 0.88);
-    // 1) усі пункти читабельним шрифтом: спершу ліворуч, потім правіше (якщо заважає «b» напису чи шнурок)
-    best = scan(n, readable, true, true) || scan(n, readable, false, true)
-      // 2) те саме, меншим шрифтом
-      || scan(n, fss, true, true) || scan(n, fss, false, true)
-      // 3) одним рядком, якщо інакше ніяк
-      || scan(n, fss, true, false) || scan(n, fss, false, false);
-    // 4) слот надто низький — менше пунктів, без обрізання
-    for (let k = n - 1; !best && k >= 2; k--) best = scan(k, fss, true, false) || scan(k, fss, false, false);
-    if (!best) {
-      // зовсім тісно: праворуч від лівої «b» напису, один компактний рядок; лишаємо стільки пунктів, скільки влазить без перекриття
-      const fs = fss[fss.length - 1];
-      const wm = hero.querySelector(".k3d-bigtype");
-      const ink = wm ? wmInk(wm) : [];
-      const bRight = ink.length ? ink[0].r - hr.left + 10 : g.left;
-      const x0 = Math.max(g.left, bRight);
-      for (let k = Math.min(n, 4); !best && k >= 1; k--) {
-        const m = arrange(k, k, fs);
-        for (let x = x0; x + m.w <= W - 8; x += 6) {
-          if (free(x, g.top, m.w, m.h)) { best = { x, y: g.top, cols: k, fs, k, w: m.w, h: m.h }; break; }
-        }
-      }
-      if (!best) { const m = arrange(1, 1, fs); best = { x: x0, y: g.top, cols: 1, fs, k: 1, w: m.w, h: m.h }; }
-    }
-    arrange(best.k, best.cols, best.fs);
-    grid.style.left = best.x.toFixed(1) + "px";
-    grid.style.top = best.y.toFixed(1) + "px";
+    // v14.7: завжди одна колонка, усі 5 пунктів, по лівому краю текстової колонки
+    const short = g.hr.height < 820 && g.hr.width >= 981;
+    grid.style.setProperty("--fs", short ? "0.9" : "1");
+    grid.style.gridTemplateColumns = "max-content";
+    grid.style.width = "max-content";
+    items.forEach((c, i) => { c.style.display = ""; c.style.gridColumn = "1"; c.style.gridRow = String(i + 1); });
+    const gap = g.hr.width < 981 ? 8 : short ? 2 : 5;
+    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const top = tags.getBoundingClientRect().bottom - g.hr.top + gap;
+    grid.style.left = g.left.toFixed(1) + "px";
+    grid.style.top = top.toFixed(1) + "px";
     layer.classList.add("is-placed");
-    layer.dataset.cols = String(best.cols);
-    grid._box = best;
-    // повторна розкладка могла показати пункти, які раніше були сховані — якщо їхня черга вже минула, показуємо
+    layer.dataset.cols = "1";
     if (mode === "static") showAll();
     else cards.forEach((c, i) => { if (i < seqShown) c.classList.add("is-in"); });
   }
@@ -367,7 +302,7 @@ function heroExtras() {
     window.addEventListener("pointermove", (e) => {
       tx = (e.clientX / window.innerWidth - 0.5) * 2;
       ty = (e.clientY / window.innerHeight - 0.5) * 2;
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; shards.style.setProperty("--px", tx.toFixed(3)); shards.style.setProperty("--py", ty.toFixed(3)); });
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; shards.style.setProperty("--mx", tx.toFixed(3)); shards.style.setProperty("--my", ty.toFixed(3)); });
     }, { passive: true });
   }
 }

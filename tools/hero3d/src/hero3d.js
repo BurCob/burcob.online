@@ -721,7 +721,10 @@ cord.frustumCulled = false;
     // десктоп: дзьоб/груди не заходять на заголовок і лід
     const kText = mobile ? Infinity : Math.max(60, M.perchX - textRight() - 20) / (REST.left * 1.04);
     leapCache = null;
-    const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, mobile ? Infinity : (W * 0.5) / REST.w);
+    // v14.7: на низьких десктопах напис «burcob» менший — птах не більший за ~0.9 висоти напису, щоб не налазити на список
+    const wmFsNow = parseFloat(getComputedStyle(hero.querySelector(".k3d-bigtype")).fontSize) || 0;
+    const kWm = !mobile && wmFsNow > 0 ? (wmFsNow * 0.9) / REST.h : Infinity;
+    const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm, mobile ? Infinity : (W * 0.5) / REST.w);
     M.kinfo = { kTop, kBot, kRight, kLeft, kMax, k };
     const restPx = k * REST.h;
     birdScale = restPx / (REST.h * unitPx());
