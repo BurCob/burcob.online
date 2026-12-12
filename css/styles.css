@@ -4354,3 +4354,17 @@ body { background: transparent; }
 :root[data-theme="dark"] .contact .cta-visual img.cta-img-light { display: none; filter: none; }
 :root[data-theme="dark"] .cta-visual img.cta-img-dark,
 :root[data-theme="dark"] .contact .cta-visual img.cta-img-dark { display: block !important; }
+
+/* v15.8 (landing-polish): контраст активної мови в темній темі (≥ 4.5:1), зона натискання посилань у контактах, розмір конверта */
+:root[data-theme="dark"] .lang-switch a[aria-current="page"],
+:root[data-theme="dark"] .lang-switch a[aria-current="page"]:hover,
+:root[data-theme="dark"] .footer-tools .lang-switch a[aria-current="page"] { background: #237a74; color: #fff; }
+.contact .fine a,
+.cform-fallback a { display: inline-block; padding: 3px 2px; margin: -3px -2px; }
+.cta-visual { width: min(100%, 340px); }
+
+/* v15.8: сторінка 404 — у фірмовій бірюзі (була теракотова палітра з ранньої версії) */
+.page-404 { --accent: #1f6f6b; --accent-hover: #185a57; --accent-soft: #dcefec; --on-accent: #fff; }
+:root[data-theme="dark"] .page-404 { --accent: #4fb0a8; --accent-hover: #6cc4bc; --accent-soft: #14312f; --on-accent: #0c1a19; }
+.page-404 .origami img { filter: hue-rotate(150deg) saturate(0.9); }
+:root[data-theme="dark"] .page-404 .origami img { filter: hue-rotate(150deg) saturate(0.85) brightness(0.95); }
