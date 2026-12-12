@@ -4601,3 +4601,14 @@ html.anim-off .k3d-li-head { animation: none; }
 /* v16.1: поки на екрані hero (є стрілка «гортай»), під шапкою немає розмитої «скляної» смуги —
    вона виглядала як зайва прозора плашка зверху по центру; написи шапки тримає м'яке ореолом кольору сторінки */
 body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
+
+/* v17: новий заголовок довший; в EN «business easier to run.» ширше за UA — на 981–1099 px список
+   праворуч не вміщувався й падав ліворуч на напис. Трохи менший кегль заголовка EN звільняє місце праворуч. */
+@media (min-width: 981px) and (max-width: 1099px) {
+  :root[lang="en"] .k3d-title { font-size: 56px; }
+  /* підзаголовок EN на один рядок довший — обмежуємо ширину, щоб праворуч лишилось місце під список */
+  :root[lang="en"] .k3d-sub { max-width: 30em; }
+}
+@media (min-width: 981px) and (max-width: 1099px) and (max-height: 860px) {
+  :root[lang="en"] .k3d { --hT: min(56px, max(34px, 8.6svh)); }
+}

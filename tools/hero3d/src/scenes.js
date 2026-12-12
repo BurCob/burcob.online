@@ -233,6 +233,8 @@ function heroExtras() {
     const isBlock = (o) => blocks.some((k) => Math.abs(o.l - k.l) < 2 && Math.abs(o.r - k.r) < 2 && Math.abs(o.t - k.t) < 2 && Math.abs(o.b - k.b) < 2);
     const edge = Math.max(0, (hr.width - 1440) / 2) + 40;
     const right = hr.width - edge;
+    // v17: на 981–1023 px місця праворуч менше — дозволяємо вужчу зону (список трохи зменшується)
+    const MINW = hr.width < 1024 ? 240 : 300;
     // 1) ліва межа за рядками тексту й шнурком (усе, що не птах/напис)
     let left = 0;
     obs.forEach((o) => { if (o.kind === "text" && !isBlock(o) && o.b > top0 && o.t < top0 + 260 && o.r < hr.width * 0.92) left = Math.max(left, o.r + o.pad); });
@@ -242,14 +244,14 @@ function heroExtras() {
     obs.forEach((o) => { if (o.kind === "obj" && o.r + o.pad > left - 8 && o.l < right && o.t > top0) bottomA = Math.min(bottomA, o.t - 14); });
     let leftA = left;
     obs.forEach((o) => { if (!isBlock(o) && o.b > top0 && o.t < bottomA && o.r < hr.width * 0.92 && o.kind !== "obj") leftA = Math.max(leftA, o.r + o.pad); });
-    const A = bottomA > top0 + 110 && right - leftA >= 300 ? { left: leftA, top: top0 + 2, w: right - leftA, h: bottomA - top0 - 2 } : null;
+    const A = bottomA > top0 + 110 && right - leftA >= MINW ? { left: leftA, top: top0 + 2, w: right - leftA, h: bottomA - top0 - 2 } : null;
     // 2б) варіант «праворуч від птаха»: коли напис із птахом закінчується лівіше — список стає поруч із ними на повну висоту
     let leftB = left;
     obs.forEach((o) => { if (o.kind === "obj" && o.t > top0 - 40 && o.l < right && o.r < hr.width * 0.8) leftB = Math.max(leftB, o.r + o.pad + 28); });
     const bottomB = hr.height - 12;
-    const B = right - leftB >= 300 && bottomB > top0 + 110 ? { left: leftB, top: top0 + 2, w: right - leftB, h: bottomB - top0 - 2 } : null;
+    const B = right - leftB >= MINW && bottomB > top0 + 110 ? { left: leftB, top: top0 + 2, w: right - leftB, h: bottomB - top0 - 2 } : null;
     const sc = (z) => (z ? Math.min(z.h, 190) * Math.min(z.w, 360) : 0);
-    if (A && A.h >= 175 && A.w >= 300) return A;
+    if (A && A.h >= 175 && A.w >= MINW) return A;
     return sc(B) > sc(A) ? B : A;
   }
 
