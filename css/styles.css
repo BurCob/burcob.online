@@ -4612,3 +4612,20 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 @media (min-width: 981px) and (max-width: 1099px) and (max-height: 860px) {
   :root[lang="en"] .k3d { --hT: min(56px, max(34px, 8.6svh)); }
 }
+
+/* =====================================================================
+   v16.4: контраст дрібного тексту ≥ 4.5:1 (світла тема: темніша бірюза,
+   повна непрозорість сірих підписів; темна тема: темніша заливка кнопки)
+   ===================================================================== */
+:root:not([data-theme="dark"]) .k3d-sub { color: var(--k3d-ink); }
+/* пункти «було» на 390 у світлій темі: 86% → повна непрозорість (було 4.3–4.4) */
+:root:not([data-theme="dark"]) .k3d-li-pain .k3d-li-text { color: var(--k3d-ink); }
+:root:not([data-theme="dark"]) .svc-tags { color: #0c3634; }
+:root:not([data-theme="dark"]) .svc-btn.btn-ghost,
+:root:not([data-theme="dark"]) .svc-btn { color: #0c3634; background: rgba(251, 246, 238, 0.62); }
+:root:not([data-theme="dark"]) .svc-btn:hover { color: #0c3634; background: color-mix(in srgb, #1f6f6b 10%, rgba(251, 246, 238, 0.8)); }
+:root:not([data-theme="dark"]) .cform-note { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+:root:not([data-theme="dark"]) .footer-inner > span { color: var(--ink); }
+:root:not([data-theme="dark"]) .contact .btn:not(.btn-primary) { color: #185a57; }
+:root:not([data-theme="dark"]) .contact .fine a { color: #185a57; }
+:root[data-theme="dark"] .contact .btn-primary { background: #237a74; border-color: #237a74; }
