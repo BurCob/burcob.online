@@ -1,12 +1,12 @@
 {
   "name": "BurCob",
   "short_name": "BurCob",
-  "description": "Лендінги, адмінпанелі, автоматизація та інтеграції.",
+  "description": "Лендінги, адмін-панелі, автоматизація та інтеграції.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#ffffff",
-  "theme_color": "#181819",
+  "background_color": "#fbf5ec",
+  "theme_color": "#fbf5ec",
   "lang": "uk",
   "icons": [
     {
