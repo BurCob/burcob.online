@@ -3,7 +3,7 @@
 # Шапку, підвал, мета-теги й тему бере з поточних файлів сторінок (замінює лише <main>).
 import os, re, sys, html
 sys.path.insert(0, os.path.dirname(__file__))
-from content import S, L, STEPS
+from content import S, L, STEPS, P, PROJECTS, PL
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORDER = ["sites", "automation", "admin", "integrations", "erp", "saas"]
 TITLES = {"uk": {"sites": "Сайти та верстка", "automation": "Автоматизація процесів", "admin": "Адмін-панелі", "integrations": "Інтеграції", "erp": "ERP та внутрішній облік", "saas": "SaaS і веб-сервіси"},
@@ -12,12 +12,30 @@ e = html.escape
 def pic(src, cls, sizes, alt="", lazy=True):
     base = src[:-5]
     return (f'<img class="{cls}" src="{src}" srcset="{base}-480.webp 480w, {src} 1200w" sizes="{sizes}" width="1200" height="900" alt="{e(alt)}" decoding="async"' + (' loading="lazy"' if lazy else '') + '>')
+
+def card(slug, lang, k):
+    p = P[k]; t = PL[lang]
+    desc = p.get("d_" + slug, {}).get(lang) or p[lang]["d"]
+    tags = "".join(f"<li>{e(x)}</li>" for x in p["stack"])
+    base = f"/assets/work/{p['img']}"
+    return (f'<li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>{e(p["host"])}</span></div>'
+            f'<img src="{base}.webp" srcset="{base}-480.webp 480w, {base}.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="{e(p[lang]["alt"])}" loading="lazy" decoding="async"></figure>'
+            f'<div class="sp-proj-body"><h3>{e(p["name"])}</h3><p>{e(desc)}</p><ul class="sp-stack">{tags}</ul>'
+            f'<p class="sp-credit">{e(p[lang]["credit"])}</p>'
+            f'<a class="sp-open" href="{e(p["url"])}" target="_blank" rel="noopener noreferrer">{t["open"]} ↗</a></div></li>')
+def proj_html(slug, lang):
+    t = L[lang]; ks = PROJECTS[slug]
+    if not ks:
+        return ('<!-- Проєкти: слот порожній і прихований (немає погоджених матеріалів для цієї послуги). -->\n      '
+                f'<section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects"><h2 id="sp-projects">{t["projects"]}</h2><ul class="sp-proj-list"></ul></section>')
+    cards = "".join(card(slug, lang, k) for k in ks)
+    return (f'<section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">{t["projects"]}</h2>'
+            f'<p class="sp-proj-intro">{PL[lang]["intro"]}</p><ul class="sp-proj-list sp-n{len(ks)}">{cards}</ul></section>')
 def main_html(slug, lang, old):
     c = S[slug][lang]; t = L[lang]; pre = "/en" if lang == "en" else ""
     # перша (наявна) ілюстрація і тексти з поточної сторінки
     hero_img = re.search(r'<figure class="svc-art svc-page-art">(.*?)</figure>', old, re.S).group(1)
     title = re.search(r'svc-page-title">([^<]*)', old).group(1)
-    text = re.search(r'svc-text">([^<]*)', old).group(1)
     tags = re.search(r'svc-tags">([^<]*)', old).group(1)
     req = f"{pre}/#zayavka"
     tasks = "".join(f'<li class="sp-task"><span class="sp-task-p">{e(p)}</span><span class="sp-task-s">{e(s)}</span></li>' for p, s in c["tasks"])
@@ -28,6 +46,7 @@ def main_html(slug, lang, old):
     note = f'<p class="sp-note">{e(c["note"])}</p>' if c["note"] else ""
     others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
     a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
+    projects_html = proj_html(slug, lang)
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="{pre}/#poslugy">{t["back"]}</a>
@@ -68,11 +87,7 @@ def main_html(slug, lang, old):
         <h2 id="sp-facts">{t["facts"]}</h2>
         <ul class="sp-facts">{facts}</ul>
       </section>
-      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
-      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
-        <h2 id="sp-projects">{t["projects"]}</h2>
-        <ul class="sp-project-list"></ul>
-      </section>
+      {projects_html}
       <section class="sp-block sp-cta" aria-labelledby="sp-cta">
         <h2 id="sp-cta">{t["cta_t"]}</h2>
         <p>{t["cta_p"]}</p>
@@ -94,7 +109,7 @@ for lang in ("uk", "en"):
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: main_html(slug, lang, old), old, count=1, flags=re.S)
         if 'css/service-page.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=1">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=2">', new, count=1)
         new = re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
         open(p, "w", encoding="utf-8").write(new)
         print("ok", p)
