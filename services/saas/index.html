@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — SaaS і веб-сервіси</title>
-  <meta name="description" content="Окремий веб-сервіс: кабінет, ролі й логіка продукту. Межі сервісу фіксуємо в пропозиції з етапами та бюджетом, ще до старту.">
+  <meta name="description" content="Твоя ідея у вигляді веб-сервісу: з кабінетом, ролями й логікою продукту.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -36,7 +36,8 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=159">
+  <link rel="stylesheet" href="/css/styles.css?v=160">
+  <link rel="stylesheet" href="/css/service-page.css?v=160">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -167,21 +168,60 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-saas-teal.webp" srcset="/assets/origami/service-saas-teal-480.webp 480w, /assets/origami/service-saas-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">SaaS і веб-сервіси</h1>
-          <p class="svc-text">Окремий веб-сервіс: кабінет, ролі й логіка продукту. Межі сервісу фіксуємо в пропозиції з етапами та бюджетом, ще до старту.</p>
           <p class="svc-tags">Кабінет · Ролі · Продукт</p>
+          <h1 class="svc-page-title">SaaS і веб-сервіси</h1>
+          <p class="sp-lead">Твоя ідея у вигляді веб-сервісу: з кабінетом, ролями й логікою продукту.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">Для чого</h2>
+          <p>Коли потрібна не сторінка, а продукт, яким люди користуються щодня, — це SaaS: кабінет користувача, ролі, налаштування й логіка, яка робить твій сервіс особливим.</p><p>Межі сервісу фіксуємо в пропозиції з етапами та бюджетом, ще до старту, щоб ти знав, що саме отримаєш на кожному етапі.</p>
+          <h3 class="sp-sub">Кому підходить</h3>
+          <ul class="sp-chips"><li>Стартапи й автори ідей</li><li>Освітні проєкти та школи</li><li>Компанії, що роблять продукт зі свого внутрішнього інструмента</li><li>Ніші з платною підпискою</li><li>Бізнес, якому потрібен кабінет клієнта</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-saas-a.webp" srcset="/assets/origami/svc/svc-saas-a-480.webp 480w, /assets/origami/svc/svc-saas-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Які задачі й проблеми вирішує</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Ідея є, але незрозуміло, з чого почати</span><span class="sp-task-s">розбиваємо її на етапи</span></li><li class="sp-task"><span class="sp-task-p">Потрібні різні ролі</span><span class="sp-task-s">адміністратор, менеджер, клієнт — кожному свої права</span></li><li class="sp-task"><span class="sp-task-p">Користувачі мають реєструватися</span><span class="sp-task-s">особистий кабінет і налаштування</span></li><li class="sp-task"><span class="sp-task-p">Сервіс має рости разом із тобою</span><span class="sp-task-s">закладаємо зрозумілу структуру</span></li><li class="sp-task"><span class="sp-task-p">Хочеш перевірити ідею без зайвого</span><span class="sp-task-s">перший етап — лише з головним</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-saas-b.webp" srcset="/assets/origami/svc/svc-saas-b-480.webp 480w, /assets/origami/svc/svc-saas-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">Як працюємо</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Залиш заявку</h3><p>Опиши задачу у формі або брифі — цього досить, щоб почати</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Отримай пропозицію</h3><p>Етапи та бюджет — ще до старту</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>Стартуємо</h3><p>Після передоплати 50% беремося до роботи</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Цікаві факти</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">$299 млрд</strong><p>Саме стільки, за прогнозом Gartner, мали становити світові витрати на SaaS у 2025 році.</p><a class="sp-fact-src" href="https://www.gartner.com/en/newsroom/press-releases/2024-11-19-gartner-forecasts-worldwide-public-cloud-end-user-spending-to-total-723-billion-dollars-in-2025" target="_blank" rel="noopener noreferrer">Джерело: Gartner ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">1999</strong><p>Того року заснували Salesforce — одну з перших компаній, що показала: бізнес-софт можна продавати як онлайн-сервіс.</p><a class="sp-fact-src" href="https://en.wikipedia.org/wiki/Software_as_a_service" target="_blank" rel="noopener noreferrer">Джерело: Wikipedia: Software as a service ↗</a></li></ul>
+      </section>
+      <section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">Проєкти</h2><p class="sp-proj-intro">Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано.</p><ul class="sp-proj-list sp-n6"><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>kanban.burcob.online</span></div><img src="/assets/work/kanban.webp" srcset="/assets/work/kanban-480.webp 480w, /assets/work/kanban.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка burcob Kanban з дошкою завдань" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>burcob Kanban</h3><p>Канбан-дошки українською для невеликих команд: робочі простори, ролі, запрошення, календар і список.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Prisma</li><li>MySQL</li><li>Auth.js</li></ul><p class="sp-credit">Власний продукт команди burcob</p><a class="sp-open" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>nmt.in.ua</span></div><img src="/assets/work/nmt.webp" srcset="/assets/work/nmt-480.webp 480w, /assets/work/nmt.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка nmt.in.ua: «Підготовка до НМТ з математики»" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>nmt.in.ua</h3><p>Тренажер підготовки до НМТ з математики: тести за темами, симулятор НМТ, підручник і результати.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>MySQL</li><li>next-intl</li></ul><p class="sp-credit">Командний проєкт: burcob і команда проєкту</p><a class="sp-open" href="https://nmt.in.ua" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>moya-parta.vercel.app</span></div><img src="/assets/work/parta.webp" srcset="/assets/work/parta-480.webp 480w, /assets/work/parta.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка «Моя парта»: шкільний клас і слоган" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Моя парта</h3><p>Закритий цифровий клас для учнів 1–4 класів і вчителя: завдання, тести, чат і дошка.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Prisma</li><li>MySQL</li></ul><p class="sp-credit">Командний проєкт burcob, у співпраці з іншими розробниками</p><a class="sp-open" href="https://moya-parta.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>relaxmap-front-final.vercel.app</span></div><img src="/assets/work/relaxmap.webp" srcset="/assets/work/relaxmap-480.webp 480w, /assets/work/relaxmap.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Relax Map: каталог місць відпочинку з фото" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Relax Map</h3><p>Платформа місць відпочинку в Україні: каталог із фільтрами, сторінки місць, профілі мандрівників і відгуки.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Zustand</li><li>TanStack Query</li></ul><p class="sp-credit">Командний проєкт, 12 учасників</p><a class="sp-open" href="https://relaxmap-front-final.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>knowledge-hub-sandy.vercel.app</span></div><img src="/assets/work/khub.webp" srcset="/assets/work/khub-480.webp 480w, /assets/work/khub.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Knowledge Hub: темна панель з закладками й колекціями" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Knowledge Hub</h3><p>Менеджер закладок: колекції, теги, пошук, архів, імпорт та експорт для Chrome.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Tailwind</li><li>Framer Motion</li></ul><p class="sp-credit">Демонстраційний проєкт burcob</p><a class="sp-open" href="https://knowledge-hub-sandy.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>modern-saas-dashboard-eosin.vercel.app</span></div><img src="/assets/work/nova.webp" srcset="/assets/work/nova-480.webp 480w, /assets/work/nova.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Nova: дашборд з графіками та показниками" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Nova</h3><p>Демонстраційний дашборд для SaaS: аналітика, користувачі, білінг і налаштування.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Tailwind</li><li>Recharts</li></ul><p class="sp-credit">Демонстраційний проєкт burcob</p><a class="sp-open" href="https://modern-saas-dashboard-eosin.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li></ul></section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Інші послуги">
+        <h2>Інші послуги</h2>
+        <ul><li><a href="/services/sites/">Сайти та верстка →</a></li><li><a href="/services/automation/">Автоматизація процесів →</a></li><li><a href="/services/admin/">Адмін-панелі →</a></li><li><a href="/services/integrations/">Інтеграції →</a></li><li><a href="/services/erp/">ERP та внутрішній облік →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

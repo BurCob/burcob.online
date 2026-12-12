@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Sites and front-end</title>
-  <meta name="description" content="A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.">
+  <meta name="description" content="A site that clearly explains what you sell and brings in requests — as good on a phone as on a laptop.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -35,7 +35,8 @@
   <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=159">
+  <link rel="stylesheet" href="/css/styles.css?v=160">
+  <link rel="stylesheet" href="/css/service-page.css?v=160">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -142,21 +143,60 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/en/#poslugy">← All services</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-sites-teal.webp" srcset="/assets/origami/service-sites-teal-480.webp 480w, /assets/origami/service-sites-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Sites and front-end</h1>
-          <p class="svc-text">A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.</p>
           <p class="svc-tags">Landing · Site · Shop</p>
+          <h1 class="svc-page-title">Sites and front-end</h1>
+          <p class="sp-lead">A site that clearly explains what you sell and brings in requests — as good on a phone as on a laptop.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">What it is for</h2>
+          <p>A site is a shop window that works around the clock. A visitor should understand what you offer within seconds and leave a request or place an order without effort.</p><p>We plan the structure, build a responsive layout, connect a form and basic SEO so the page gets found and opens fast. We build from your design, or design inside the task.</p>
+          <h3 class="sp-sub">Who it suits</h3>
+          <ul class="sp-chips"><li>Small businesses and services: repairs, moving, salons</li><li>Experts: psychologists, coaches, consultants</li><li>Online shops and local brands</li><li>Companies that need a corporate site</li><li>A product or promo launch — a landing page</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-a.webp" srcset="/assets/origami/svc/svc-sites-a-480.webp 480w, /assets/origami/svc/svc-sites-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Tasks and problems it solves</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Clients ask the same things in messengers</span><span class="sp-task-s">the site answers the usual questions for you</span></li><li class="sp-task"><span class="sp-task-p">The old site is awkward on a phone</span><span class="sp-task-s">a responsive layout from 360 px to large screens</span></li><li class="sp-task"><span class="sp-task-p">Requests get lost</span><span class="sp-task-s">a form collects them in one place</span></li><li class="sp-task"><span class="sp-task-p">There is a Figma design but nobody to build it</span><span class="sp-task-s">we build it faithfully</span></li><li class="sp-task"><span class="sp-task-p">There is no design</span><span class="sp-task-s">we design it inside the task</span></li><li class="sp-task"><span class="sp-task-p">Search engines don&#x27;t find the site</span><span class="sp-task-s">basic SEO: headings, meta tags, a sitemap</span></li></ul>
+          <p class="sp-note">We do not run ads or SMM — we build the site itself.</p>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-b.webp" srcset="/assets/origami/svc/svc-sites-b-480.webp 480w, /assets/origami/svc/svc-sites-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">How we work</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Send a request</h3><p>Describe your task in the form or the brief — that&#x27;s enough to begin</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Get a proposal</h3><p>Stages and a budget, before any work starts</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>We start</h3><p>After the 50% prepayment, we get to work</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Interesting facts</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">70.22%</strong><p>Roughly 7 in 10 online shopping carts are abandoned before payment — the average of 50 studies. A clear checkout is something the site itself can improve.</p><a class="sp-fact-src" href="https://baymard.com/lists/cart-abandonment-rate" target="_blank" rel="noopener noreferrer">Source: Baymard Institute ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">+53%</strong><p>After working on speed and Core Web Vitals, the Japanese store Rakuten 24 saw 53% more revenue per visitor.</p><a class="sp-fact-src" href="https://web.dev/case-studies/rakuten" target="_blank" rel="noopener noreferrer">Source: web.dev (Google) ↗</a></li></ul>
+      </section>
+      <section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">Projects</h2><p class="sp-proj-intro">Live sites built by the burcob team. Where others took part, we say so.</p><ul class="sp-proj-list sp-n4"><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>marybra.com.ua</span></div><img src="/assets/work/marybra.webp" srcset="/assets/work/marybra-480.webp 480w, /assets/work/marybra.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="MaryBra shop home page: filters and product cards" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>MaryBra</h3><p>An online shop for women’s lingerie: a catalogue with filters and size-based picking, a cart and ordering.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>MySQL</li></ul><p class="sp-credit">A burcob team project</p><a class="sp-open" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Open site ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>beremo-vezemo.vercel.app</span></div><img src="/assets/work/beremo.webp" srcset="/assets/work/beremo-480.webp 480w, /assets/work/beremo.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Beremo i Vezemo landing page: a van and an order button" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Беремо й веземо</h3><p>A landing page for a freight company in Zelenodolsk: services and quick contact with the dispatcher.</p><ul class="sp-stack"><li>Next.js</li><li>React</li></ul><p class="sp-credit">A burcob team project</p><a class="sp-open" href="https://beremo-vezemo.vercel.app" target="_blank" rel="noopener noreferrer">Open site ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>Hexa Diamonds</span></div><img src="/assets/work/hexa.webp" srcset="/assets/work/hexa-480.webp 480w, /assets/work/hexa.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Hexa Diamonds game landing with a cat character in a jungle" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Hexa Diamonds</h3><p>A landing page for a hexagon-grid puzzle game: the pitch, how to play and a Google Play link.</p><ul class="sp-stack"><li>Vite</li><li>GSAP</li><li>HTML/CSS/JS</li></ul><p class="sp-credit">The burcob team, together with one more developer</p><a class="sp-open" href="https://tony-kobs.github.io/STPP-395/" target="_blank" rel="noopener noreferrer">Open site ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>personal-designer-portfolio.vercel.app</span></div><img src="/assets/work/portfolio.webp" srcset="/assets/work/portfolio-480.webp 480w, /assets/work/portfolio.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="A web designer’s portfolio site with the headline “Make your business stand out”" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Tetiana Yashchyshyna — portfolio</h3><p>A bilingual (UA/EN) portfolio site for independent web designer Tetiana Yashchyshyna, with a project inquiry form.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>next-intl</li><li>GSAP</li></ul><p class="sp-credit">Development — the burcob team, in collaboration with the designer</p><a class="sp-open" href="https://personal-designer-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">Open site ↗</a></div></li></ul></section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Not sure where to start? Tell us about the task — we'll suggest a solution</h2>
+        <p>Describe the task in the form or the brief, or message us on Telegram. We'll point out what will help your business most and prepare a proposal with stages and a budget.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Other services">
+        <h2>Other services</h2>
+        <ul><li><a href="/en/services/automation/">Process automation →</a></li><li><a href="/en/services/admin/">Admin panels →</a></li><li><a href="/en/services/integrations/">Integrations →</a></li><li><a href="/en/services/erp/">ERP and internal accounting →</a></li><li><a href="/en/services/saas/">SaaS and web services →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

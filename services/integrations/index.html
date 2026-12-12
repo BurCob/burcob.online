@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Інтеграції</title>
-  <meta name="description" content="Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти. Підключаємо, коли в задачі є відкрите API й документація.">
+  <meta name="description" content="Оплата, доставка, чеки й боти працюють разом із твоїм сайтом — без ручного копіювання.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -36,7 +36,8 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=159">
+  <link rel="stylesheet" href="/css/styles.css?v=160">
+  <link rel="stylesheet" href="/css/service-page.css?v=160">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -167,21 +168,60 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-integrations-teal.webp" srcset="/assets/origami/service-integrations-teal-480.webp 480w, /assets/origami/service-integrations-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Інтеграції</h1>
-          <p class="svc-text">Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти. Підключаємо, коли в задачі є відкрите API й документація.</p>
           <p class="svc-tags">Оплата · Доставка · Боти</p>
+          <h1 class="svc-page-title">Інтеграції</h1>
+          <p class="sp-lead">Оплата, доставка, чеки й боти працюють разом із твоїм сайтом — без ручного копіювання.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">Для чого</h2>
+          <p>Клієнт оплатив — а ти вручну перевіряєш банк, створюєш накладну й видаєш чек. Інтеграції з’єднують сайт із сервісами, якими ти вже користуєшся.</p><p>Платежі через mono, LiqPay і WayForPay, Нова Пошта, Укрпошта, Checkbox, CRM, Google Таблиці й Telegram-боти. Підключаємо, коли в задачі є відкрите API й документація.</p>
+          <h3 class="sp-sub">Кому підходить</h3>
+          <ul class="sp-chips"><li>Інтернет-магазини</li><li>Сервіси з онлайн-оплатою чи передоплатою</li><li>Бізнес, що відправляє посилки</li><li>Компанії, які ведуть клієнтів у CRM</li><li>Ті, хто спілкується з клієнтами в Telegram</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-integrations-a.webp" srcset="/assets/origami/svc/svc-integrations-a-480.webp 480w, /assets/origami/svc/svc-integrations-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Які задачі й проблеми вирішує</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Оплату перевіряють вручну</span><span class="sp-task-s">статус замовлення оновлюється після платежу</span></li><li class="sp-task"><span class="sp-task-p">ТТН заповнюють руками</span><span class="sp-task-s">накладна створюється з даних замовлення</span></li><li class="sp-task"><span class="sp-task-p">Чек треба видати окремо</span><span class="sp-task-s">фіскальний чек через Checkbox</span></li><li class="sp-task"><span class="sp-task-p">Дані розкидані між сайтом, CRM і таблицею</span><span class="sp-task-s">синхронізація між ними</span></li><li class="sp-task"><span class="sp-task-p">Клієнти питають «де моє замовлення?»</span><span class="sp-task-s">Telegram-бот зі сповіщеннями</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-integrations-b.webp" srcset="/assets/origami/svc/svc-integrations-b-480.webp 480w, /assets/origami/svc/svc-integrations-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">Як працюємо</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Залиш заявку</h3><p>Опиши задачу у формі або брифі — цього досить, щоб почати</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Отримай пропозицію</h3><p>Етапи та бюджет — ще до старту</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>Стартуємо</h3><p>Після передоплати 50% беремося до роботи</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Цікаві факти</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">94,6%</strong><p>Саме така частка операцій з платіжними картками в Україні у 2024 році була безготівковою.</p><a class="sp-fact-src" href="https://bank.gov.ua/ua/news/all/bezgotivkovi-rozrahunki-u-2024-rotsi-suttyevo-perevajali-sered-operatsiy-z-platijnimi-kartkami" target="_blank" rel="noopener noreferrer">Джерело: Національний банк України ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">480 млн</strong><p>Стільки посилок і вантажів доставила Нова пошта за 2024 рік — це рекорд компанії.</p><a class="sp-fact-src" href="https://novaposhta.ua/480-million-parcels-2024/" target="_blank" rel="noopener noreferrer">Джерело: Нова пошта ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">1 млрд+</strong><p>У березні 2025 року Telegram перевищив мільярд активних користувачів на місяць.</p><a class="sp-fact-src" href="https://techcrunch.com/2025/03/19/telegram-founder-pavel-durov-says-app-now-has-1b-users-calls-whatsapp-a-cheap-watered-down-imitation/" target="_blank" rel="noopener noreferrer">Джерело: TechCrunch ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">29%</strong><p>Середня велика компанія використовує 897 застосунків, але інтегровано між собою лише 29% із них.</p><a class="sp-fact-src" href="https://www.salesforce.com/blog/mulesoft-connectivity-benchmark-2025/" target="_blank" rel="noopener noreferrer">Джерело: MuleSoft Connectivity Benchmark 2025 ↗</a></li></ul>
+      </section>
+      <section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">Проєкти</h2><p class="sp-proj-intro">Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано.</p><ul class="sp-proj-list sp-n2"><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>marybra.com.ua</span></div><img src="/assets/work/marybra.webp" srcset="/assets/work/marybra-480.webp 480w, /assets/work/marybra.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка магазину MaryBra: фільтри та картки товарів" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>MaryBra</h3><p>Оплата карткою через mono, накладні Нової пошти й Укрпошти, фіскальні чеки Checkbox і Telegram — усе підключено до одного магазину.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>MySQL</li></ul><p class="sp-credit">Проєкт команди burcob</p><a class="sp-open" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>kanban.burcob.online</span></div><img src="/assets/work/kanban.webp" srcset="/assets/work/kanban-480.webp 480w, /assets/work/kanban.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка burcob Kanban з дошкою завдань" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>burcob Kanban</h3><p>Платні підписки через Monobank: вебхуки, повернення коштів і фонові задачі за розкладом.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>Prisma</li><li>MySQL</li><li>Auth.js</li></ul><p class="sp-credit">Власний продукт команди burcob</p><a class="sp-open" href="https://kanban.burcob.online" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li></ul></section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Інші послуги">
+        <h2>Інші послуги</h2>
+        <ul><li><a href="/services/sites/">Сайти та верстка →</a></li><li><a href="/services/automation/">Автоматизація процесів →</a></li><li><a href="/services/admin/">Адмін-панелі →</a></li><li><a href="/services/erp/">ERP та внутрішній облік →</a></li><li><a href="/services/saas/">SaaS і веб-сервіси →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">
