@@ -394,23 +394,20 @@ cord.frustumCulled = false;
   scene.add(cord, bead);
   cord.visible = bead.visible = false;
 
-  // мішечок із золотом + монети + конфеті
+  // v16: мішечок, монети й конфеті прибрано зі сцени (слова не про гроші); об'єкти лишаються лише в мертвому коді старого фіналу
   const paperMat = new MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6, metalness: 0.15, side: DoubleSide, map: paper });
   const bag = makeBag(paperMat);
   bag.visible = false;
-  scene.add(bag);
   const COINS = isMobileDev ? 18 : 36;
   const coins = new InstancedMesh(new CylinderGeometry(0.17, 0.17, 0.05, 8), new MeshStandardMaterial({ color: "#e3a93f", emissive: "#4a2e06", roughness: 0.42, metalness: 0.12, flatShading: true }), COINS);
   coins.frustumCulled = false;
   coins.visible = false;
-  scene.add(coins);
   const CONF = 70;
   const confetti = new InstancedMesh(new PlaneGeometry(0.16, 0.09), new MeshBasicMaterial({ side: DoubleSide, toneMapped: false }), CONF);
   const confCols = [PAL.rust, PAL.orange, PAL.teal, PAL.cream, PAL.gold, PAL.rufous];
   const cc = new Color();
   for (let i = 0; i < CONF; i++) confetti.setColorAt(i, cc.set(confCols[i % confCols.length]));
   confetti.visible = false;
-  scene.add(confetti);
   const dummy = new Object3D();
   const rnd = (i, k) => {
     const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
@@ -419,13 +416,14 @@ cord.frustumCulled = false;
 
   // ---------- v14: фінал (мішечок -> монети -> кобчик вилітає -> «burcob» -> кобчик у «o») ----------
   const finEl = $("[data-fin]");
-  const FIN = { on: !!finEl && live, top: 0, h: 1, stage: null, word: null, type: null, o: null, wl: 0, ww: 1, floor: 0, oCx: 0, oTop: 0, oInT: 0, oInB: 0, fs: 1, scale: 1, bagPx: 1, coinPx: 1, fv: -1 };
+  const FIN = { on: !!finEl && live, top: 0, h: 1, stage: null, word: null, type: null, o: null, b: null, bX: 0, bTop: 0, wl: 0, ww: 1, floor: 0, oCx: 0, oTop: 0, oInT: 0, oInB: 0, fs: 1, scale: 1, bagPx: 1, coinPx: 1, fv: -1 };
   if (FIN.on) {
     FIN.stage = finEl.querySelector(".fin-stage");
     FIN.word = finEl.querySelector(".fin-word");
     FIN.type = finEl.querySelector(".fin-type");
     FIN.o = finEl.querySelector("[data-fin-o]");
-    if (!FIN.stage || !FIN.word || !FIN.type || !FIN.o) FIN.on = false;
+    FIN.b = finEl.querySelector("[data-fin-b]");
+    if (!FIN.stage || !FIN.word || !FIN.type || !FIN.o || !FIN.b) FIN.on = false;
   }
   // «o» за пікселями: зовнішній верх, внутрішній верх/низ отвору (від базової лінії)
   function inkO(cs, fs) {
@@ -476,12 +474,14 @@ cord.frustumCulled = false;
     FIN.oTop = base - ink.top;      // відносно верху сцени
     FIN.oInT = base - ink.inT;
     FIN.oInB = base - ink.inB;
-    FIN.floor = FIN.oTop + fs * 0.01; // верх малих літер — «підлога», на яку падає мішечок
-    const counter = Math.max(8, FIN.oInB - FIN.oInT);
-    const birdPx = Math.max(counter * 1.38, mobile ? 50 : 84);
+    FIN.floor = FIN.oTop + fs * 0.01; // верх малих літер
+    // v16: кобчик сидить на останній «b» (як у hero): ніжка й верх літери — за пікселями
+    const bL = FIN.stage.getBoundingClientRect().left + FIN.word.offsetLeft + FIN.b.offsetLeft;
+    const inkB = glyphInk(cs, fs, "b");
+    FIN.bX = bL + (inkB ? inkB.stem : fs * 0.12);
+    FIN.bTop = base - (inkB ? inkB.asc : fs * 0.74);
+    const birdPx = Math.max(fs * 0.42, mobile ? 64 : 96);
     FIN.scale = birdPx / (REST.h * unitPx());
-    FIN.bagPx = Math.max(fs * 0.42, 58);
-    FIN.coinPx = Math.max(fs * 0.07, 11);
     void wy0;
   }
   // верх липкої сцени у в'юпорті при скролі s
@@ -514,66 +514,12 @@ cord.frustumCulled = false;
     // v15.7: при виїзді напис більше не гасне окремо від 3D-об'єктів (торба, монети, птах) —
     // усе їде вгору разом, а під мобільною шапкою все однаково обрізається (clip-path)
     setFv(Math.max(enter, smooth(seg(f, 0.3, 0.46))));
-    // мішечок
-    const bagX = wl + ww * 0.105; // v14.8: мішечок на першій «b»
-    const bs = FIN.bagPx / (1.5 * u);
-    const fall = seg(f, 0.02, 0.2);
-    const imp = seg(f, 0.2, 0.32);
-    bag.visible = f > 0.02;
-    let mouthY = floor - FIN.bagPx * 0.86;
-    if (bag.visible) {
-      const yb = fall < 1 ? lerp(top - FIN.bagPx * 1.4, floor, ease.i(fall)) : floor;
-      const sq = imp > 0 && imp < 1 ? 0.24 * Math.sin(Math.PI * imp) * (1 - imp) : 0;
-      const defl = 1 - 0.14 * smooth(seg(f, 0.22, 0.42));
-      const sy = (1 - sq) * defl, sxz = 1 + sq * 0.6;
-      bag.scale.set(bs * sxz, bs * sy, bs * sxz);
-      bag.position.set(wx(bagX), wy(yb) + 0.78 * bs * sy, 0.35);
-      bag.rotation.set(0.12, -0.4 + (1 - fall) * 0.9, (1 - fall) * 0.18 + Math.sin(imp * Math.PI * 3) * 0.05 * (1 - imp));
-      mouthY = yb - FIN.bagPx * 0.86 * sy;
-    }
-    // монети: віялом із горловини, падають на верх літер (поза словом — вниз за кадр)
-    const ct = (f - 0.2) / 0.3;
-    coins.visible = ct > 0;
-    if (coins.visible) {
-      const g = 3.4 * H;
-      for (let i = 0; i < COINS; i++) {
-        const r1 = rnd(i, 1), r2 = rnd(i, 2), r3 = rnd(i, 3);
-        const delay = r3 * 0.12;
-        const t = Math.max(0, ct - delay);
-        const vx = (r1 * 1.15 - 0.42) * ww * 0.9;
-        const vy = (0.95 + r2 * 0.75) * H;
-        const x = bagX + vx * t;
-        const land = (fl) => (vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, fl - mouthY))) / g;
-        let fl = floor - FIN.coinPx * 0.18, tl = land(fl);
-        const xl = bagX + vx * tl;
-        if (!(xl > wl + ww * 0.03 && xl < wl + ww * 0.985)) { fl = H + FIN.coinPx * 3; tl = land(fl); }
-        let px, py, rx, ry, rz;
-        if (t < tl) {
-          px = x;
-          py = mouthY - (vy * t - 0.5 * g * t * t);
-          rx = t * (8 + 6 * r1); ry = t * 5; rz = t * (6 + 5 * r2);
-        } else {
-          px = bagX + vx * tl;
-          py = fl;
-          const lean = 0.95 + rnd(i, 4) * 0.45;
-          rx = lean; ry = rnd(i, 5) * 3; rz = (rnd(i, 6) - 0.5) * 0.4;
-        }
-        dummy.position.set(wx(px), wy(py), 0.25 + rnd(i, 7) * 0.5);
-        dummy.rotation.set(rx, ry, rz);
-        dummy.scale.setScalar(t > 0 ? FIN.coinPx / (0.34 * u) : 0.0001);
-        dummy.updateMatrix();
-        coins.setMatrixAt(i, dummy.matrix);
-      }
-      coins.instanceMatrix.needsUpdate = true;
-    }
-    // кобчик: вистрибує з мішечка, два стрибки по верху літер, стрибок у «o» (крила складені)
+    // v16: без мішечка й монет. Кобчик влітає згори й сідає на верх останньої «b», як у hero
     resetPose();
     pose.legs = 1;
     pose.fold = 1;
-    const L1 = [wl + ww * 0.555, floor]; // v14.8: кобчик на «c», окремо від мішечка
-    const L2 = [lerp(L1[0], FIN.oCx, 0.5), floor];
-    const L3 = [FIN.oCx, top + FIN.oInB];
-    const e = seg(f, 0.24, 0.44);
+    const Lb = [FIN.bX, top + FIN.bTop];
+    const e = seg(f, 0.2, 0.5);
     bird.root.visible = e > 0;
     if (!bird.root.visible) return 0;
     let grounded = 1;
@@ -591,26 +537,15 @@ cord.frustumCulled = false;
     headWorld(0, 0.05, 0);
     let P;
     if (e < 1) {
-      // з горловини: росте (вилазить із мішечка) і летить дугою вперед
-      pose.scale = FIN.scale * lerp(0.35, 1, E.o2(Math.min(1, e / 0.45)));
-      P = hopTo(e, [bagX, mouthY + FIN.bagPx * 0.25], L1, H * 0.2, { c: 0.08, l: 0.26, twitch: 0.6 });
+      // влітає зверху-ліворуч, крила складаються перед посадкою
+      const A = [Lb[0] - FIN.fs * 1.1, top - FIN.fs * 0.35];
+      P = hopTo(e, A, Lb, FIN.fs * 0.18, { c: 0.04, l: 0.2, twitch: 0.5 });
       if (e < 0.08) grounded = 0;
-    } else if (f < 0.5) {
-      P = L1;
-    } else if (f < 0.64) {
-      P = hopTo(seg(f, 0.5, 0.64), L1, L2, FIN.fs * 0.32);
-    } else if (f < 0.66) {
-      P = L2;
-    } else if (f < 0.82) {
-      const h = seg(f, 0.66, 0.82);
-      P = hopTo(h, L2, L3, FIN.fs * 0.5, { c: 0.2, l: 0.3, twitch: 0.5 });
-      pose.yaw = lerp(Math.PI * 2 + FACE_R, Math.PI * 2 - 0.62, E.io2(seg(h, 0.55, 1)));
     } else {
-      // сидить в «o»: легке «дихання» й погляд довкола
+      // сидить на «b»: легке «дихання» й погляд довкола
       perchPoseRaw(now);
-      pose.yaw = Math.PI * 2 - 0.62;
       pose.scale = FIN.scale;
-      P = L3;
+      P = Lb;
     }
     placeFeet(P[0], P[1]);
     return grounded;
@@ -739,7 +674,7 @@ cord.frustumCulled = false;
     // v14.7: на низьких десктопах напис «burcob» менший — птах не більший за ~0.9 висоти напису, щоб не налазити на список
     const wmFsNow = parseFloat(getComputedStyle(hero.querySelector(".k3d-bigtype")).fontSize) || 0;
     // v15.2: на мобільному птах теж пропорційний напису (≈1.45 висоти шрифту), а не 66% висоти екрана
-    const kWm = wmFsNow > 0 ? (wmFsNow * (mobile ? 1.45 : 0.9)) / REST.h : Infinity;
+    const kWm = wmFsNow > 0 ? (wmFsNow * (mobile ? 1.45 : H <= 860 && W >= 981 ? 0.72 : 0.9)) / REST.h : Infinity; // v16.1: на низьких десктопах птах трохи менший — під списком лишається місце
     const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm, mobile ? Infinity : (W * 0.5) / REST.w);
     M.kinfo = { kTop, kBot, kRight, kLeft, kMax, k };
     const restPx = k * REST.h;

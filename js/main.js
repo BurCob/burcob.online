@@ -232,6 +232,8 @@
     var h = Math.max(110, Math.min(520, (topY - topLimit) / fy));
     // v15.3: на телефоні постер-птах — пропорційний напису й сидить НАД «b», не закриваючи її
     if (window.innerWidth < 700) h = Math.min(h, Math.max(90, fs * 1.55));
+    // v16.1: на десктопі постер такого ж розміру, як живий птах (≈ 0.95 висоти шрифту напису), а не на пів екрана
+    else h = Math.min(h, Math.max(110, fs * (window.innerHeight <= 860 && window.innerWidth >= 981 ? 0.76 : 0.95)));
     var w = h * ratio;
     var right = hr.width - 8;
     if (stemX + (1 - fx) * w > right) { w = (right - stemX) / (1 - fx); h = w / ratio; }
@@ -387,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=158";
+    script.src = "/js/scenes.js?v=162";
     document.head.appendChild(script);
   }
 
@@ -412,7 +414,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=158";
+    script.src = "/js/hero3d.js?v=162";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
