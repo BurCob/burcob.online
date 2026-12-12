@@ -109,7 +109,7 @@ for lang in ("uk", "en"):
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: main_html(slug, lang, old), old, count=1, flags=re.S)
         if 'css/service-page.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=2">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=160">', new, count=1)
         new = re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
         open(p, "w", encoding="utf-8").write(new)
         print("ok", p)
