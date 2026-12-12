@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Автоматизація процесів</title>
-  <meta name="description" content="Повторювані кроки зводимо в один хід: форма, таблиця, сповіщення. Заявка не губиться між файлами й повідомленнями, а рутина працює сама. Платні тарифи сторонніх сервісів оплачуєш ти, окремо від нашої роботи.">
+  <meta name="description" content="Хай рутину робить система: заявка сама потрапляє в таблицю, а команда одразу отримує сповіщення.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -37,6 +37,7 @@
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -167,21 +168,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-automation-teal.webp" srcset="/assets/origami/service-automation-teal-480.webp 480w, /assets/origami/service-automation-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Автоматизація процесів</h1>
-          <p class="svc-text">Повторювані кроки зводимо в один хід: форма, таблиця, сповіщення. Заявка не губиться між файлами й повідомленнями, а рутина працює сама. Платні тарифи сторонніх сервісів оплачуєш ти, окремо від нашої роботи.</p>
           <p class="svc-tags">Форми · Таблиці · Сповіщення</p>
+          <h1 class="svc-page-title">Автоматизація процесів</h1>
+          <p class="sp-lead">Хай рутину робить система: заявка сама потрапляє в таблицю, а команда одразу отримує сповіщення.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">Для чого</h2>
+          <p>Коли ті самі дані вручну переписують із месенджера в таблицю, а потім ще й нагадують колегам, губляться і час, і заявки.</p><p>Ми зводимо повторювані кроки в один ланцюжок: форма → таблиця → сповіщення. Ти бачиш усе в одному місці, а рутина працює сама. Платні тарифи сторонніх сервісів оплачуєш ти, окремо від нашої роботи.</p>
+          <h3 class="sp-sub">Кому підходить</h3>
+          <ul class="sp-chips"><li>Сервісні компанії з потоком заявок</li><li>Магазини, де замовлення обробляють вручну</li><li>Школи, курси й репетитори</li><li>Невеликі команди, що живуть у Google Таблицях</li><li>Фахівці, які записують клієнтів самі</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-automation-a.webp" srcset="/assets/origami/svc/svc-automation-a-480.webp 480w, /assets/origami/svc/svc-automation-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Які задачі й проблеми вирішує</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Заявки з сайту й месенджерів падають у різні місця</span><span class="sp-task-s">збираємо їх в одну таблицю</span></li><li class="sp-task"><span class="sp-task-p">Дані переносять руками</span><span class="sp-task-s">форма записує їх сама</span></li><li class="sp-task"><span class="sp-task-p">Про нову заявку дізнаються із запізненням</span><span class="sp-task-s">миттєве сповіщення в Telegram чи на пошту</span></li><li class="sp-task"><span class="sp-task-p">Нагадування тримають у голові</span><span class="sp-task-s">автоматичні нагадування за розкладом</span></li><li class="sp-task"><span class="sp-task-p">Звіт раз на тиждень збирають вручну</span><span class="sp-task-s">таблиця рахує сама</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-automation-b.webp" srcset="/assets/origami/svc/svc-automation-b-480.webp 480w, /assets/origami/svc/svc-automation-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">Як працюємо</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Залиш заявку</h3><p>Опиши задачу у формі або брифі — цього досить, щоб почати</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Отримай пропозицію</h3><p>Етапи та бюджет — ще до старту</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>Стартуємо</h3><p>Після передоплати 50% беремося до роботи</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Цікаві факти</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">60%</strong><p>У приблизно 60% професій щонайменше третину дій уже можна автоматизувати наявними технологіями.</p><a class="sp-fact-src" href="https://www.mckinsey.com/featured-insights/employment-and-growth/technology-jobs-and-the-future-of-work" target="_blank" rel="noopener noreferrer">Джерело: McKinsey Global Institute ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">60%</strong><p>Працівники витрачають близько 60% робочого дня на «роботу про роботу»: пошук інформації, погодження, перемикання між інструментами, — а не на свої основні задачі.</p><a class="sp-fact-src" href="https://asana.com/resources/anatomy-of-work-index" target="_blank" rel="noopener noreferrer">Джерело: Asana, Anatomy of Work Index ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Проєкти</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Інші послуги">
+        <h2>Інші послуги</h2>
+        <ul><li><a href="/services/sites/">Сайти та верстка →</a></li><li><a href="/services/admin/">Адмін-панелі →</a></li><li><a href="/services/integrations/">Інтеграції →</a></li><li><a href="/services/erp/">ERP та внутрішній облік →</a></li><li><a href="/services/saas/">SaaS і веб-сервіси →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

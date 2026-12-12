@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Admin panels</title>
-  <meta name="description" content="A panel for a site that already exists: products, requests or internal actions. We shape it around how your process works. Building a new shop from scratch falls under the sites service, not this one.">
+  <meta name="description" content="Run your site yourself: products, requests and copy in a handy panel, without a developer on call.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -36,6 +36,7 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -142,21 +143,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/en/#poslugy">← All services</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-admin-teal.webp" srcset="/assets/origami/service-admin-teal-480.webp 480w, /assets/origami/service-admin-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Admin panels</h1>
-          <p class="svc-text">A panel for a site that already exists: products, requests or internal actions. We shape it around how your process works. Building a new shop from scratch falls under the sites service, not this one.</p>
           <p class="svc-tags">Existing site · Control</p>
+          <h1 class="svc-page-title">Admin panels</h1>
+          <p class="sp-lead">Run your site yourself: products, requests and copy in a handy panel, without a developer on call.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">What it is for</h2>
+          <p>If every change on the site needs a developer, the business waits. An admin panel gives you buttons for everyday actions: add a product, change a price or photo, review requests and update their status.</p><p>We build the panel for a site that already exists, around how your process works. Building a new shop from scratch falls under the sites service, not this one.</p>
+          <h3 class="sp-sub">Who it suits</h3>
+          <ul class="sp-chips"><li>Site owners without handy controls</li><li>Shops whose range changes often</li><li>Services that take requests or bookings</li><li>Teams where several people work with the data</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-admin-a.webp" srcset="/assets/origami/svc/svc-admin-a-480.webp 480w, /assets/origami/svc/svc-admin-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Tasks and problems it solves</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Changing a price or text means writing to a developer</span><span class="sp-task-s">you edit it yourself</span></li><li class="sp-task"><span class="sp-task-p">Requests are mixed up in the inbox</span><span class="sp-task-s">a list with filters and statuses</span></li><li class="sp-task"><span class="sp-task-p">Everyone has the same access</span><span class="sp-task-s">roles: who sees and changes what</span></li><li class="sp-task"><span class="sp-task-p">Nobody knows who changed what</span><span class="sp-task-s">an activity log</span></li><li class="sp-task"><span class="sp-task-p">Photos and banners take ages to update</span><span class="sp-task-s">upload straight from the panel</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-admin-b.webp" srcset="/assets/origami/svc/svc-admin-b-480.webp 480w, /assets/origami/svc/svc-admin-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">How we work</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Send a request</h3><p>Describe your task in the form or the brief — that&#x27;s enough to begin</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Get a proposal</h3><p>Stages and a budget, before any work starts</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>We start</h3><p>After the 50% prepayment, we get to work</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Interesting facts</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">≈ 2/3</strong><p>About two thirds of websites run on a content management system — that is, with an admin where content changes without code.</p><a class="sp-fact-src" href="https://w3techs.com/technologies/overview/content_management" target="_blank" rel="noopener noreferrer">Source: W3Techs ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">37.7%</strong><p>That is the share of websites on WordPress, the most common CMS. But an off-the-shelf CMS does not always match how a particular business works.</p><a class="sp-fact-src" href="https://w3techs.com/technologies/overview/content_management" target="_blank" rel="noopener noreferrer">Source: W3Techs ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Projects</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Not sure where to start? Tell us about the task — we'll suggest a solution</h2>
+        <p>Describe the task in the form or the brief, or message us on Telegram. We'll point out what will help your business most and prepare a proposal with stages and a budget.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Other services">
+        <h2>Other services</h2>
+        <ul><li><a href="/en/services/sites/">Sites and front-end →</a></li><li><a href="/en/services/automation/">Process automation →</a></li><li><a href="/en/services/integrations/">Integrations →</a></li><li><a href="/en/services/erp/">ERP and internal accounting →</a></li><li><a href="/en/services/saas/">SaaS and web services →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

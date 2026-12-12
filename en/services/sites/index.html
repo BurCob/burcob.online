@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Sites and front-end</title>
-  <meta name="description" content="A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.">
+  <meta name="description" content="A site that clearly explains what you sell and brings in requests — as good on a phone as on a laptop.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -36,6 +36,7 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -142,21 +143,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/en/#poslugy">← All services</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-sites-teal.webp" srcset="/assets/origami/service-sites-teal-480.webp 480w, /assets/origami/service-sites-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Sites and front-end</h1>
-          <p class="svc-text">A landing page, a corporate site or a shop: structure, a mobile layout, a form and basic SEO. Layout from your design, or design inside the task. We do not run ads or SMM.</p>
           <p class="svc-tags">Landing · Site · Shop</p>
+          <h1 class="svc-page-title">Sites and front-end</h1>
+          <p class="sp-lead">A site that clearly explains what you sell and brings in requests — as good on a phone as on a laptop.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">What it is for</h2>
+          <p>A site is a shop window that works around the clock. A visitor should understand what you offer within seconds and leave a request or place an order without effort.</p><p>We plan the structure, build a responsive layout, connect a form and basic SEO so the page gets found and opens fast. We build from your design, or design inside the task.</p>
+          <h3 class="sp-sub">Who it suits</h3>
+          <ul class="sp-chips"><li>Small businesses and services: repairs, moving, salons</li><li>Experts: psychologists, coaches, consultants</li><li>Online shops and local brands</li><li>Companies that need a corporate site</li><li>A product or promo launch — a landing page</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-a.webp" srcset="/assets/origami/svc/svc-sites-a-480.webp 480w, /assets/origami/svc/svc-sites-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Tasks and problems it solves</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Clients ask the same things in messengers</span><span class="sp-task-s">the site answers the usual questions for you</span></li><li class="sp-task"><span class="sp-task-p">The old site is awkward on a phone</span><span class="sp-task-s">a responsive layout from 360 px to large screens</span></li><li class="sp-task"><span class="sp-task-p">Requests get lost</span><span class="sp-task-s">a form collects them in one place</span></li><li class="sp-task"><span class="sp-task-p">There is a Figma design but nobody to build it</span><span class="sp-task-s">we build it faithfully</span></li><li class="sp-task"><span class="sp-task-p">There is no design</span><span class="sp-task-s">we design it inside the task</span></li><li class="sp-task"><span class="sp-task-p">Search engines don&#x27;t find the site</span><span class="sp-task-s">basic SEO: headings, meta tags, a sitemap</span></li></ul>
+          <p class="sp-note">We do not run ads or SMM — we build the site itself.</p>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-b.webp" srcset="/assets/origami/svc/svc-sites-b-480.webp 480w, /assets/origami/svc/svc-sites-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">How we work</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Send a request</h3><p>Describe your task in the form or the brief — that&#x27;s enough to begin</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Get a proposal</h3><p>Stages and a budget, before any work starts</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>We start</h3><p>After the 50% prepayment, we get to work</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Interesting facts</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">70.22%</strong><p>Roughly 7 in 10 online shopping carts are abandoned before payment — the average of 50 studies. A clear checkout is something the site itself can improve.</p><a class="sp-fact-src" href="https://baymard.com/lists/cart-abandonment-rate" target="_blank" rel="noopener noreferrer">Source: Baymard Institute ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">+53%</strong><p>After working on speed and Core Web Vitals, the Japanese store Rakuten 24 saw 53% more revenue per visitor.</p><a class="sp-fact-src" href="https://web.dev/case-studies/rakuten" target="_blank" rel="noopener noreferrer">Source: web.dev (Google) ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Projects</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Not sure where to start? Tell us about the task — we'll suggest a solution</h2>
+        <p>Describe the task in the form or the brief, or message us on Telegram. We'll point out what will help your business most and prepare a proposal with stages and a budget.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Other services">
+        <h2>Other services</h2>
+        <ul><li><a href="/en/services/automation/">Process automation →</a></li><li><a href="/en/services/admin/">Admin panels →</a></li><li><a href="/en/services/integrations/">Integrations →</a></li><li><a href="/en/services/erp/">ERP and internal accounting →</a></li><li><a href="/en/services/saas/">SaaS and web services →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

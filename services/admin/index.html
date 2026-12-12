@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Адмін-панелі</title>
-  <meta name="description" content="Панель для вже наявного сайту: товари, заявки або внутрішні дії. Збираємо її під те, як працюють твої процеси. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця.">
+  <meta name="description" content="Керуй сайтом сам: товари, заявки й тексти — у зручній панелі, без розробника під рукою.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -37,6 +37,7 @@
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -167,21 +168,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-admin-teal.webp" srcset="/assets/origami/service-admin-teal-480.webp 480w, /assets/origami/service-admin-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Адмін-панелі</h1>
-          <p class="svc-text">Панель для вже наявного сайту: товари, заявки або внутрішні дії. Збираємо її під те, як працюють твої процеси. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця.</p>
           <p class="svc-tags">Наявний сайт · Керування</p>
+          <h1 class="svc-page-title">Адмін-панелі</h1>
+          <p class="sp-lead">Керуй сайтом сам: товари, заявки й тексти — у зручній панелі, без розробника під рукою.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">Для чого</h2>
+          <p>Якщо кожну зміну на сайті доводиться просити розробника, бізнес чекає. Адмін-панель дає кнопки для щоденних дій: додати товар, змінити ціну чи фото, переглянути заявки й поміняти статус.</p><p>Збираємо панель для вже наявного сайту під те, як працюють твої процеси. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця.</p>
+          <h3 class="sp-sub">Кому підходить</h3>
+          <ul class="sp-chips"><li>Власники сайтів без зручного керування</li><li>Магазини, де асортимент оновлюється часто</li><li>Сервіси, що приймають заявки чи записи</li><li>Команди, де з даними працюють кілька людей</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-admin-a.webp" srcset="/assets/origami/svc/svc-admin-a-480.webp 480w, /assets/origami/svc/svc-admin-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Які задачі й проблеми вирішує</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Щоб змінити ціну чи текст, треба писати розробнику</span><span class="sp-task-s">редагуєш сам</span></li><li class="sp-task"><span class="sp-task-p">Заявки лежать у пошті впереміш</span><span class="sp-task-s">список із фільтрами та статусами</span></li><li class="sp-task"><span class="sp-task-p">Усі мають однаковий доступ</span><span class="sp-task-s">ролі: хто що бачить і може змінювати</span></li><li class="sp-task"><span class="sp-task-p">Незрозуміло, хто що змінив</span><span class="sp-task-s">журнал дій</span></li><li class="sp-task"><span class="sp-task-p">Фото й банери оновлюються довго</span><span class="sp-task-s">завантаження прямо з панелі</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-admin-b.webp" srcset="/assets/origami/svc/svc-admin-b-480.webp 480w, /assets/origami/svc/svc-admin-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">Як працюємо</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Залиш заявку</h3><p>Опиши задачу у формі або брифі — цього досить, щоб почати</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Отримай пропозицію</h3><p>Етапи та бюджет — ще до старту</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>Стартуємо</h3><p>Після передоплати 50% беремося до роботи</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Цікаві факти</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">≈ 2/3</strong><p>Приблизно дві третини сайтів у світі працюють на системах керування вмістом — тобто з адмінкою, де контент змінюють без коду.</p><a class="sp-fact-src" href="https://w3techs.com/technologies/overview/content_management" target="_blank" rel="noopener noreferrer">Джерело: W3Techs ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">37,7%</strong><p>Стільки сайтів працює на WordPress — найпоширенішій системі керування. Але готова CMS не завжди збігається з процесами конкретного бізнесу.</p><a class="sp-fact-src" href="https://w3techs.com/technologies/overview/content_management" target="_blank" rel="noopener noreferrer">Джерело: W3Techs ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Проєкти</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Інші послуги">
+        <h2>Інші послуги</h2>
+        <ul><li><a href="/services/sites/">Сайти та верстка →</a></li><li><a href="/services/automation/">Автоматизація процесів →</a></li><li><a href="/services/integrations/">Інтеграції →</a></li><li><a href="/services/erp/">ERP та внутрішній облік →</a></li><li><a href="/services/saas/">SaaS і веб-сервіси →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+# Генерує services/*/index.html і en/services/*/index.html з content.py.
+# Шапку, підвал, мета-теги й тему бере з поточних файлів сторінок (замінює лише <main>).
+import os, re, sys, html
+sys.path.insert(0, os.path.dirname(__file__))
+from content import S, L, STEPS
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ORDER = ["sites", "automation", "admin", "integrations", "erp", "saas"]
+TITLES = {"uk": {"sites": "Сайти та верстка", "automation": "Автоматизація процесів", "admin": "Адмін-панелі", "integrations": "Інтеграції", "erp": "ERP та внутрішній облік", "saas": "SaaS і веб-сервіси"},
+          "en": {"sites": "Sites and front-end", "automation": "Process automation", "admin": "Admin panels", "integrations": "Integrations", "erp": "ERP and internal accounting", "saas": "SaaS and web services"}}
+e = html.escape
+def pic(src, cls, sizes, alt="", lazy=True):
+    base = src[:-5]
+    return (f'<img class="{cls}" src="{src}" srcset="{base}-480.webp 480w, {src} 1200w" sizes="{sizes}" width="1200" height="900" alt="{e(alt)}" decoding="async"' + (' loading="lazy"' if lazy else '') + '>')
+def main_html(slug, lang, old):
+    c = S[slug][lang]; t = L[lang]; pre = "/en" if lang == "en" else ""
+    # перша (наявна) ілюстрація і тексти з поточної сторінки
+    hero_img = re.search(r'<figure class="svc-art svc-page-art">(.*?)</figure>', old, re.S).group(1)
+    title = re.search(r'svc-page-title">([^<]*)', old).group(1)
+    text = re.search(r'svc-text">([^<]*)', old).group(1)
+    tags = re.search(r'svc-tags">([^<]*)', old).group(1)
+    req = f"{pre}/#zayavka"
+    tasks = "".join(f'<li class="sp-task"><span class="sp-task-p">{e(p)}</span><span class="sp-task-s">{e(s)}</span></li>' for p, s in c["tasks"])
+    who = "".join(f"<li>{e(w)}</li>" for w in c["who"])
+    steps = "".join(f'<li class="sp-step"><span class="sp-step-n" aria-hidden="true">{i+1:02d}</span><h3>{e(a)}</h3><p>{e(b)}</p></li>' for i, (a, b) in enumerate(STEPS[lang]))
+    facts = "".join(f'<li class="sp-fact"><strong class="sp-fact-n">{e(n)}</strong><p>{e(txt)}</p><a class="sp-fact-src" href="{e(u)}" target="_blank" rel="noopener noreferrer">{t["source"]}: {e(src)} ↗</a></li>' for n, txt, src, u in c["facts"])
+    why = "".join(f"<p>{e(p)}</p>" for p in c["why"])
+    note = f'<p class="sp-note">{e(c["note"])}</p>' if c["note"] else ""
+    others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
+    a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
+    return f'''<main id="zmist" class="svc-page sp">
+    <div class="wrap">
+      <a class="svc-page-back" href="{pre}/#poslugy">{t["back"]}</a>
+      <section class="svc-page-grid sp-hero">
+        <figure class="svc-art svc-page-art">{hero_img}</figure>
+        <div class="svc-copy">
+          <p class="svc-tags">{tags}</p>
+          <h1 class="svc-page-title">{title}</h1>
+          <p class="sp-lead">{e(c["lead"])}</p>
+          <div class="svc-page-cta">
+            <a class="btn btn-primary" href="{req}">{t["req"]}</a>
+            <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">{t["tg"]}</a>
+          </div>
+        </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">{t["why"]}</h2>
+          {why}
+          <h3 class="sp-sub">{t["who"]}</h3>
+          <ul class="sp-chips">{who}</ul>
+        </div>
+        <figure class="sp-art">{pic(a, "sp-img", "(max-width: 760px) 92vw, 40vw")}</figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">{t["tasks"]}</h2>
+          <ul class="sp-tasks">{tasks}</ul>
+          {note}
+        </div>
+        <figure class="sp-art">{pic(b, "sp-img", "(max-width: 760px) 92vw, 40vw")}</figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">{t["how"]}</h2>
+        <ol class="sp-steps">{steps}</ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">{t["facts"]}</h2>
+        <ul class="sp-facts">{facts}</ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">{t["projects"]}</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">{t["cta_t"]}</h2>
+        <p>{t["cta_p"]}</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="{req}">{t["req"]}</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="{t["more"]}">
+        <h2>{t["more"]}</h2>
+        <ul>{others}</ul>
+      </nav>
+    </div>
+  </main>'''
+for lang in ("uk", "en"):
+    for slug in ORDER:
+        p = os.path.join(ROOT, ("en/" if lang == "en" else "") + f"services/{slug}/index.html")
+        old = open(p, encoding="utf-8").read()
+        new = re.sub(r'<main id="zmist".*?</main>', lambda m: main_html(slug, lang, old), old, count=1, flags=re.S)
+        if 'css/service-page.css' not in new:
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=1">', new, count=1)
+        new = re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
+        open(p, "w", encoding="utf-8").write(new)
+        print("ok", p)

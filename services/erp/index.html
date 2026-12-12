@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — ERP та внутрішній облік</title>
-  <meta name="description" content="Облік під твої процеси: ролі, звіти й зв’язок із сайтом або таблицею. Склад беремо з задачі, не з чужого шаблону.">
+  <meta name="description" content="Облік, що підлаштовується під твої процеси, а не навпаки: склад, ролі й звіти в одній системі.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -37,6 +37,7 @@
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -167,21 +168,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/#poslugy">← Усі послуги</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-erp-teal.webp" srcset="/assets/origami/service-erp-teal-480.webp 480w, /assets/origami/service-erp-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">ERP та внутрішній облік</h1>
-          <p class="svc-text">Облік під твої процеси: ролі, звіти й зв’язок із сайтом або таблицею. Склад беремо з задачі, не з чужого шаблону.</p>
           <p class="svc-tags">Облік · Ролі · Звіти</p>
+          <h1 class="svc-page-title">ERP та внутрішній облік</h1>
+          <p class="sp-lead">Облік, що підлаштовується під твої процеси, а не навпаки: склад, ролі й звіти в одній системі.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Написати в Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">Для чого</h2>
+          <p>Коли облік живе в десятку таблиць і зошитів, важко зрозуміти, що є на складі, хто що зробив і скільки заробили.</p><p>Ми робимо внутрішню систему під твої процеси: ролі для команди, звіти й зв’язок із сайтом або таблицею. Склад системи беремо з задачі, а не з чужого шаблону.</p>
+          <h3 class="sp-sub">Кому підходить</h3>
+          <ul class="sp-chips"><li>Виробництва й майстерні</li><li>Склади й дистрибуція</li><li>Магазини з кількома каналами продажу</li><li>Сервісні компанії з виїзними бригадами</li><li>Бізнес, який переріс таблиці</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-erp-a.webp" srcset="/assets/origami/svc/svc-erp-a-480.webp 480w, /assets/origami/svc/svc-erp-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Які задачі й проблеми вирішує</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Залишки рахують вручну</span><span class="sp-task-s">облік руху товарів</span></li><li class="sp-task"><span class="sp-task-p">Десяток таблиць із різними версіями</span><span class="sp-task-s">одна база даних</span></li><li class="sp-task"><span class="sp-task-p">Кожен бачить усе</span><span class="sp-task-s">ролі й права доступу</span></li><li class="sp-task"><span class="sp-task-p">Звіт для власника збирають днями</span><span class="sp-task-s">звіти за кнопкою</span></li><li class="sp-task"><span class="sp-task-p">Сайт і облік не знають одне про одного</span><span class="sp-task-s">зв’язок між ними</span></li><li class="sp-task"><span class="sp-task-p">Готові системи нав’язують чужі процеси</span><span class="sp-task-s">робимо під твої</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-erp-b.webp" srcset="/assets/origami/svc/svc-erp-b-480.webp 480w, /assets/origami/svc/svc-erp-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">Як працюємо</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Залиш заявку</h3><p>Опиши задачу у формі або брифі — цього досить, щоб почати</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Отримай пропозицію</h3><p>Етапи та бюджет — ще до старту</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>Стартуємо</h3><p>Після передоплати 50% беремося до роботи</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Цікаві факти</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">1990-ті</strong><p>Абревіатуру ERP першою почала вживати аналітична компанія Gartner на початку 1990-х.</p><a class="sp-fact-src" href="https://en.wikipedia.org/wiki/Enterprise_resource_planning" target="_blank" rel="noopener noreferrer">Джерело: Wikipedia: Enterprise resource planning ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">1972</strong><p>SAP, один із найвідоміших розробників ERP, заснували п’ятеро колишніх працівників IBM — з ідеєю стандартного софту для обліку в реальному часі.</p><a class="sp-fact-src" href="https://www.sap.com/about/company/history.html" target="_blank" rel="noopener noreferrer">Джерело: SAP ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Проєкти</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
+        <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і складемо пропозицію з етапами та бюджетом.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Інші послуги">
+        <h2>Інші послуги</h2>
+        <ul><li><a href="/services/sites/">Сайти та верстка →</a></li><li><a href="/services/automation/">Автоматизація процесів →</a></li><li><a href="/services/admin/">Адмін-панелі →</a></li><li><a href="/services/integrations/">Інтеграції →</a></li><li><a href="/services/saas/">SaaS і веб-сервіси →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">

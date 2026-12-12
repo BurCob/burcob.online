@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BurCob — Integrations</title>
-  <meta name="description" content="Payments via mono, LiqPay and WayForPay, Nova Poshta, Ukrposhta, Checkbox, a CRM, Google Sheets and Telegram bots. We connect them when the task has an open API and documentation.">
+  <meta name="description" content="Payments, delivery, receipts and bots work together with your site — no manual copying.">
   <meta name="author" content="BurCob">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#fbf5ec">
@@ -36,6 +36,7 @@
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/styles.css?v=158">
+  <link rel="stylesheet" href="/css/service-page.css?v=1">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -142,21 +143,64 @@
       </div>
     </div>
   </header>
-  <main id="zmist" class="svc-page">
+  <main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="/en/#poslugy">← All services</a>
-      <div class="svc-page-grid">
+      <section class="svc-page-grid sp-hero">
         <figure class="svc-art svc-page-art"><img src="/assets/origami/service-integrations-teal.webp" srcset="/assets/origami/service-integrations-teal-480.webp 480w, /assets/origami/service-integrations-teal.webp 800w" sizes="(max-width: 760px) 92vw, 46vw" width="800" height="600" alt="" decoding="async"></figure>
         <div class="svc-copy">
-          <h1 class="svc-page-title">Integrations</h1>
-          <p class="svc-text">Payments via mono, LiqPay and WayForPay, Nova Poshta, Ukrposhta, Checkbox, a CRM, Google Sheets and Telegram bots. We connect them when the task has an open API and documentation.</p>
           <p class="svc-tags">Pay · Delivery · Bots</p>
+          <h1 class="svc-page-title">Integrations</h1>
+          <p class="sp-lead">Payments, delivery, receipts and bots work together with your site — no manual copying.</p>
           <div class="svc-page-cta">
             <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
           </div>
         </div>
-      </div>
+      </section>
+      <section class="sp-block sp-split" aria-labelledby="sp-why">
+        <div class="sp-panel">
+          <h2 id="sp-why">What it is for</h2>
+          <p>A client has paid — and you check the bank by hand, create a waybill and issue a receipt. Integrations connect the site with the services you already use.</p><p>Payments via mono, LiqPay and WayForPay, Nova Poshta, Ukrposhta, Checkbox, a CRM, Google Sheets and Telegram bots. We connect them when the task has an open API and documentation.</p>
+          <h3 class="sp-sub">Who it suits</h3>
+          <ul class="sp-chips"><li>Online shops</li><li>Services with online payment or prepayment</li><li>Businesses that ship parcels</li><li>Companies that keep clients in a CRM</li><li>Those who talk to clients on Telegram</li></ul>
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-integrations-a.webp" srcset="/assets/origami/svc/svc-integrations-a-480.webp 480w, /assets/origami/svc/svc-integrations-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+        <div class="sp-panel">
+          <h2 id="sp-tasks">Tasks and problems it solves</h2>
+          <ul class="sp-tasks"><li class="sp-task"><span class="sp-task-p">Payments are checked by hand</span><span class="sp-task-s">the order status updates after payment</span></li><li class="sp-task"><span class="sp-task-p">Waybills are filled in by hand</span><span class="sp-task-s">the waybill is created from the order data</span></li><li class="sp-task"><span class="sp-task-p">A receipt has to be issued separately</span><span class="sp-task-s">a fiscal receipt via Checkbox</span></li><li class="sp-task"><span class="sp-task-p">Data is scattered between the site, CRM and a spreadsheet</span><span class="sp-task-s">they stay in sync</span></li><li class="sp-task"><span class="sp-task-p">Clients ask “where is my order?”</span><span class="sp-task-s">a Telegram bot with notifications</span></li></ul>
+          
+        </div>
+        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-integrations-b.webp" srcset="/assets/origami/svc/svc-integrations-b-480.webp 480w, /assets/origami/svc/svc-integrations-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-how">
+        <h2 id="sp-how">How we work</h2>
+        <ol class="sp-steps"><li class="sp-step"><span class="sp-step-n" aria-hidden="true">01</span><h3>Send a request</h3><p>Describe your task in the form or the brief — that&#x27;s enough to begin</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">02</span><h3>Get a proposal</h3><p>Stages and a budget, before any work starts</p></li><li class="sp-step"><span class="sp-step-n" aria-hidden="true">03</span><h3>We start</h3><p>After the 50% prepayment, we get to work</p></li></ol>
+      </section>
+      <section class="sp-block" aria-labelledby="sp-facts">
+        <h2 id="sp-facts">Interesting facts</h2>
+        <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">94.6%</strong><p>That was the share of cashless payment card transactions in Ukraine in 2024.</p><a class="sp-fact-src" href="https://bank.gov.ua/ua/news/all/bezgotivkovi-rozrahunki-u-2024-rotsi-suttyevo-perevajali-sered-operatsiy-z-platijnimi-kartkami" target="_blank" rel="noopener noreferrer">Source: National Bank of Ukraine ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">480 M</strong><p>Nova Poshta delivered 480 million parcels and shipments in 2024 — a company record.</p><a class="sp-fact-src" href="https://novaposhta.ua/480-million-parcels-2024/" target="_blank" rel="noopener noreferrer">Source: Nova Poshta ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">1 B+</strong><p>In March 2025 Telegram passed one billion monthly active users.</p><a class="sp-fact-src" href="https://techcrunch.com/2025/03/19/telegram-founder-pavel-durov-says-app-now-has-1b-users-calls-whatsapp-a-cheap-watered-down-imitation/" target="_blank" rel="noopener noreferrer">Source: TechCrunch ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">29%</strong><p>The average enterprise uses 897 applications, yet only 29% of them are integrated.</p><a class="sp-fact-src" href="https://www.salesforce.com/blog/mulesoft-connectivity-benchmark-2025/" target="_blank" rel="noopener noreferrer">Source: MuleSoft Connectivity Benchmark 2025 ↗</a></li></ul>
+      </section>
+      <!-- ПРОЄКТИ: слот порожній і прихований, доки Антон не погодить проєкти (див. PROPOSAL.md). Щоб показати — прибрати hidden і додати картки. -->
+      <section class="sp-block sp-projects" data-projects-slot hidden aria-labelledby="sp-projects">
+        <h2 id="sp-projects">Projects</h2>
+        <ul class="sp-project-list"></ul>
+      </section>
+      <section class="sp-block sp-cta" aria-labelledby="sp-cta">
+        <h2 id="sp-cta">Not sure where to start? Tell us about the task — we'll suggest a solution</h2>
+        <p>Describe the task in the form or the brief, or message us on Telegram. We'll point out what will help your business most and prepare a proposal with stages and a budget.</p>
+        <div class="svc-page-cta">
+          <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
+          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
+        </div>
+      </section>
+      <nav class="sp-block sp-others" aria-label="Other services">
+        <h2>Other services</h2>
+        <ul><li><a href="/en/services/sites/">Sites and front-end →</a></li><li><a href="/en/services/automation/">Process automation →</a></li><li><a href="/en/services/admin/">Admin panels →</a></li><li><a href="/en/services/erp/">ERP and internal accounting →</a></li><li><a href="/en/services/saas/">SaaS and web services →</a></li></ul>
+      </nav>
     </div>
   </main>
 <footer class="site-footer">
