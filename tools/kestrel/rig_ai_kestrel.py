@@ -19,6 +19,9 @@ WN = float(opt("--wn", "0.1"))       # мінімальна «назовнішн
 WELD = float(opt("--weld", "0.006"))       # зварювання копії крила
 WCLEAN = opt("--wclean", "1") == "1"       # v11: чистка рваних країв копії крила
 _LP = int(opt("--lowpoly", "1300")) > 0   # v13: на великих гранях агресивна чистка країв з'їла б крило
+# v18: «clean» — замість копії складеного крила з AI-меша (рвані острівці, асиметрія 70/37 вершин -> шипи при змаху)
+# будуємо чисті симетричні low-poly крила-аркуші (орігамі), жорстко прив'язані до кісток sh/fa/hd. «copy» — стара поведінка.
+CLEAN = opt("--wings", "clean") == "clean"
 WTHIN = float(opt("--wthin", "0.12")); WPASS = int(opt("--wpass", "5")); WISL = float(opt("--wisl", "0.08")); WOPEN = int(opt("--wopen", "2"))
 PB = 0.72            # нахил тіла, коли сидить (== PB у kestrel.js і PERCH_PITCH у hero3d.js)
 LENGTH = 2.7         # довжина птаха (дзьоб—хвіст) у bind-позі, одиниці сцени
@@ -54,7 +57,7 @@ for f in bm.faces:
         # v13.1: без шиї (x > 0.04 і z > 0.62) — інакше шматок «крила» лишався збоку шиї, коли голова поверталась
         if c.y * s > 0.03 and n.y * s > WN and inside(c.x, c.z) and not (c.x > 0.04 and c.z > 0.62) and c.z < 0.72:
             wing_faces[s].append(f)
-for s in (1, -1):
+for s in (() if CLEAN else (1, -1)):
     res = bmesh.ops.duplicate(bm, geom=wing_faces[s])
     nv = [g for g in res["geom"] if isinstance(g, bmesh.types.BMVert)]
     nf = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)]
@@ -152,6 +155,7 @@ if LOWPOLY > 0:
                     for g in e.link_faces:
                         if g in fs and g not in seen: seen.add(g); st.append(g)
             isls.append(isl)
+        if not isls: continue
         ar = [sum(f.calc_area() for f in i) for i in isls]
         drop = [f for i, a in zip(isls, ar) if a < 0.2 * max(ar) for f in i]
         dv = {v for f in drop for v in f.verts}
@@ -159,6 +163,93 @@ if LOWPOLY > 0:
         bmesh.ops.delete(bm, geom=[v for v in dv if v.is_valid and not v.link_faces], context="VERTS")
         print("lowpoly wing islands", sd, len(isls), "dropped", len(drop), "areas", sorted((round(a / max(ar), 3) for a in ar), reverse=True))
     print("lowpoly side counts", {k: sum(1 for v in bm.verts if v[TAG] == k) for k in (-1, 0, 1)}, "other", sum(1 for v in bm.verts if v[TAG] not in (-1, 0, 1)))
+
+# ---------------- v18: чисті крила-аркуші (сидячі координати, висота птаха 1) ----------------
+# Складене крило лежить уздовж боку: плече (спереду, вгорі) -> кінчик першорядних (позаду, внизу).
+# Ряди поперек крила; кожен ряд жорстко належить одній кістці (wseg 1=sh, 2=fa, 3=hd), тож при змаху
+# аркуш згинається лише по «складках» між сегментами, як папір, — без розтягнутих граней і шипів.
+WPTS = {}
+if CLEAN:
+    from mathutils.bvhtree import BVHTree
+    bm.verts.ensure_lookup_table(); bm.verts.index_update(); bm.faces.ensure_lookup_table()
+    uvl = bm.loops.layers.uv.active
+    body_f = [f for f in bm.faces if all(v[TAG] == 0 for v in f.verts)]
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in body_f])
+    WSEG = bm.verts.layers.int.new("wseg")
+    SH2 = Vector((float(opt("--wsh-x", "0.10")), float(opt("--wsh-z", "0.655"))))
+    TP2 = Vector((float(opt("--wtip-x", "-0.66")), float(opt("--wtip-z", "0.25"))))
+    ax2 = TP2 - SH2; L2 = ax2.length; ax2.normalize(); nrm2 = Vector((-ax2.y, ax2.x))   # nrm2 — до верхнього (переднього) краю
+    if nrm2.y < 0: nrm2 = -nrm2
+    # (u уздовж, верхня півширина, нижня півширина, сегмент) — силует крила боривітра: широке біля плеча, гострий кінчик
+    WW = float(opt("--wwidth", "1.45"))
+    ROWS = [(u, a * WW, b * WW, g) for u, a, b, g in
+            [(0.00, 0.050, 0.080, 1), (0.18, 0.062, 0.100, 1), (0.36, 0.058, 0.100, 2), (0.52, 0.048, 0.088, 2),
+             (0.66, 0.036, 0.070, 3), (0.80, 0.022, 0.046, 3), (0.92, 0.010, 0.020, 3), (1.00, 0.0, 0.0, 3)]]
+    # палітра крила з текстури тіла: верх/внутрішня частина — руда спина, кінчик і задній край — темні першорядні
+    _img = [n.image for n in bird.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE"][0]
+    _W, _H = _img.size; _px = _img.pixels[:]
+    def _col(uv):
+        i = (int(min(max(uv.y, 0), 1) * (_H - 1)) * _W + int(min(max(uv.x, 0), 1) * (_W - 1))) * 4
+        return Vector(_px[i:i + 3])
+    _cand = []
+    for f in body_f:
+        uvc = sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+        _cand.append((uvc, _col(uvc), f.calc_area()))
+    def pick(target, rank=0):
+        t = Vector(target)
+        best = sorted((c for c in _cand if c[2] > 1e-4), key=lambda c: (c[1] - t).length)
+        return best[min(rank, len(best) - 1)][0]
+    PAL = {"rufous": pick((0.62, 0.30, 0.13)), "rufous2": pick((0.52, 0.24, 0.10)), "dark": pick((0.16, 0.14, 0.14)), "dark2": pick((0.26, 0.24, 0.24))}
+    print("wing palette", {k: tuple(round(x, 2) for x in _col(v)) for k, v in PAL.items()})
+    OFF = float(opt("--woff", "0.016")); RIDGE = float(opt("--wridge", "0.012"))
+    def surf_y(x, z, s):
+        hit = bvh.ray_cast(Vector((x, s * 1.0, z)), Vector((0, -s, 0)))
+        if hit[0] is not None: return hit[0].y
+        near = bvh.find_nearest(Vector((x, 0.0, z)))
+        return near[0].y if near[0] is not None and near[0].y * s > 0 else s * 0.04
+    def body_uv(p):
+        loc, _n, fi, _d = bvh.find_nearest(p)
+        f = body_f[fi]
+        return sum((l[uvl].uv for l in f.loops), Vector((0, 0))) / len(f.loops)
+    for s, side in ((1, "L"), (-1, "R")):
+        rows = []
+        for u, a, b, seg in ROWS:
+            c = SH2 + ax2 * (u * L2)
+            pts = [c + nrm2 * a, c, c - nrm2 * b] if a > 0 or b > 0 else [c]
+            vs = []
+            for k, q in enumerate(pts):
+                y = surf_y(q.x, q.y, s)
+                # складка-гребінь уздовж осі (середній ряд трохи назовні) — «паперовий» злам
+                y += s * (OFF + (RIDGE if (len(pts) == 3 and k == 1) else 0.0) * (1 - u))
+                v = bm.verts.new((q.x, y, q.y)); v[TAG] = s; v[WSEG] = seg
+                vs.append(v)
+            rows.append(vs)
+        sh3 = Vector((SH2.x, surf_y(SH2.x, SH2.y, s) + s * OFF, SH2.y))
+        def at(u):
+            c = SH2 + ax2 * (u * L2); return Vector((c.x, surf_y(c.x, c.y, s) + s * OFF, c.y))
+        WPTS[s] = (sh3, at(0.36), at(0.66), at(1.0))
+        nf = []
+        for r0, r1 in zip(rows, rows[1:]):
+            if len(r1) == 3:
+                quads = [(r0[0], r0[1], r1[1], r1[0]), (r0[1], r0[2], r1[2], r1[1])]
+                for q in quads:
+                    nf.append(bm.faces.new((q[0], q[1], q[2]))); nf.append(bm.faces.new((q[0], q[2], q[3])))
+            else:
+                nf.append(bm.faces.new((r0[0], r0[1], r1[0]))); nf.append(bm.faces.new((r0[1], r0[2], r1[0])))
+        bm.normal_update()
+        for f in nf:
+            if f.normal.y * s < 0: f.normal_flip()
+            # однотонна грань кольору тіла під нею (орігамі): усі кути -> UV центру найближчої грані тіла
+            c = f.calc_center_median()
+            cu = ((Vector((c.x, c.z)) - SH2).dot(ax2)) / L2; cv = (Vector((c.x, c.z)) - SH2).dot(nrm2)
+            if cu > 0.62 or (cu > 0.4 and cv < -0.03 * WW): key = "dark" if (len(nf) + nf.index(f)) % 2 else "dark2"
+            else: key = "rufous" if cv > -0.02 or nf.index(f) % 2 else "rufous2"
+            uv0 = PAL[key]
+            for l in f.loops: l[uvl].uv = uv0
+            f.smooth = False
+        print("clean wing", side, "verts", sum(len(r) for r in rows), "faces", len(nf))
+    bm.to_mesh(me); me.update()
+    bm.free(); bm = bmesh.new(); bm.from_mesh(me); TAG = bm.verts.layers.int.get("side")
 
 # ---------------- службові точки (у сидячих координатах) ----------------
 body_verts = [v for v in bm.verts if v[TAG] == 0]
@@ -308,6 +399,9 @@ SIT = {
 mv = me.vertices
 side_attr = me.attributes["side"].data
 def wing_pts(s):
+    if CLEAN:
+        sh, el, wr, tip = (xf(p) for p in WPTS[s])
+        return sh, el, wr, tip, None
     vs = [mv[i].co for i in range(len(mv)) if side_attr[i].value == s]
     xs = sorted(vs, key=lambda c: c.x)
     k = max(8, len(xs) // 25)
@@ -360,6 +454,7 @@ def head_d(p):
 mv = me.vertices
 side_attr = me.attributes["side"].data
 SIDE = [a.value for a in side_attr]
+WSEGV = [a.value for a in me.attributes["wseg"].data] if CLEAN else None
 LPF = [a.value for a in me.attributes["lpfoot"].data] if "lpfoot" in me.attributes else None
 print("wing verts", sum(1 for x in SIDE if x == 1), sum(1 for x in SIDE if x == -1))
 G = {}
@@ -375,6 +470,9 @@ for i, v in enumerate(mv):
         # v13.1: власні лапи — жорсткі ваги: цівка на «leg», пальці й кігті на «foot»
         side = "L" if p.y > 0 else "R"
         w = {("leg." if lpf == 1 else "foot.") + side: 1.0}
+    elif s != 0 and CLEAN:
+        side = "L" if s > 0 else "R"
+        w = {("sh.", "fa.", "hd.")[max(1, min(3, WSEGV[i])) - 1] + side: 1.0}
     elif s != 0:
         side = "L" if s > 0 else "R"
         sh, el, wr, tip = WING[side]
