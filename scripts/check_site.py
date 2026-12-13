@@ -88,7 +88,7 @@ for html, lang, canonical, title_part in (
     order = [html.find(m) for m in ('id="hero"', 'id="poslugy"', 'id="fin"', 'id="pyshy"', 'id="zayavka"', "</main>")]
     need(all(o >= 0 for o in order) and order == sorted(order), f"порядок секцій порушено {lang}")
     need(html.count('class="svc-item') == 6 and html.count('class="btn btn-ghost svc-btn"') == 6, f"має бути 6 екранів послуг із кнопкою {lang}")
-    need("finale-poster.webp" in html, f"немає постера фіналу {lang}")
+    need("kestrel-poster.webp" in html and "fin-bird" in html, f"немає постера кобчика у фіналі {lang}")
     need(len(re.findall(r"<section[\s>]", html)) == 5, f"зайві секції на сторінці {lang}")
     for gone in ('id="produkt"', 'id="faq"', 'id="proces"', 'id="chomu"', 'id="stek"', 'id="zvyazka"', 'id="umovy"', 'class="pledges"', 'class="strip"', "FAQPage", 'class="faq-item"', "kanban"):
         need(gone not in html, f"прибраний блок лишився ({gone}) {lang}")

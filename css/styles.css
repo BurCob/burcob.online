@@ -4368,3 +4368,264 @@ body { background: transparent; }
 :root[data-theme="dark"] .page-404 { --accent: #4fb0a8; --accent-hover: #6cc4bc; --accent-soft: #14312f; --on-accent: #0c1a19; }
 .page-404 .origami img { filter: hue-rotate(150deg) saturate(0.9); }
 :root[data-theme="dark"] .page-404 .origami img { filter: hue-rotate(150deg) saturate(0.85) brightness(0.95); }
+
+/* =====================================================================
+   v16: правки дизайн-фідбеку
+   ===================================================================== */
+
+/* 2. hero: без підсвітки за заголовком, без червоних/теракотових слів, без підкреслення нижнього слова;
+      нейтральні чорнила замість коричневих */
+:root {
+  --k3d-ink: #14201f;
+  --k3d-dim: #6b7c79;
+  --k3d-hl-bg: transparent;
+  --k3d-glow: transparent;
+  --k3d-text-glow: none;
+}
+:root[data-theme="dark"] {
+  --k3d-ink: #f3f8f7;
+  --k3d-dim: #8da3a0;
+  --k3d-hl-bg: transparent;
+  --k3d-glow: transparent;
+  --k3d-text-glow: none;
+}
+.k3d-title,
+.k3d-title.is-lit,
+.k3d-title.is-warm,
+.k3d-live .k3d-title.is-warm { text-shadow: none !important; }
+.k3d-glow { display: none !important; }
+.k3d-hl { color: #1f6f6b; }
+:root[data-theme="dark"] .k3d-hl { color: #74cfc6; }
+.k3d-hl::before { display: none !important; }
+
+/* хмарки: холодна нейтральна палітра без бежево-коричневих тонів; праворуч угорі їх немає, коли там стоїть список */
+.k3d-cloud .c1 { fill: #ffffff; }
+.k3d-cloud .c2 { fill: #eef4f2; }
+.k3d-cloud .c3 { fill: #dbe7e4; }
+.k3d-cloud .c4 { fill: #c9dad6; }
+.k3d-cloud .c5 { fill: #f4f9f8; }
+:root[data-theme="dark"] .k3d-cloud .c1 { fill: #4e6a6a; }
+:root[data-theme="dark"] .k3d-cloud .c2 { fill: #405a5b; }
+:root[data-theme="dark"] .k3d-cloud .c3 { fill: #344b4d; }
+:root[data-theme="dark"] .k3d-cloud .c4 { fill: #2a3e41; }
+:root[data-theme="dark"] .k3d-cloud .c5 { fill: #587474; }
+.k3d-cloud { filter: drop-shadow(0 10px 14px rgba(20, 50, 50, 0.1)); }
+@media (min-width: 981px) {
+  .k3d.is-rlist .k3d-cloud:nth-child(1),
+  .k3d.is-rlist .k3d-cloud:nth-child(2),
+  .k3d.is-rlist .k3d-cloud:nth-child(4),
+  .k3d.is-rlist .k3d-cloud:nth-child(5) { display: none; }
+}
+
+/* 3. список «було → стане»: більший, контрастніший, з підписом і явним розділом */
+.k3d-cards .k3d-list {
+  font-size: calc(clamp(20px, 1.7vw, 28px) * var(--fs, 1));
+  line-height: 1.25;
+  row-gap: 0.3em;
+}
+.k3d-li { font-weight: 650; color: var(--k3d-ink); gap: 0.55em; }
+.k3d-li-pain .k3d-li-text { color: color-mix(in srgb, var(--k3d-ink) 86%, transparent); }
+/* «було»: нейтральне порожнє коло з рискою, не «помилка» */
+.k3d-li-mark {
+  width: 0.95em;
+  height: 0.95em;
+  font-size: 1em;
+  background: transparent;
+  border: 2px solid color-mix(in srgb, var(--k3d-ink) 60%, transparent);
+  color: transparent;
+  position: relative;
+}
+.k3d-li-mark::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--k3d-ink) 60%, transparent);
+}
+:root[data-theme="dark"] .k3d-li-mark { background: transparent; color: transparent; }
+/* «стане»: бірюзова галочка, бірюзові акценти */
+.k3d-li-check { width: 1.05em; height: 1.05em; background: #1f6f6b; }
+:root[data-theme="dark"] .k3d-li-check { background: #4fb0a8; }
+.k3d-li-sol .k3d-li-text { font-weight: 700; }
+
+.k3d-li-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: 0 0 0.45em;
+  padding-bottom: 0.5em;
+  font-size: 0.78em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--k3d-ink);
+  border-bottom: 2px solid color-mix(in srgb, var(--k3d-ink) 20%, transparent);
+  animation: k3d-head-in 0.5s ease both;
+}
+.k3d-li-kicker {
+  padding: 0.28em 0.8em;
+  border-radius: 999px;
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--k3d-ink);
+  background: color-mix(in srgb, var(--k3d-ink) 12%, transparent);
+}
+.k3d-li-title { font-weight: 700; letter-spacing: -0.005em; }
+.k3d-list-sol .k3d-li-head { border-bottom-color: #1f6f6b; }
+.k3d-list-sol .k3d-li-kicker { color: #fff; background: #1f6f6b; }
+.k3d-list-sol .k3d-li-title { color: #1f6f6b; }
+:root[data-theme="dark"] .k3d-list-sol .k3d-li-head { border-bottom-color: #4fb0a8; }
+:root[data-theme="dark"] .k3d-list-sol .k3d-li-kicker { color: #0c1a19; background: #4fb0a8; }
+:root[data-theme="dark"] .k3d-list-sol .k3d-li-title { color: #74cfc6; }
+.k3d-cards.is-swap .k3d-li-head { opacity: 0; transition: opacity 0.4s ease; }
+@keyframes k3d-head-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+html.anim-off .k3d-li-head { animation: none; }
+
+/* список, що стоїть праворуч від заголовка, — м'яка підкладка кольору сторінки (без рамок) */
+.k3d-cards .k3d-list { isolation: isolate; }
+.k3d-cards .k3d-list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.9em -1.2em -0.7em -1.2em;
+  border-radius: 1.4em;
+  background: radial-gradient(ellipse closest-side at 50% 50%, color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 100%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+@media (max-width: 980px) {
+  .k3d-cards .k3d-list { font-size: calc(16.5px * var(--fs, 1)); column-gap: 1.1em; row-gap: 0.3em; }
+}
+@media (max-width: 650px) {
+  .k3d-cards .k3d-list { font-size: calc(16px * var(--fs, 1)); }
+}
+@media (min-width: 981px) and (max-height: 820px) {
+  .k3d-cards .k3d-list { row-gap: 0.2em; line-height: 1.2; }
+}
+/* без JS — статичний список «стане» з тим самим підписом */
+.k3d-notes-a::before {
+  content: attr(data-head);
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 800;
+  color: #1f6f6b;
+}
+:root[data-theme="dark"] .k3d-notes-a::before { color: #74cfc6; }
+
+/* 5. фонове місто: більший блюр + осяйніше (світла тема) / приглушеніші вогні (темна), щоб текст над темними й яскравими ділянками читався */
+.k3d-photo { filter: blur(5px) saturate(0.85); }
+.bg-far { filter: blur(5px) saturate(0.85); }
+.bg-roof { filter: blur(3px) saturate(0.9); }
+.bg-story::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(251, 246, 238, 0.3);
+  pointer-events: none;
+}
+:root[data-theme="dark"] .bg-story::after { background: rgba(6, 12, 15, 0.34); }
+.k3d-scrim {
+  background:
+    linear-gradient(90deg, rgba(250, 246, 239, 0.92) 0%, rgba(250, 246, 239, 0.84) 30%, rgba(250, 246, 239, 0.55) 50%, rgba(250, 246, 239, 0.3) 72%, rgba(250, 246, 239, 0.18) 100%),
+    linear-gradient(180deg, rgba(250, 246, 239, 0.55) 0%, rgba(250, 246, 239, 0) 16%);
+}
+:root[data-theme="dark"] .k3d-scrim {
+  background:
+    linear-gradient(90deg, rgba(7, 14, 17, 0.9) 0%, rgba(7, 14, 17, 0.82) 30%, rgba(7, 14, 17, 0.58) 50%, rgba(7, 14, 17, 0.4) 72%, rgba(7, 14, 17, 0.3) 100%),
+    linear-gradient(180deg, rgba(6, 10, 14, 0.6) 0%, rgba(6, 10, 14, 0) 18%);
+}
+
+/* 7. фінал: без мішечка й монет; статичний кобчик на верху останньої «b» (позиція — в частках кегля слова) */
+.fin-bird {
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--fin-fs) * 0.62);
+  height: auto;
+  left: calc(var(--fin-fs) * 2.4498);
+  top: calc(var(--fin-fs) * -0.4025);
+  max-width: none;
+  pointer-events: none;
+}
+.k3d-live .fin-bird { display: none; }
+.fin-o { -webkit-text-fill-color: inherit; }
+
+/* =====================================================================
+   v16.1: hero на 1024–1440 px і на низьких екранах (≈470–860 px заввишки) — рівна композиція.
+   Список «Було» стоїть праворуч від заголовка, тож напис «burcob» більше не зменшується під нього:
+   розмір напису рахується з вільної висоти під текстом, птах пропорційний напису, «гортай» — по центру напису.
+   ===================================================================== */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .k3d {
+    --hT: min(calc(var(--k3d-w) * 0.0612), max(34px, 8.6svh));
+    --hS: min(max(19px, calc(var(--k3d-w) * 0.0158)), max(15px, 2.75svh));
+    --hBlock: calc(var(--header-h) + clamp(12px, 3.2svh, 64px) + var(--hT) * 2.4 + var(--hS) * 3.1 + 46px);
+    /* список «Було/Стане» праворуч від заголовка, птах на «b» стоїть під ним: напис росте до місця, що лишається */
+    --hList: clamp(125px, 24svh, 190px);
+    --hListEnd: calc(var(--header-h) + clamp(12px, 3.2svh, 64px) + var(--hList) + 20px);
+    --wm-fs: min(calc((var(--k3d-w) - var(--wm-pad) - var(--wm-r)) / 3.13), 52svh, calc((100svh - var(--hBlock) - 74px) / 0.8), max(calc((100svh - var(--hListEnd) - 104px) / 1.4), calc((max(calc(var(--hT) * 10.5), calc(var(--hS) * 32)) + 43px) / 3.45)));
+  }
+  .k3d { padding-top: calc(var(--header-h) + clamp(12px, 3.2svh, 64px)); }
+  .k3d-title { font-size: var(--hT); }
+  .k3d-sub { font-size: var(--hS); margin-top: calc(var(--hT) * 0.3); max-width: min(34em, 100%); }
+  .k3d-cards .k3d-list { row-gap: 0.14em; line-height: 1.16; }
+}
+@media (min-width: 981px) and (max-height: 700px) {
+  .k3d-cards .k3d-list { font-size: calc(clamp(17px, 1.7vw, 28px) * var(--fs, 1)); }
+}
+/* без 3D: постер птаха такого ж розміру, як живий (≈ 0.9 висоти шрифту напису), а не на пів екрана */
+@media (min-width: 981px) {
+  .k3d-fallback,
+  .k3d-off .k3d-fallback,
+  :root:not(.k3d-live):not(.k3d-static) .k3d-fallback {
+    --pz-h: min(max(110px, calc(var(--wm-fs) * 0.8)), 52vw, 400px);
+  }
+}
+/* стрілка «гортай» — по центру напису «burcob» (JS ставить --wm-cx), на вузьких — по центру екрана */
+@media (min-width: 981px) {
+  .k3d-down { left: var(--wm-cx, 50%); }
+}
+/* дуже низькі вікна: рядок міток послуг ховаємо — він тіснить птаха й напис, а ті самі послуги є в навігації нижче */
+@media (min-width: 981px) and (max-height: 640px) {
+  .k3d-tags { display: none; }
+}
+/* ≤520 px заввишки: лишаємо заголовок, список, напис і птаха — підзаголовок не вміщується поруч із птахом */
+@media (min-width: 1024px) and (max-height: 520px) {
+  .k3d { --hS: 0px; }
+  .k3d-sub { display: none; }
+}
+
+/* v16.1: поки на екрані hero (є стрілка «гортай»), під шапкою немає розмитої «скляної» смуги —
+   вона виглядала як зайва прозора плашка зверху по центру; написи шапки тримає м'яке ореолом кольору сторінки */
+body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
+
+/* v17: новий заголовок довший; в EN «business easier to run.» ширше за UA — на 981–1099 px список
+   праворуч не вміщувався й падав ліворуч на напис. Трохи менший кегль заголовка EN звільняє місце праворуч. */
+@media (min-width: 981px) and (max-width: 1099px) {
+  :root[lang="en"] .k3d-title { font-size: 56px; }
+  /* підзаголовок EN на один рядок довший — обмежуємо ширину, щоб праворуч лишилось місце під список */
+  :root[lang="en"] .k3d-sub { max-width: 30em; }
+}
+@media (min-width: 981px) and (max-width: 1099px) and (max-height: 860px) {
+  :root[lang="en"] .k3d { --hT: min(56px, max(34px, 8.6svh)); }
+}
+
+/* =====================================================================
+   v16.4: контраст дрібного тексту ≥ 4.5:1 (світла тема: темніша бірюза,
+   повна непрозорість сірих підписів; темна тема: темніша заливка кнопки)
+   ===================================================================== */
+:root:not([data-theme="dark"]) .k3d-sub { color: var(--k3d-ink); }
+/* пункти «було» на 390 у світлій темі: 86% → повна непрозорість (було 4.3–4.4) */
+:root:not([data-theme="dark"]) .k3d-li-pain .k3d-li-text { color: var(--k3d-ink); }
+:root:not([data-theme="dark"]) .svc-tags { color: #0c3634; }
+:root:not([data-theme="dark"]) .svc-btn.btn-ghost,
+:root:not([data-theme="dark"]) .svc-btn { color: #0c3634; background: rgba(251, 246, 238, 0.62); }
+:root:not([data-theme="dark"]) .svc-btn:hover { color: #0c3634; background: color-mix(in srgb, #1f6f6b 10%, rgba(251, 246, 238, 0.8)); }
+:root:not([data-theme="dark"]) .cform-note { color: color-mix(in srgb, var(--ink) 88%, transparent); }
+:root:not([data-theme="dark"]) .footer-inner > span { color: var(--ink); }
+:root:not([data-theme="dark"]) .contact .btn:not(.btn-primary) { color: #185a57; }
+:root:not([data-theme="dark"]) .contact .fine a { color: #185a57; }
+:root[data-theme="dark"] .contact .btn-primary { background: #237a74; border-color: #237a74; }

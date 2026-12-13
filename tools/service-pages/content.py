@@ -33,7 +33,7 @@ S["sites"] = {
          ("Є макет у Figma, але нема кому зверстати", "верстаємо точно за ним"),
          ("Дизайну немає", "робимо його в межах задачі"),
          ("Сайт не знаходять у пошуку", "базове SEO: заголовки, мета-теги, карта сайту")],
-  note="Рекламу і SMM не ведемо — робимо сам сайт.",
+  note="Уся увага — на самому сайті: структура, верстка, форма й базове SEO.",
   facts=[("70,22%", "Приблизно 7 з 10 кошиків в інтернет-магазинах кидають до оплати — це середнє з 50 досліджень. Зрозуміле оформлення замовлення — те, що можна покращити на самому сайті.", "Baymard Institute", "https://baymard.com/lists/cart-abandonment-rate"),
          ("+53%", "Японський магазин Rakuten 24 після роботи над швидкістю й Core Web Vitals отримав на 53% більше виручки на одного відвідувача.", "web.dev (Google)", "https://web.dev/case-studies/rakuten")]),
  "en": dict(
@@ -47,7 +47,7 @@ S["sites"] = {
          ("There is a Figma design but nobody to build it", "we build it faithfully"),
          ("There is no design", "we design it inside the task"),
          ("Search engines don't find the site", "basic SEO: headings, meta tags, a sitemap")],
-  note="We do not run ads or SMM — we build the site itself.",
+  note="Our whole focus is the site itself: structure, layout, a form and basic SEO.",
   facts=[("70.22%", "Roughly 7 in 10 online shopping carts are abandoned before payment — the average of 50 studies. A clear checkout is something the site itself can improve.", "Baymard Institute", "https://baymard.com/lists/cart-abandonment-rate"),
          ("+53%", "After working on speed and Core Web Vitals, the Japanese store Rakuten 24 saw 53% more revenue per visitor.", "web.dev (Google)", "https://web.dev/case-studies/rakuten")]),
 }
@@ -55,7 +55,7 @@ S["automation"] = {
  "uk": dict(
   lead="Хай рутину робить система: заявка сама потрапляє в таблицю, а команда одразу отримує сповіщення.",
   why=["Коли ті самі дані вручну переписують із месенджера в таблицю, а потім ще й нагадують колегам, губляться і час, і заявки.",
-       "Ми зводимо повторювані кроки в один ланцюжок: форма → таблиця → сповіщення. Ти бачиш усе в одному місці, а рутина працює сама. Платні тарифи сторонніх сервісів оплачуєш ти, окремо від нашої роботи."],
+       "Ми зводимо повторювані кроки в один ланцюжок: форма → таблиця → сповіщення. Ти бачиш усе в одному місці, а рутина працює сама. Сервіси працюють на твоїх акаунтах і тарифах, тож усе лишається під твоїм контролем."],
   who=["Сервісні компанії з потоком заявок", "Магазини, де замовлення обробляють вручну", "Школи, курси й репетитори", "Невеликі команди, що живуть у Google Таблицях", "Фахівці, які записують клієнтів самі"],
   tasks=[("Заявки з сайту й месенджерів падають у різні місця", "збираємо їх в одну таблицю"),
          ("Дані переносять руками", "форма записує їх сама"),
@@ -68,7 +68,7 @@ S["automation"] = {
  "en": dict(
   lead="Let the system do the routine: a request lands in the spreadsheet by itself and the team gets notified right away.",
   why=["When the same data is copied by hand from a messenger into a spreadsheet and then colleagues have to be reminded, both time and requests get lost.",
-       "We turn repeated steps into one chain: form → spreadsheet → notice. You see everything in one place and the routine runs on its own. You pay third-party plans yourself, apart from our work."],
+       "We turn repeated steps into one chain: form → spreadsheet → notice. You see everything in one place and the routine runs on its own. Services run on your own accounts and plans, so everything stays under your control."],
   who=["Service companies with a stream of requests", "Shops that process orders by hand", "Schools, courses and tutors", "Small teams that live in Google Sheets", "Specialists who book clients themselves"],
   tasks=[("Requests from the site and messengers land in different places", "we gather them in one spreadsheet"),
          ("Data is moved by hand", "the form records it itself"),
@@ -81,10 +81,10 @@ S["automation"] = {
 }
 S["admin"] = {
  "uk": dict(
-  lead="Керуй сайтом сам: товари, заявки й тексти — у зручній панелі, без розробника під рукою.",
-  why=["Якщо кожну зміну на сайті доводиться просити розробника, бізнес чекає. Адмін-панель дає кнопки для щоденних дій: додати товар, змінити ціну чи фото, переглянути заявки й поміняти статус.",
-       "Збираємо панель для вже наявного сайту під те, як працюють твої процеси. Окремий магазин з нуля — це послуга «Сайти та верстка», а не ця."],
-  who=["Власники сайтів без зручного керування", "Магазини, де асортимент оновлюється часто", "Сервіси, що приймають заявки чи записи", "Команди, де з даними працюють кілька людей"],
+  lead="Керуй сайтом сам: товари, заявки й тексти — у зручній панелі, щоб зміни з’являлися одразу.",
+  why=["Коли кожна зміна на сайті — окрема задача для розробника, бізнес чекає. Адмін-панель дає кнопки для щоденних дій: додати товар, змінити ціну чи фото, переглянути заявки й поміняти статус.",
+       "Збираємо панель для твого сайту під те, як працюють твої процеси: товари, заявки й внутрішні дії в одному місці, щоб керувати сайтом було легко."],
+  who=["Власники сайтів, яким потрібне зручне керування", "Магазини, де асортимент оновлюється часто", "Сервіси, що приймають заявки чи записи", "Команди, де з даними працюють кілька людей"],
   tasks=[("Щоб змінити ціну чи текст, треба писати розробнику", "редагуєш сам"),
          ("Заявки лежать у пошті впереміш", "список із фільтрами та статусами"),
          ("Усі мають однаковий доступ", "ролі: хто що бачить і може змінювати"),
@@ -92,12 +92,12 @@ S["admin"] = {
          ("Фото й банери оновлюються довго", "завантаження прямо з панелі")],
   note="",
   facts=[("≈ 2/3", "Приблизно дві третини сайтів у світі працюють на системах керування вмістом — тобто з адмінкою, де контент змінюють без коду.", "W3Techs", "https://w3techs.com/technologies/overview/content_management"),
-         ("37,7%", "Стільки сайтів працює на WordPress — найпоширенішій системі керування. Але готова CMS не завжди збігається з процесами конкретного бізнесу.", "W3Techs", "https://w3techs.com/technologies/overview/content_management")]),
+         ("37,7%", "Стільки сайтів працює на WordPress — найпоширенішій системі керування. Готова CMS — добрий старт, а панель під твої процеси додає саме ті дії, які потрібні твоєму бізнесу.", "W3Techs", "https://w3techs.com/technologies/overview/content_management")]),
  "en": dict(
-  lead="Run your site yourself: products, requests and copy in a handy panel, without a developer on call.",
-  why=["If every change on the site needs a developer, the business waits. An admin panel gives you buttons for everyday actions: add a product, change a price or photo, review requests and update their status.",
-       "We build the panel for a site that already exists, around how your process works. Building a new shop from scratch falls under the sites service, not this one."],
-  who=["Site owners without handy controls", "Shops whose range changes often", "Services that take requests or bookings", "Teams where several people work with the data"],
+  lead="Run your site yourself: products, requests and copy in a handy panel, so changes go live right away.",
+  why=["When every change on the site is a separate task for a developer, the business waits. An admin panel gives you buttons for everyday actions: add a product, change a price or photo, review requests and update their status.",
+       "We build the panel for your site around how your process works: products, requests and internal actions in one place, so running the site feels easy."],
+  who=["Site owners who want handy controls", "Shops whose range changes often", "Services that take requests or bookings", "Teams where several people work with the data"],
   tasks=[("Changing a price or text means writing to a developer", "you edit it yourself"),
          ("Requests are mixed up in the inbox", "a list with filters and statuses"),
          ("Everyone has the same access", "roles: who sees and changes what"),
@@ -105,7 +105,7 @@ S["admin"] = {
          ("Photos and banners take ages to update", "upload straight from the panel")],
   note="",
   facts=[("≈ 2/3", "About two thirds of websites run on a content management system — that is, with an admin where content changes without code.", "W3Techs", "https://w3techs.com/technologies/overview/content_management"),
-         ("37.7%", "That is the share of websites on WordPress, the most common CMS. But an off-the-shelf CMS does not always match how a particular business works.", "W3Techs", "https://w3techs.com/technologies/overview/content_management")]),
+         ("37.7%", "That is the share of websites on WordPress, the most common CMS. An off-the-shelf CMS is a good start, and a panel built for your process adds exactly the actions your business needs.", "W3Techs", "https://w3techs.com/technologies/overview/content_management")]),
 }
 S["integrations"] = {
  "uk": dict(
@@ -143,7 +143,7 @@ S["erp"] = {
  "uk": dict(
   lead="Облік, що підлаштовується під твої процеси, а не навпаки: склад, ролі й звіти в одній системі.",
   why=["Коли облік живе в десятку таблиць і зошитів, важко зрозуміти, що є на складі, хто що зробив і скільки заробили.",
-       "Ми робимо внутрішню систему під твої процеси: ролі для команди, звіти й зв’язок із сайтом або таблицею. Склад системи беремо з задачі, а не з чужого шаблону."],
+       "Ми робимо внутрішню систему під твої процеси: ролі для команди, звіти й зв’язок із сайтом або таблицею. Склад системи виходить із твоєї задачі — під твій процес."],
   who=["Виробництва й майстерні", "Склади й дистрибуція", "Магазини з кількома каналами продажу", "Сервісні компанії з виїзними бригадами", "Бізнес, який переріс таблиці"],
   tasks=[("Залишки рахують вручну", "облік руху товарів"),
          ("Десяток таблиць із різними версіями", "одна база даних"),
@@ -157,7 +157,7 @@ S["erp"] = {
  "en": dict(
   lead="Accounting that fits your process, not the other way round: stock, roles and reports in one system.",
   why=["When accounting lives in a dozen spreadsheets and notebooks, it is hard to see what is in stock, who did what and how much you earned.",
-       "We build an internal system for your process: team roles, reports and a link to the site or a spreadsheet. The shape comes from the task, not from someone else’s template."],
+       "We build an internal system for your process: team roles, reports and a link to the site or a spreadsheet. The shape follows your task and your process."],
   who=["Manufacturers and workshops", "Warehouses and distribution", "Shops with several sales channels", "Service companies with field crews", "Businesses that have outgrown spreadsheets"],
   tasks=[("Stock is counted by hand", "tracking of goods movement"),
          ("A dozen spreadsheets in different versions", "one database"),

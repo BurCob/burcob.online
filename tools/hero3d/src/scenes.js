@@ -158,8 +158,8 @@ function heroExtras() {
     const hr = hero.getBoundingClientRect();
     const obs = [];
     // усе переводимо в координати hero (картки позиціонуються відносно нього)
-    const add = (r, pad) => { if (r) obs.push({ l: r.l - hr.left, t: r.t - hr.top, r: r.r - hr.left, b: r.b - hr.top, pad }); };
-    const addA = (a, pad) => { if (a) add({ l: a[0], t: a[1], r: a[2], b: a[3] }, pad); };
+    const add = (r, pad, kind) => { if (r) obs.push({ l: r.l - hr.left, t: r.t - hr.top, r: r.r - hr.left, b: r.b - hr.top, pad, kind: kind || "text" }); };
+    const addA = (a, pad, kind) => { if (a) add({ l: a[0], t: a[1], r: a[2], b: a[3] }, pad, kind); };
     lineRects(title).forEach((r) => add(r, 18));
     lineRects(hero.querySelector(".k3d-sub")).forEach((r) => add(r, 14));
     const tags = hero.querySelector(".k3d-tags");
@@ -168,23 +168,23 @@ function heroExtras() {
     const wm = hero.querySelector(".k3d-bigtype");
     if (wm) {
       const ink = wmInk(wm);
-      ink.forEach((r) => add(r, 12));
+      ink.forEach((r) => add(r, 12, "obj"));
       // птах сидить на останній «b» і може стирчати праворуч від неї
-      if (ink.length) { const last = ink[ink.length - 1]; add({ l: last.r, t: last.t, r: last.r + (last.b - last.t) * 0.35, b: last.b }, 8); }
+      if (ink.length) { const last = ink[ink.length - 1]; add({ l: last.r, t: last.t, r: last.r + (last.b - last.t) * 0.35, b: last.b }, 8, "obj"); }
     }
-    add(rectOf(down && !down.classList.contains("is-away") ? down : null), 10);
+    add(rectOf(down && !down.classList.contains("is-away") ? down : null), 10, "obj");
     const hint = hero.querySelector(".k3d-hint, [data-k3d-hint]");
     add(rectOf(hint), 8);
     const live = document.documentElement.classList.contains("k3d-live") && window.__k3d && window.__k3d.heroBoxes;
     if (live) {
       const bx = window.__k3d.heroBoxes();
-      addA(bx.bird, 16);
+      addA(bx.bird, 16, "obj");
       addA(bx.cord, 8);
       if (bx.cord && hr.width < 981) cordLane = [bx.cord[0], bx.cord[2]];
       // на мобільному шнурок після скролу зникає — тримаємо його смугу зайнятою, щоб список не стрибав ліворуч
       if (!bx.cord && cordLane && hr.width < 981) addA([cordLane[0], 0, cordLane[1], hr.bottom], 8);
     } else {
-      add(rectOf(hero.querySelector(".k3d-fallback")), 16);
+      add(rectOf(hero.querySelector(".k3d-fallback")), 16, "obj");
     }
     return { hr, obs };
   }
@@ -193,9 +193,10 @@ function heroExtras() {
   const sols = notes ? [...notes.querySelectorAll(".k3d-notes-a li")].map((l) => l.textContent.trim()) : [];
 
   // v14.5: слот під текстом hero (під мітками послуг), вирівняний по лівому краю текстової колонки
+  function visTags() { const t = hero.querySelector(".k3d-tags"); return t && t.offsetParent ? t : null; }
   function slotGeom() {
     const hr = hero.getBoundingClientRect();
-    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const tags = visTags() || hero.querySelector(".k3d-sub") || title;
     const tr = tags.getBoundingClientRect();
     const anchor = title.getBoundingClientRect();
     return { hr, left: anchor.left - hr.left, right: hr.width - Math.max(12, anchor.left - hr.left), top: tr.bottom - hr.top + (hr.width < 981 ? 12 : 7) };
@@ -217,18 +218,94 @@ function heroExtras() {
     return { w: grid.offsetWidth, h: grid.offsetHeight, rows };
   }
 
+  // v16: список — у вільній зоні праворуч від заголовка (між шнурком і птахом), а не стиснутий під мітками ліворуч.
+  // Зона = прямокутник праворуч від усіх текстових рядків і шнурка та вище за птаха/напис; якщо не вміщується — слот під текстом.
+  function rightZone(hr) {
+    if (hr.width < 981) return null;
+    const { obs } = obstacles();
+    const tr = title.getBoundingClientRect();
+    const top0 = tr.top - hr.top;
+    // рамки самих блоків (h1, абзаци) ширші за текст — беремо лише рядки тексту
+    const blocks = [title, hero.querySelector(".k3d-sub"), hero.querySelector(".k3d-tags")].filter(Boolean).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top };
+    });
+    const isBlock = (o) => blocks.some((k) => Math.abs(o.l - k.l) < 2 && Math.abs(o.r - k.r) < 2 && Math.abs(o.t - k.t) < 2 && Math.abs(o.b - k.b) < 2);
+    const edge = Math.max(0, (hr.width - 1440) / 2) + 40;
+    const right = hr.width - edge;
+    // v17: на 981–1023 px місця праворуч менше — дозволяємо вужчу зону (список трохи зменшується)
+    const MINW = hr.width < 1024 ? 240 : 300;
+    // 1) ліва межа за рядками тексту й шнурком (усе, що не птах/напис)
+    let left = 0;
+    obs.forEach((o) => { if (o.kind === "text" && !isBlock(o) && o.b > top0 && o.t < top0 + 260 && o.r < hr.width * 0.92) left = Math.max(left, o.r + o.pad); });
+    left += 36;
+    // 2а) варіант «над птахом»: низ зони — верх птаха/напису/постера, що стоять під нею (праворуч від лівого краю зони)
+    let bottomA = hr.height - 12;
+    obs.forEach((o) => { if (o.kind === "obj" && o.r + o.pad > left - 8 && o.l < right && o.t > top0) bottomA = Math.min(bottomA, o.t - 14); });
+    let leftA = left;
+    obs.forEach((o) => { if (!isBlock(o) && o.b > top0 && o.t < bottomA && o.r < hr.width * 0.92 && o.kind !== "obj") leftA = Math.max(leftA, o.r + o.pad); });
+    const A = bottomA > top0 + 110 && right - leftA >= MINW ? { left: leftA, top: top0 + 2, w: right - leftA, h: bottomA - top0 - 2 } : null;
+    // 2б) варіант «праворуч від птаха»: коли напис із птахом закінчується лівіше — список стає поруч із ними на повну висоту
+    let leftB = left;
+    obs.forEach((o) => { if (o.kind === "obj" && o.t > top0 - 40 && o.l < right && o.r < hr.width * 0.8) leftB = Math.max(leftB, o.r + o.pad + 28); });
+    const bottomB = hr.height - 12;
+    const B = right - leftB >= MINW && bottomB > top0 + 110 ? { left: leftB, top: top0 + 2, w: right - leftB, h: bottomB - top0 - 2 } : null;
+    const sc = (z) => (z ? Math.min(z.h, 190) * Math.min(z.w, 360) : 0);
+    if (A && A.h >= 175 && A.w >= MINW) return A;
+    return sc(B) > sc(A) ? B : A;
+  }
+
+  // v16.1: стрілка «гортай» — по центру напису «burcob» (а не екрана): беремо реальні межі літер
+  function syncDown() {
+    const wm = hero.querySelector(".k3d-bigtype");
+    if (!wm) return;
+    const ink = wmInk(wm);
+    if (!ink.length) return;
+    const hr = hero.getBoundingClientRect();
+    const l = Math.min(...ink.map((r) => r.l)) + 6, r = Math.max(...ink.map((q) => q.r)) - 6;
+    const cx = (l + r) / 2 - hr.left;
+    hero.style.setProperty("--wm-cx", (hr.width >= 981 ? cx : hr.width / 2).toFixed(1) + "px");
+  }
+
   function layoutList() {
+    syncDown();
     if (!layer || !grid) return;
     const g = slotGeom();
-    const items = [...grid.children];
-    // v14.7: завжди одна колонка, усі 5 пунктів, по лівому краю текстової колонки
-    const short = g.hr.height < 820 && g.hr.width >= 981;
-    grid.style.setProperty("--fs", short ? "0.9" : "1");
+    const items = [...grid.querySelectorAll(".k3d-li")];
+    const head = grid.querySelector(".k3d-li-head");
+    const hasHead = !!head;
+    const place = (cls) => { hero.classList.toggle("is-rlist", cls); layer.dataset.slot = cls ? "right" : "left"; };
     grid.style.gridTemplateColumns = "max-content";
     grid.style.width = "max-content";
-    items.forEach((c, i) => { c.style.display = ""; c.style.gridColumn = "1"; c.style.gridRow = String(i + 1); });
+    if (head) { head.style.gridColumn = "1"; head.style.gridRow = "1"; }
+    items.forEach((c, i) => { c.style.display = ""; c.style.gridColumn = "1"; c.style.gridRow = String(i + 1 + (hasHead ? 1 : 0)); });
+    // v16: праворуч — більший шрифт, якщо зона вміщує; інакше слот під текстом
+    const z = rightZone(g.hr);
+    if (z) {
+      grid.style.setProperty("--fs", "1");
+      grid.dataset.slot = "right";
+      layer.dataset.slot = "right";
+      let w = grid.offsetWidth, h = grid.offsetHeight;
+      const k = Math.min(1, z.w / Math.max(1, w), z.h / Math.max(1, h));
+      const base = parseFloat(getComputedStyle(grid).fontSize) || 20;
+      if (base * k >= 15) {
+        grid.style.setProperty("--fs", k.toFixed(3));
+        grid.style.left = z.left.toFixed(1) + "px";
+        grid.style.top = z.top.toFixed(1) + "px";
+        place(true);
+        layer.classList.add("is-placed");
+        layer.dataset.cols = "1";
+        if (mode === "static") showAll();
+        else cards.forEach((c, i) => { if (i < seqShown) c.classList.add("is-in"); });
+        return;
+      }
+    }
+    grid.dataset.slot = "left";
+    place(false);
+    const short = g.hr.height < 820 && g.hr.width >= 981;
+    grid.style.setProperty("--fs", short ? "0.9" : "1");
     const gap = g.hr.width < 981 ? 8 : short ? 2 : 5;
-    const tags = hero.querySelector(".k3d-tags") || hero.querySelector(".k3d-sub") || title;
+    const tags = visTags() || hero.querySelector(".k3d-sub") || title;
     const top = tags.getBoundingClientRect().bottom - g.hr.top + gap;
     grid.style.left = g.left.toFixed(1) + "px";
     grid.style.top = top.toFixed(1) + "px";
@@ -244,12 +321,22 @@ function heroExtras() {
     grid.className = "k3d-list k3d-list-" + kind;
     const list = kind === "pain" ? pains : sols;
     cards = [];
+    // v16: підпис, що саме це за список («Було · З чим приходиш» → «Стане · Що отримаєш»)
+    const ds = notes ? notes.dataset : {};
+    const kk = kind === "sol" ? ds.ka : ds.kq, hh = kind === "sol" ? ds.ha : ds.hq;
+    if (kk && hh) {
+      const head = document.createElement("div");
+      head.className = "k3d-li-head";
+      const k = document.createElement("span"); k.className = "k3d-li-kicker"; k.textContent = kk;
+      const t = document.createElement("span"); t.className = "k3d-li-title"; t.textContent = hh;
+      head.appendChild(k); head.appendChild(t);
+      grid.appendChild(head);
+    }
     list.forEach((txt) => {
       const c = document.createElement("div");
       c.className = "k3d-li k3d-li-" + kind;
       const mk = document.createElement("span");
       mk.className = kind === "sol" ? "k3d-li-check" : "k3d-li-mark";
-      if (kind !== "sol") mk.textContent = "!";
       const t = document.createElement("span"); t.className = "k3d-li-text"; t.textContent = txt;
       c.appendChild(mk); c.appendChild(t);
       grid.appendChild(c);
