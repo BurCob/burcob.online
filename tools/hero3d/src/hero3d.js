@@ -282,6 +282,7 @@ async function boot() {
   rim2.position.set(-5, 3, -6);
   scene.add(hemi, key, key.target, fill, rim, rim2);
   const KEY_DIR = key.position.clone().normalize().multiplyScalar(12);
+  const SN_DIR = new Vector3(), SN_R = new Vector3(), SN_U = new Vector3(), UP_Y = new Vector3(0, 1, 0);
 
   // ---------- постобробка (pmndrs/postprocessing) ----------
   // канвас прозорий поверх сторінки: усе дешеве й «у межах птаха» (зерно премультиплікується на колір)
@@ -503,7 +504,15 @@ cord.frustumCulled = false;
   }
   // v17: фінал на часі (не на скролі): після старту (burcob:fin-go) кобчик влітає, зависає з тріпотінням крил,
   // пікірує й сідає на останню «b»; про приземлення повідомляє main.js («burcob:fin-touch»).
-  const FT = { fly: 2.5, hov: 4.15, swoop: 5.75, land: 6.5 };
+  const FT = { fly: 2.9, hov: 4.55, swoop: 6.15, land: 6.9 };
+  // v21: фаза змаху інтегрується в часі (а не now*rate): раніше при зміні швидкості між польотом/зависанням/пікіруванням фаза
+  // стрибала на довільну величину — крило «клацало» посеред змаху
+  function wingPhase(now, rate) {
+    const dtp = FIN.pn == null ? 0 : Math.min(0.1, Math.max(0, now - FIN.pn));
+    FIN.pn = now;
+    FIN.ph = (FIN.ph || 0) + dtp * rate;
+    return FIN.ph;
+  }
   function finBy() {
     // зсув останньої «b» від хвилі (WAAPI в main.js): береш з обчисленого transform, щоб кобчик їхав разом з літерою
     const m = getComputedStyle(FIN.b).transform;
@@ -566,7 +575,7 @@ cord.frustumCulled = false;
       pose.yaw = face;
       pose.pitch = 0.5 - 0.25 * k;
       pose.fold = 0; pose.amp = 1; pose.spread = 0;
-      pose.phase = now * 30 * Math.PI * 2 / 6;
+      pose.phase = wingPhase(now, 22);
       pose.legs = 0; pose.legReach = 0.3;
       pose.tail = 0.1 * (1 - k);
       headWorld(0, 0.1, 0);
@@ -581,7 +590,7 @@ cord.frustumCulled = false;
       pose.yaw = lerp(face, back, turn);
       pose.pitch = lerp(0.25, 0.18, qi) * qo + 0.2 * (1 - qo) + 0.05 * Math.sin(u * 3.1) * q;
       pose.fold = 0; pose.amp = 1; pose.spread = 0;
-      pose.phase = now * 36;
+      pose.phase = wingPhase(now, 22 + 4 * q);
       pose.legs = 0; pose.legReach = 0.3;
       pose.tail = lerp(0, 0.25, qi) * qo + 0.25 * (1 - qo) + 0.06 * Math.sin(u * 5) * q;
       pose.squash = 1 + 0.02 * Math.sin(u * 22) * q;
@@ -597,7 +606,7 @@ cord.frustumCulled = false;
       pose.pitch = lerp(0.2, PERCH_PITCH, E.io2 ? E.io2(seg(u, 0.35, 1)) : smooth(seg(u, 0.35, 1)));
       pose.fold = smooth(seg(u, 0.45, 0.9));
       pose.amp = (1 - 0.5 * seg(u, 0.2, 0.7)) * (1 - smooth(seg(u, 0.7, 1)));
-      pose.phase = now * 30;
+      pose.phase = wingPhase(now, 22);
       pose.legs = smooth(seg(u, 0.55, 0.95));
       pose.legReach = 0.3 * (1 - seg(u, 0.5, 1));
       pose.tail = lerp(0.25, 0, seg(u, 0.3, 1));
@@ -1540,6 +1549,15 @@ cord.frustumCulled = false;
       bird.footWorld(v);
       const r = Math.max(1, pose.scale * 1.7);
       key.target.position.set(v.x, v.y + pose.scale * 0.6, 0);
+      // v21: центр тіньової камери прив'язано до сітки текселів у площині світла — тінь крил не «пливе» і не мерехтить, коли птах летить
+      {
+        const texel = (2 * r) / key.shadow.mapSize.x;
+        SN_DIR.copy(KEY_DIR).normalize();
+        SN_R.crossVectors(UP_Y, SN_DIR).normalize();
+        SN_U.crossVectors(SN_DIR, SN_R).normalize();
+        const pa = key.target.position.dot(SN_R), pb = key.target.position.dot(SN_U);
+        key.target.position.addScaledVector(SN_R, Math.round(pa / texel) * texel - pa).addScaledVector(SN_U, Math.round(pb / texel) * texel - pb);
+      }
       key.position.copy(key.target.position).add(KEY_DIR);
       const c = key.shadow.camera;
       c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 0.5; c.far = 30;

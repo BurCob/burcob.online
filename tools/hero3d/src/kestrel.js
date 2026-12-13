@@ -16,6 +16,66 @@ const AX = new Vector3(1, 0, 0), AY = new Vector3(0, 1, 0), AZ = new Vector3(0, 
 const HEAD_FWD = new Vector3(Math.cos(PB), -Math.sin(PB), 0);
 const HEAD_UP = new Vector3(Math.sin(PB), Math.cos(PB), 0);
 
+
+// v21: ваги скіна крил у GLB (TRELLIS-меш: крила асиметричні, праве має лише 16/29 вершин на лікоть/кисть) дають розтягнуті грані й «відірвані»
+// смужки пір'я при змаху. Рантайм-виправлення без перебудови GLB: (1) вершини в одній точці (шви UV) отримують ОДНАКОВІ ваги — шов не рветься;
+// (2) ваги крил згладжуються по графу меша (кілька проходів), тож перехід плече→лікоть→кисть розподілений по всьому крилу, а не по 1–2 гранях.
+function smoothSkin(mesh) {
+  const g = mesh.geometry, P = g.getAttribute("position"), J = g.getAttribute("skinIndex"), W = g.getAttribute("skinWeight"), idx = g.getIndex();
+  if (!P || !J || !W || !idx) return;
+  const names = mesh.skeleton.bones.map((b) => b.name);
+  const isWing = names.map((n) => /^(sh|fa|hd)[LR.]?/.test(n) && !/^head/.test(n));
+  const n = P.count;
+  // зварювання за позицією
+  const key = new Map(), grp = new Int32Array(n);
+  let ng = 0;
+  for (let i = 0; i < n; i++) {
+    const kk = Math.round(P.getX(i) * 2000) + "," + Math.round(P.getY(i) * 2000) + "," + Math.round(P.getZ(i) * 2000);
+    let id = key.get(kk);
+    if (id === undefined) { id = ng++; key.set(kk, id); }
+    grp[i] = id;
+  }
+  const nb = Array.from({ length: ng }, () => new Set());
+  for (let f = 0; f < idx.count; f += 3) {
+    const a = grp[idx.getX(f)], b = grp[idx.getX(f + 1)], c = grp[idx.getX(f + 2)];
+    nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b);
+  }
+  const nbn = names.length;
+  let cur = Array.from({ length: ng }, () => new Float32Array(nbn)), cnt = new Int32Array(ng);
+  for (let i = 0; i < n; i++) {
+    const v = cur[grp[i]]; cnt[grp[i]]++;
+    for (let j = 0; j < 4; j++) v[J.getComponent(i, j)] += W.getComponent(i, j);
+  }
+  for (let q = 0; q < ng; q++) for (let j = 0; j < nbn; j++) cur[q][j] /= Math.max(1, cnt[q]);
+  const wingG = new Uint8Array(ng);
+  for (let q = 0; q < ng; q++) for (let j = 0; j < nbn; j++) if (isWing[j] && cur[q][j] > 0.02) wingG[q] = 1;
+  for (let it = 0; it < 4; it++) {
+    const nx = cur.map((v) => v.slice());
+    for (let q = 0; q < ng; q++) {
+      if (!wingG[q] || !nb[q].size) continue;
+      const v = nx[q];
+      for (let j = 0; j < nbn; j++) {
+        let s = 0; nb[q].forEach((r) => { s += cur[r][j]; });
+        v[j] = cur[q][j] * 0.5 + (s / nb[q].size) * 0.5;
+      }
+    }
+    cur = nx;
+  }
+  for (let i = 0; i < n; i++) {
+    const v = cur[grp[i]];
+    const top = [];
+    for (let j = 0; j < nbn; j++) if (v[j] > 0.02) top.push([j, v[j]]);
+    top.sort((x, y) => y[1] - x[1]);
+    const t4 = top.slice(0, 4); let tot = 0; t4.forEach((x) => { tot += x[1]; });
+    for (let j = 0; j < 4; j++) {
+      const e = t4[j];
+      J.setComponent(i, j, e ? e[0] : 0);
+      W.setComponent(i, j, e ? e[1] / tot : 0);
+    }
+  }
+  J.needsUpdate = true; W.needsUpdate = true;
+}
+
 export async function loadKestrel(url, opts = {}) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -35,6 +95,7 @@ export async function loadKestrel(url, opts = {}) {
   });
   if (!mesh) throw new Error("kestrel: no skinned mesh");
   mesh.frustumCulled = false;
+  try { smoothSkin(mesh); } catch (e) { console.warn("[k3d] skin smoothing skipped", e); }
   // оригінальна текстура моделі; папір матовий, крила — тонкі листи (DoubleSide)
   const map = mesh.material.map;
   // v10: «преміальний папір» — м'який sheen (оксамитовий відблиск на скоса) і теплий контровий обідок
@@ -150,6 +211,7 @@ export async function loadKestrel(url, opts = {}) {
     addRot(name, qModel);
   }
 
+  const sm = { A: 0, t: null, init: false };
   function apply(p) {
     root.position.set(p.x, p.y, p.z || 0);
     root.rotation.set(p.roll || 0, p.yaw, p.pitch);
@@ -158,7 +220,14 @@ export async function loadKestrel(url, opts = {}) {
     root.scale.set(s, s * (1 + ((p.squash || 1) - 1) * 0.5), s);
 
     const f = clamp01(p.fold);
-    const A = clamp01(p.amp || 0);
+    // v21: амплітуда змаху обмежена (0.6): TRELLIS-крило не рихтоване під повний хід — на піках загиналося й просікало спину/хвіст.
+    // Вага згладжується в часі, щоб різка зміна amp/fold не «клацала» крилом.
+    const dtw = p.time != null && sm.t != null ? Math.min(0.1, Math.max(0, p.time - sm.t)) : 0;
+    if (p.time != null) sm.t = p.time;
+    const kw = dtw > 0 ? 1 - Math.exp(-dtw * 18) : 0;
+    sm.A += (clamp01(p.amp || 0) - sm.A) * (sm.init ? kw : 1);
+    sm.init = true;
+    const A = sm.A * 0.6;
     const sp = clamp01(p.spread || 0);
     const open = 1 - f;
     const ph = p.phase || 0;

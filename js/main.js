@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=166";
+    script.src = "/js/scenes.js?v=167";
     document.head.appendChild(script);
   }
 
@@ -414,7 +414,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=166";
+    script.src = "/js/hero3d.js?v=167";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -493,7 +493,7 @@
   var fin = document.querySelector(".fin");
   if (!fin) return;
   var root = document.documentElement;
-  var DOM_LAND = 4.5; // без 3D: через стільки секунд після старту «сідає» постер
+  var DOM_LAND = 5.0; // без 3D: через стільки секунд після старту «сідає» постер
   var state = "idle", timers = [], built = false, anims = [];
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function still() { return root.classList.contains("anim-off") || (mq && mq.matches); }
@@ -541,7 +541,7 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; }
   function finalState() {
     clearTimers();
-    fin.classList.remove("fin-anim", "fin-go", "fin-land");
+    fin.classList.remove("fin-anim", "fin-go", "fin-land", "fin-head");
     delete fin.dataset.t0;
     state = "done";
   }
@@ -549,7 +549,7 @@
     clearTimers();
     if (still()) { finalState(); return; }
     build();
-    fin.classList.remove("fin-go", "fin-land");
+    fin.classList.remove("fin-go", "fin-land", "fin-head");
     fin.classList.add("fin-anim");
     delete fin.dataset.t0;
     state = "armed";
@@ -599,6 +599,8 @@
     if (state === "idle" || state === "done") return;
     var r = fin.getBoundingClientRect();
     var vh = window.innerHeight || 800;
+    // заголовок виїжджає трохи раніше (коли фінал підходить до екрана), літери збираються вже після нього
+    if (state === "armed" && r.top < vh * 0.98 && r.bottom > vh * 0.1) fin.classList.add("fin-head");
     if (state === "armed" && r.top < vh * 0.72 && r.bottom > vh * 0.2) go();
     // прокрутили назад над фіналом — наступного разу збираємо знову
     else if ((state === "landed" || state === "go") && r.top > vh * 1.2) arm();

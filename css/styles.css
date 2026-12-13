@@ -3705,7 +3705,7 @@ body { background: transparent; }
   inset: -10% 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 64% 74% at 50% 50%, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 50%, color-mix(in srgb, var(--bg) 30%, transparent) 75%, transparent 90%);
+  background: radial-gradient(ellipse 64% 74% at 50% 50%, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 50%, color-mix(in srgb, var(--bg) 30%, transparent) 75%, transparent 90%);
   opacity: var(--bg-roof-o, 0);
 }
 .ask > :not(.ask-down) { position: relative; }
@@ -4645,27 +4645,97 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 .fin-stage {
   --fin-g: linear-gradient(180deg, #2a8a83 0%, #1f6f6b 52%, #185a56 100%);
   /* v20: між заголовком і словом — місце під зависання й пікірування кобчика (≈ 1 кегль), тому слово трохи менше за висотою */
-  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.86 / 3.13), max(56px, min(44svh, calc((100svh - 236px) / 1.98))));
+  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.86 / 3.13), max(56px, min(44svh, calc((100svh - 236px - 2.05 * var(--fin-hs, 40px)) / 1.98))));
+  --fin-hs: max(22px, min(5.4cqw, 8.4svh, 84px));
+  --fin-ink: #14201f;
+  --fin-teal: #1f6f6b;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   padding: calc(var(--header-h, 64px) + 4px) 0 clamp(16px, 5svh, 56px);
 }
-:root[data-theme="dark"] .fin-stage { --fin-g: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%); }
 @media (max-width: 650px) {
-  .fin-stage { --fin-fs: min(calc((100cqw - 44px) / 3.13), max(56px, min(40svh, calc((100svh - 236px) / 1.98)))); }
+  .fin-stage { --fin-hs: max(21px, min(7.6cqw, 8.4svh, 36px)); }
+}
+:root[data-theme="dark"] .fin-stage { --fin-g: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%); --fin-ink: #f3f8f7; --fin-teal: #6cc7be; }
+@media (max-width: 650px) {
+  .fin-stage { --fin-fs: min(calc((100cqw - 44px) / 3.13), max(56px, min(40svh, calc((100svh - 236px - 2.05 * var(--fin-hs, 40px)) / 1.98)))); }
 }
 .fin-stage .fin-word { --fin-fs: inherit; margin: 0; flex: none; }
 .fin-stage .fin-line {
-  position: static;
+  position: relative;
   left: auto; top: auto; bottom: auto;
   transform: none;
-  width: min(92%, 1100px);
+  opacity: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(94%, 1200px);
   margin: 0 0 calc(var(--fin-fs) * 0.98);
-  color: #14201f;
+  color: var(--fin-ink);
+  font-size: var(--fin-hs);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.03;
+  text-align: center;
+  text-wrap: balance;
 }
-:root[data-theme="dark"] .fin-stage .fin-line { color: #f3f8f7; }
-.k3d-live .fin-stage .fin-line { transform: translateY(calc((1 - var(--fv, 0)) * 14px)); }
+:root[data-theme="dark"] .fin-stage .fin-line { color: var(--fin-ink); }
+.k3d-live .fin-stage .fin-line { transform: none; opacity: 1; }
+/* м'яка локальна підложка під заголовком (не «коробка»): розмита еліптична пляма кольору фону, що розчиняється до країв — тримає контраст на розмитому місті */
+.fin-stage .fin-line { isolation: isolate; }
+.fin-stage .fin-line::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -1.3em -2.6em -1em;
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 50% at 50% 52%,
+    color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 92%, transparent) 56%,
+    color-mix(in srgb, var(--bg) 78%, transparent) 72%,
+    color-mix(in srgb, var(--bg) 48%, transparent) 85%,
+    color-mix(in srgb, var(--bg) 16%, transparent) 94%,
+    transparent 100%);
+  display: block;
+}
+.fin-h { margin: 0; font: inherit; letter-spacing: inherit; }
+.fh-row { display: block; }
+/* слово — «маска»: відрізається по рядку, всередині слово виїжджає знизу (перенос по словах не ламається: це inline-block із пробілами) */
+.fh-w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.06em 0.05em 0.16em; margin: -0.06em -0.05em -0.16em; }
+.fh-w > span { display: inline-block; }
+.fh-t { color: var(--fin-teal); }
+.fin-kick {
+  display: block;
+  margin: 0 0 0.9em;
+  font-size: clamp(11px, calc(var(--fin-hs) * 0.24), 17px);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fin-teal);
+}
+:root:not([data-theme="dark"]) .fin-kick { color: #185a56; }
+@media (max-width: 650px) { .fin-kick { letter-spacing: 0.13em; } }
+
+/* слова виїжджають із маски: знизу вгору, з розмиття до різкості; кікер — м'яко. Усе стартує ДО збирання літер */
+.fin-anim .fh-w > span { opacity: 0; transform: translate3d(0, 112%, 0); filter: blur(7px); }
+.fin-anim .fin-kick { opacity: 0; transform: translate3d(0, 0.7em, 0); }
+.fin-anim.fin-head .fh-w > span,
+.fin-anim.fin-go .fh-w > span {
+  animation: fin-word 0.95s cubic-bezier(0.19, 0.86, 0.24, 1) both;
+  animation-delay: calc(var(--w, 0) * 0.085s + 0.18s);
+}
+.fin-anim.fin-head .fin-kick,
+.fin-anim.fin-go .fin-kick { animation: fin-kick 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fin-word {
+  0% { opacity: 0; transform: translate3d(0, 112%, 0); filter: blur(7px); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@keyframes fin-kick {
+  from { opacity: 0; transform: translate3d(0, 0.7em, 0); }
+  to { opacity: 1; transform: none; }
+}
 
 .fin-type {
   background: none;
@@ -4676,6 +4746,8 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
   color: transparent;
   text-align: left;
 }
+/* v21: темна тема: старе правило ставило градієнт на весь .fin-type — слово ставало суцільним бірюзовим прямокутником */
+:root[data-theme="dark"] .fin-type { background: none; background-image: none; color: transparent; filter: none; }
 .k3d-live .fin-type,
 :root[data-theme="dark"].k3d-live .fin-type { filter: blur(calc((1 - var(--fv, 0)) * 14px)); }
 
@@ -4718,11 +4790,11 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 .fin-anim .fin-bird { opacity: 0; }
 .fin-anim.fin-go .fs {
   animation: fin-shard 1.5s cubic-bezier(0.22, 0.8, 0.28, 1) both;
-  animation-delay: calc(var(--i, 0) * 0.34s + var(--d, 0s));
+  animation-delay: calc(var(--i, 0) * 0.34s + var(--d, 0s) + 0.55s);
 }
 .fin-anim.fin-go .fl {
   animation: fin-solid 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, fin-sheen 1s ease-in-out both;
-  animation-delay: calc(var(--i, 0) * 0.34s + 1s), calc(var(--i, 0) * 0.34s + 1.12s);
+  animation-delay: calc(var(--i, 0) * 0.34s + 1.55s), calc(var(--i, 0) * 0.34s + 1.67s);
 }
 @keyframes fin-shard {
   0% { opacity: 0; transform: perspective(11em) translate3d(var(--dx, 0), var(--dy, 0.6em), var(--dz, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--r, 0deg)) scale(0.4); }
@@ -4742,7 +4814,7 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 .anim-off .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); }
 @media (prefers-reduced-motion: reduce) { .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); } }
 /* без 3D: кобчик-постер падає зверху-ліворуч на «b» */
-.fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.2s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 3.3s; }
+.fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.2s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 3.85s; }
 @keyframes fin-bird-in {
   0% { opacity: 0; transform: translate3d(-1.4em, -1.6em, 0) rotate(-14deg); }
   25% { opacity: 1; }
