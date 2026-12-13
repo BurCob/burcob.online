@@ -4811,8 +4811,8 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 }
 @keyframes fin-sheen { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
 /* статичний кінцевий стан (анімація вимкнена / reduced-motion): політу немає, тож проміжок до слова як раніше — без зайвої порожнечі */
-.anim-off .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); }
-@media (prefers-reduced-motion: reduce) { .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); } }
+.anim-off .fin-stage .fin-line { margin-bottom: max(calc(var(--fin-fs) * 0.5), 66px); }
+@media (prefers-reduced-motion: reduce) { .fin-stage .fin-line { margin-bottom: max(calc(var(--fin-fs) * 0.5), 66px); } }
 /* без 3D: кобчик-постер падає зверху-ліворуч на «b» */
 .fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.2s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 3.85s; }
 @keyframes fin-bird-in {
