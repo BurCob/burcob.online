@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=163";
+    script.src = "/js/scenes.js?v=165";
     document.head.appendChild(script);
   }
 
@@ -414,7 +414,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=163";
+    script.src = "/js/hero3d.js?v=165";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -484,4 +484,129 @@
   window.addEventListener("load", onScroll);
   document.addEventListener("burcob:theme", onScroll);
   update();
+})();
+
+// v17: фінал — слово збирається з граней, кобчик зависає й сідає на «b»; хвиля по літерах і відблиск після посадки.
+// Стани на .fin: без класів — готовий кінцевий стан (без JS, «анімація вимк.», prefers-reduced-motion);
+// .fin-anim — чекає (літери сховані); .fin-go — запущено; .fin-land — кобчик сів. Час старту — data-t0 (с, performance.now).
+(function () {
+  var fin = document.querySelector(".fin");
+  if (!fin) return;
+  var root = document.documentElement;
+  var DOM_LAND = 3.3; // без 3D: через стільки секунд після старту «сідає» постер
+  var state = "idle", timers = [], built = false, anims = [];
+  var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function still() { return root.classList.contains("anim-off") || (mq && mq.matches); }
+  function seeded(n) { var s = n * 9301 + 49297; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+  // 8 трикутників: сітка 3×3 вершин, внутрішні й крайові вершини зсунуті; клони літери з clip-path
+  function build() {
+    if (built) return;
+    built = true;
+    Array.prototype.forEach.call(fin.querySelectorAll(".fw"), function (w, idx) {
+      var fl = w.querySelector(".fl");
+      if (!fl) return;
+      var rnd = seeded(idx + 3);
+      var xs = [0, 36 + rnd() * 28, 100], ys = [0, 34 + rnd() * 32, 100];
+      var P = [];
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) {
+        var x = xs[c], y = ys[r];
+        if (c === 1 && r !== 1) x += (rnd() - 0.5) * 14;
+        if (r === 1 && c !== 1) y += (rnd() - 0.5) * 14;
+        P.push([x, y]);
+      }
+      var tris = [];
+      for (var rr = 0; rr < 2; rr++) for (var cc = 0; cc < 2; cc++) {
+        var a = P[rr * 3 + cc], b = P[rr * 3 + cc + 1], d = P[(rr + 1) * 3 + cc], e = P[(rr + 1) * 3 + cc + 1];
+        if ((rr + cc) % 2 === 0) { tris.push([a, b, e]); tris.push([a, e, d]); } else { tris.push([a, b, d]); tris.push([b, e, d]); }
+      }
+      tris.forEach(function (t) {
+        var s = document.createElement("i");
+        s.className = "fs";
+        s.setAttribute("aria-hidden", "true");
+        s.textContent = fl.textContent;
+        s.style.setProperty("--p", "polygon(" + t.map(function (q) { return q[0].toFixed(1) + "% " + q[1].toFixed(1) + "%"; }).join(",") + ")");
+        s.style.setProperty("--dx", ((rnd() - 0.5) * 1.1).toFixed(2) + "em");
+        s.style.setProperty("--dy", (0.35 + rnd() * 0.7).toFixed(2) + "em");
+        s.style.setProperty("--r", ((rnd() - 0.5) * 100).toFixed(0) + "deg");
+        s.style.setProperty("--d", (rnd() * 0.14).toFixed(2) + "s");
+        s.style.setProperty("--tone", (0.84 + rnd() * 0.3).toFixed(2));
+        w.insertBefore(s, fl);
+      });
+    });
+  }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; }
+  function finalState() {
+    clearTimers();
+    fin.classList.remove("fin-anim", "fin-go", "fin-land");
+    delete fin.dataset.t0;
+    state = "done";
+  }
+  function arm() {
+    clearTimers();
+    if (still()) { finalState(); return; }
+    build();
+    fin.classList.remove("fin-go", "fin-land");
+    fin.classList.add("fin-anim");
+    delete fin.dataset.t0;
+    state = "armed";
+    check();
+  }
+  function go() {
+    if (state !== "armed") return;
+    state = "go";
+    fin.dataset.t0 = (performance.now() / 1000).toFixed(3);
+    fin.classList.add("fin-go");
+    document.dispatchEvent(new CustomEvent("burcob:fin-go"));
+    // без 3D постер сідає за таймером; з 3D сигнал дає hero3d.js («burcob:fin-touch»), таймер — страховка
+    timers.push(setTimeout(land, (root.classList.contains("k3d-live") ? 9 : DOM_LAND) * 1000));
+  }
+  // хвиля b→u→r→c→o→b: підстрибування літер зі зсувом 70 мс; остання «b» ще й коротко «присідає» від приземлення
+  function ripple() {
+    var ws = fin.querySelectorAll(".fw");
+    var fs = parseFloat(getComputedStyle(fin.querySelector(".fin-type")).fontSize) || 100;
+    var a = fs * 0.05;
+    Array.prototype.forEach.call(ws, function (w, i) {
+      if (!w.animate) return;
+      anims.push(w.animate([
+        { transform: "translate3d(0,0,0)" },
+        { transform: "translate3d(0," + (-a).toFixed(1) + "px,0)", offset: 0.32 },
+        { transform: "translate3d(0," + (a * 0.3).toFixed(1) + "px,0)", offset: 0.62 },
+        { transform: "translate3d(0,0,0)" }
+      ], { duration: 640, delay: i * 70, easing: "cubic-bezier(0.3, 0.1, 0.4, 1)", composite: "add" }));
+    });
+    var last = ws[ws.length - 1];
+    if (last && last.animate) {
+      anims.push(last.animate([
+        { transform: "translate3d(0,0,0)" },
+        { transform: "translate3d(0," + (a * 0.55).toFixed(1) + "px,0)", offset: 0.35 },
+        { transform: "translate3d(0,0,0)" }
+      ], { duration: 260, easing: "ease-out", composite: "add" }));
+    }
+  }
+  function land() {
+    if (state !== "go") return;
+    state = "landed";
+    fin.dataset.tl = (performance.now() / 1000).toFixed(3);
+    fin.classList.add("fin-land");
+    ripple();
+    document.dispatchEvent(new CustomEvent("burcob:fin-landed"));
+  }
+  function check() {
+    if (state === "idle" || state === "done") return;
+    var r = fin.getBoundingClientRect();
+    var vh = window.innerHeight || 800;
+    if (state === "armed" && r.top < vh * 0.72 && r.bottom > vh * 0.2) go();
+    // прокрутили назад над фіналом — наступного разу збираємо знову
+    else if ((state === "landed" || state === "go") && r.top > vh * 1.2) arm();
+  }
+  var tick = false;
+  function onScroll() { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; check(); }); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  document.addEventListener("burcob:fin-touch", land);
+  document.addEventListener("burcob:anim-off", finalState);
+  document.addEventListener("burcob:k3d-off", function () { if (state === "armed" || state === "go") { if (still()) finalState(); else if (state === "go") { clearTimers(); finalState(); } } });
+  if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (still()) finalState(); else arm(); });
+  arm();
 })();

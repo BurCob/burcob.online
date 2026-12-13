@@ -4629,3 +4629,115 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 :root:not([data-theme="dark"]) .contact .btn:not(.btn-primary) { color: #185a57; }
 :root:not([data-theme="dark"]) .contact .fine a { color: #185a57; }
 :root[data-theme="dark"] .contact .btn-primary { background: #237a74; border-color: #237a74; }
+
+/* =====================================================================
+   v17: фінал — слово «burcob» збирається з паперових граней, кобчик зависає, пікірує й сідає на останню «b»
+   Літери — окремі inline-block (.fw > .fl): градієнт на кожній (нічого не обрізається по краю блоку слова),
+   кобчик-постер лежить усередині останньої літери й їде разом з нею. Без JS / з вимкненою анімацією /
+   prefers-reduced-motion — готовий кінцевий стан. Анімації лише transform/opacity.
+   ===================================================================== */
+.fin-stage {
+  --fin-g: linear-gradient(180deg, #2a8a83 0%, #1f6f6b 52%, #185a56 100%);
+  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.86 / 3.13), max(56px, min(44svh, calc((100svh - 230px) / 1.55))));
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: calc(var(--header-h, 64px) + 4px) 0 clamp(16px, 5svh, 56px);
+}
+:root[data-theme="dark"] .fin-stage { --fin-g: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%); }
+@media (max-width: 650px) {
+  .fin-stage { --fin-fs: min(calc((100cqw - 44px) / 3.13), max(56px, min(40svh, calc((100svh - 230px) / 1.55)))); }
+}
+.fin-stage .fin-word { --fin-fs: inherit; margin: 0; flex: none; }
+.fin-stage .fin-line {
+  position: static;
+  left: auto; top: auto; bottom: auto;
+  transform: none;
+  width: min(92%, 1100px);
+  margin: 0 0 calc(var(--fin-fs) * 0.56);
+  color: #14201f;
+}
+:root[data-theme="dark"] .fin-stage .fin-line { color: #f3f8f7; }
+.k3d-live .fin-stage .fin-line { transform: translateY(calc((1 - var(--fv, 0)) * 14px)); }
+
+.fin-type {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+  color: transparent;
+  text-align: left;
+}
+.k3d-live .fin-type,
+:root[data-theme="dark"].k3d-live .fin-type { filter: blur(calc((1 - var(--fv, 0)) * 14px)); }
+
+.fw { position: relative; display: inline-block; }
+.fl,
+.fs {
+  display: inline-block;
+  padding: 0 0.08em 0 0.04em;
+  margin: 0 -0.08em 0 -0.04em;
+  background-image: var(--fin-g);
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.fl {
+  background-image: linear-gradient(105deg, transparent 38%, rgba(160, 228, 218, 0.6) 50%, transparent 62%), var(--fin-g);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0.012em 0 rgba(12, 52, 49, 0.28)) drop-shadow(0 0.05em 0.08em rgba(31, 111, 107, 0.16));
+}
+:root[data-theme="dark"] .fl { filter: drop-shadow(0 0.012em 0 rgba(0, 0, 0, 0.45)) drop-shadow(0 0.05em 0.1em rgba(79, 176, 168, 0.14)); }
+.fs { font-style: normal; position: absolute; left: -0.04em; top: 0; pointer-events: none; clip-path: var(--p); filter: brightness(var(--tone, 1)); will-change: transform, opacity; }
+
+/* кобчик-постер сидить на верхівці останньої «b» (координати — в частках кегля літери), розмір — від напису */
+.fin-bird {
+  --bh: max(calc(var(--fin-fs) * 0.52), 60px);
+  width: calc(var(--bh) * 640 / 656);
+  height: var(--bh);
+  left: calc(var(--stem, 0.128em) - 0.3874 * var(--bh) * 640 / 656);
+  top: calc(var(--btop, 0.162em) - 0.8882 * var(--bh));
+}
+
+/* збирання: літери з граней, потім тверда літера проявляється поверх */
+.fin-anim .fl,
+.fin-anim .fs,
+.fin-anim .fin-bird { opacity: 0; }
+.fin-anim.fin-go .fs {
+  animation: fin-shard 0.95s cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.2s + var(--d, 0s));
+}
+.fin-anim.fin-go .fl {
+  animation: fin-solid 0.4s ease-out both;
+  animation-delay: calc(var(--i, 0) * 0.2s + 0.9s);
+}
+.fin-anim.fin-go.fin-land .fl {
+  animation: fin-solid 0.4s ease-out both, fin-sheen 1.25s ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 0.2s + 0.9s), calc(var(--i, 0) * 0.1s + 0.1s);
+}
+@keyframes fin-shard {
+  0% { opacity: 0; transform: translate3d(var(--dx, 0), var(--dy, 0.6em), 0) rotate(var(--r, 0deg)) scale(0.55); }
+  50% { opacity: 1; }
+  86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes fin-solid { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fin-sheen { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+/* без 3D: кобчик-постер падає зверху-ліворуч на «b» */
+.fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.1s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 2.1s; }
+@keyframes fin-bird-in {
+  0% { opacity: 0; transform: translate3d(-1.4em, -1.6em, 0) rotate(-14deg); }
+  25% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-anim .fl, .fin-anim .fs, .fin-anim .fin-bird { opacity: 1; animation: none !important; }
+  .fin-anim .fs { display: none; }
+}
+.k3d-live .fin { height: 170svh; }
+@media (max-width: 650px) { .k3d-live .fin { height: 160svh; } }
