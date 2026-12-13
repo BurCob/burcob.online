@@ -503,7 +503,7 @@ cord.frustumCulled = false;
   }
   // v17: фінал на часі (не на скролі): після старту (burcob:fin-go) кобчик влітає, зависає з тріпотінням крил,
   // пікірує й сідає на останню «b»; про приземлення повідомляє main.js («burcob:fin-touch»).
-  const FT = { fly: 1.5, hov: 2.8, swoop: 4.5, land: 5.25 };
+  const FT = { fly: 2.5, hov: 4.15, swoop: 5.75, land: 6.5 };
   function finBy() {
     // зсув останньої «b» від хвилі (WAAPI в main.js): береш з обчисленого transform, щоб кобчик їхав разом з літерою
     const m = getComputedStyle(FIN.b).transform;
@@ -536,24 +536,32 @@ cord.frustumCulled = false;
       const u = now - (FIN.tLand || now);
       perchPoseRaw(now);
       pose.scale = FIN.scale;
-      // приземлення: коротке «присідання» з затуханням
-      pose.squash *= 1 - 0.07 * Math.exp(-u * 7) * Math.cos(u * 14);
-      pose.pitch += 0.12 * Math.exp(-u * 6);
+      // приземлення: коротке «присідання» з затуханням — усе стартує з нуля (без стрибка між польотом і сидінням)
+      const ramp = 1 - Math.exp(-u * 30);
+      pose.squash *= 1 - 0.06 * Math.exp(-u * 7) * Math.sin(Math.min(u, 0.4) * 14) ;
+      pose.pitch += 0.1 * Math.exp(-u * 6) * ramp;
+      // голова м'яко переходить від пози пікірування до сидіння (без клацання)
+      if (FIN.lastHead && u < 0.45) {
+        const q = smooth(u / 0.45), L = FIN.lastHead;
+        pose.headPitch = lerp(L.p, pose.headPitch, q); pose.headYaw = lerp(L.y, pose.headYaw, q); pose.headTilt = lerp(L.t, pose.headTilt, q);
+        pose.tail = lerp(L.tail, pose.tail, q);
+      }
       FIN.head = { x: Lb[0], y: Lb[1] - FIN.scale * REST.above * unitPx() * 0.8 };
       placeFeet(Lb[0], Lb[1] + by);
       return 1;
     }
     FIN.landed = false;
     // висота зависання: над верхівкою «b» на ≈0.42 кегля; зліва — вхід з-за краю слова
-    const hov = [Lb[0] - fs * 0.04, Lb[1] - fs * 0.3];
-    const A = [Math.max(-fs * 0.4, Lb[0] - fs * 2.6), Lb[1] - fs * 0.95];
+    // v20: птах не заходить на заголовок: зависає невисоко над «b», входить з-за лівого краю (повністю поза екраном — без «вискоку»)
+    const hov = [Lb[0] - fs * 0.04, Lb[1] - fs * 0.27];
+    const A = [-Math.max(fs * 0.9, 150), Lb[1] - fs * 0.55];
     const face = Math.PI * 2 + FACE_R, back = perchFace();
     let P;
     if (t < FT.hov) {
       // політ: плавний наліт (швидкий старт, м'яке гальмування) з тріпотінням
       const u = (t - FT.fly) / (FT.hov - FT.fly);
-      const k = E.io2 ? E.io2(u) : smooth(u);
-      const arch = Math.sin(Math.PI * k) * fs * 0.18;
+      const k = 0.5 * smooth(u) + 0.5 * (1 - (1 - u) * (1 - u));
+      const arch = Math.sin(Math.PI * k) * fs * 0.09;
       P = [lerp(A[0], hov[0], k), lerp(A[1], hov[1], k) - arch];
       pose.yaw = face;
       pose.pitch = 0.5 - 0.25 * k;
@@ -564,17 +572,20 @@ cord.frustumCulled = false;
       headWorld(0, 0.1, 0);
     } else if (t < FT.swoop) {
       // зависання на місці: швидкі змахи, легке «погойдування», голова донизу, у кінці розвертається проти «вітру»
+      // v20: усі коливання входять і виходять плавно (qi/qo) — без стрибків на стиках політ→зависання→пікірування
       const u = t - FT.hov;
+      const qi = smooth(seg(u, 0, 0.4)), qo = 1 - smooth(seg(t, FT.swoop - 0.45, FT.swoop));
+      const q = qi * qo;
       const turn = E.io2 ? E.io2(seg(t, FT.swoop - 0.75, FT.swoop - 0.05)) : smooth(seg(t, FT.swoop - 0.75, FT.swoop - 0.05));
-      P = [hov[0] + Math.sin(u * 1.7) * fs * 0.025, hov[1] + Math.sin(u * 2.6) * fs * 0.02 - Math.abs(Math.sin(u * 11)) * fs * 0.006];
+      P = [hov[0] + Math.sin(u * 1.7) * fs * 0.025 * q, hov[1] + (Math.sin(u * 2.6) * fs * 0.02 - Math.abs(Math.sin(u * 11)) * fs * 0.006) * q];
       pose.yaw = lerp(face, back, turn);
-      pose.pitch = 0.18 + 0.05 * Math.sin(u * 3.1);
+      pose.pitch = lerp(0.25, 0.18, qi) * qo + 0.2 * (1 - qo) + 0.05 * Math.sin(u * 3.1) * q;
       pose.fold = 0; pose.amp = 1; pose.spread = 0;
       pose.phase = now * 36;
       pose.legs = 0; pose.legReach = 0.3;
-      pose.tail = 0.25 + 0.06 * Math.sin(u * 5);
-      pose.squash = 1 + 0.02 * Math.sin(u * 22);
-      headWorld(0, 0.2, 0.04 * Math.sin(u * 2));
+      pose.tail = lerp(0, 0.25, qi) * qo + 0.25 * (1 - qo) + 0.06 * Math.sin(u * 5) * q;
+      pose.squash = 1 + 0.02 * Math.sin(u * 22) * q;
+      headWorld(0, lerp(0.1, 0.2, qi), 0.04 * Math.sin(u * 2) * q);
     } else {
       // пікірування: прискорення вниз, крила складаються, лапки опускаються до «b»
       const u = (t - FT.swoop) / (FT.land - FT.swoop);
@@ -585,13 +596,14 @@ cord.frustumCulled = false;
       pose.yaw = back;
       pose.pitch = lerp(0.2, PERCH_PITCH, E.io2 ? E.io2(seg(u, 0.35, 1)) : smooth(seg(u, 0.35, 1)));
       pose.fold = smooth(seg(u, 0.45, 0.9));
-      pose.amp = 1 - 0.5 * seg(u, 0.2, 0.7);
+      pose.amp = (1 - 0.5 * seg(u, 0.2, 0.7)) * (1 - smooth(seg(u, 0.7, 1)));
       pose.phase = now * 30;
       pose.legs = smooth(seg(u, 0.55, 0.95));
       pose.legReach = 0.3 * (1 - seg(u, 0.5, 1));
       pose.tail = lerp(0.25, 0, seg(u, 0.3, 1));
       headWorld(0, 0.1, 0);
-      grounded = seg(u, 0.85, 1) * 0.6;
+      grounded = smooth(seg(u, 0.75, 1));
+      FIN.lastHead = { p: pose.headPitch, y: pose.headYaw, t: pose.headTilt, tail: pose.tail };
     }
     placeFeet(P[0], P[1]);
     FIN.head = { x: P[0], y: P[1] - FIN.scale * REST.above * unitPx() * 0.8 };
@@ -1890,7 +1902,12 @@ cord.frustumCulled = false;
     } catch (e) { /* noop */ }
     return out;
   };
-  window.__k3d = { heroBoxes, LIFE, cordX: () => ((ropeAnchorX != null ? ropeAnchorX : leapGeom().x) / visW + 0.5) * W, FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
+  // v20: де птах СЯДЕ (передбачений бокс у координатах вʼюпорта) — розкладка списку рахує від нього з першого кадру, а не від польоту
+  const perchBox = () => {
+    const k = birdScale * unitPx(), px = M.perchX + (M.perchShift || 0), py = M.perchY - scrollY();
+    return [px - REST.left * k, py - REST.above * k, px + REST.right * k, py + (REST.h - REST.above) * k];
+  };
+  window.__k3d = { heroBoxes, perchBox, LIFE, cordX: () => ((ropeAnchorX != null ? ropeAnchorX : leapGeom().x) / visW + 0.5) * W, FIN, st, tl, intro, pose, M, REST, bird, camera, perf, lenis, camRig, skip: () => gate.skip && gate.skip(), pull: () => gate.pull && gate.pull(), gate, restFor, birdScale: () => birdScale, shadow, lights: { hemi, key, fill, rim, rim2 }, renderer };
 }
 
 boot().catch((err) => {

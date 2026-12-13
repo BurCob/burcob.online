@@ -3237,7 +3237,8 @@ html.js:not(.anim-off) .k3d-cards.is-cycle .k3d-card.is-out {
 }
 .k3d-cloud {
   position: absolute;
-  left: var(--x);
+  /* v20: хмарка ніколи не впирається в правий край екрана (раніше на ~1024 px її обрізало → «біла пляма» біля краю) */
+  left: min(var(--x), calc(100% - var(--w) - 24px));
   top: var(--y);
   width: var(--w);
   height: calc(var(--w) * 0.46);
@@ -3277,6 +3278,11 @@ html.js:not(.anim-off) .k3d-cloud:nth-child(3n) { animation-duration: 54s; anima
 
 @media (min-width: 1441px) {
   .k3d-cloud:nth-child(1) { --x: 60%; }
+}
+/* v20: на 981–1280 px нижні праві хмарки лягали на хвіст птаха й край екрана — виглядали як «біла пляма», тож їх прибрано */
+@media (min-width: 981px) and (max-width: 1280px) {
+  .k3d-cloud:nth-child(3),
+  .k3d-cloud:nth-child(6) { display: none; }
 }
 @media (max-width: 980px) {
   .k3d-cloud:nth-child(n + 4) { display: none; }
@@ -4638,7 +4644,8 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
    ===================================================================== */
 .fin-stage {
   --fin-g: linear-gradient(180deg, #2a8a83 0%, #1f6f6b 52%, #185a56 100%);
-  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.86 / 3.13), max(56px, min(44svh, calc((100svh - 230px) / 1.55))));
+  /* v20: між заголовком і словом — місце під зависання й пікірування кобчика (≈ 1 кегль), тому слово трохи менше за висотою */
+  --fin-fs: min(calc(min(100cqw - 32px, 1440px) * 0.86 / 3.13), max(56px, min(44svh, calc((100svh - 236px) / 1.98))));
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -4646,7 +4653,7 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 }
 :root[data-theme="dark"] .fin-stage { --fin-g: linear-gradient(180deg, #74cfc6 0%, #4fb0a8 55%, #3a9690 100%); }
 @media (max-width: 650px) {
-  .fin-stage { --fin-fs: min(calc((100cqw - 44px) / 3.13), max(56px, min(40svh, calc((100svh - 230px) / 1.55)))); }
+  .fin-stage { --fin-fs: min(calc((100cqw - 44px) / 3.13), max(56px, min(40svh, calc((100svh - 236px) / 1.98)))); }
 }
 .fin-stage .fin-word { --fin-fs: inherit; margin: 0; flex: none; }
 .fin-stage .fin-line {
@@ -4654,7 +4661,7 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
   left: auto; top: auto; bottom: auto;
   transform: none;
   width: min(92%, 1100px);
-  margin: 0 0 calc(var(--fin-fs) * 0.56);
+  margin: 0 0 calc(var(--fin-fs) * 0.98);
   color: #14201f;
 }
 :root[data-theme="dark"] .fin-stage .fin-line { color: #f3f8f7; }
@@ -4704,32 +4711,38 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
   top: calc(var(--btop, 0.162em) - 0.8882 * var(--bh));
 }
 
-/* збирання: літери з граней, потім тверда літера проявляється поверх */
+/* збирання (v20): кожна літера складається з граней, що злітаються здалеку з глибиною й обертанням (перспектива, rotateX/Y/Z),
+   потім тверда літера «клацає» на місце (легкий перельот і осадка) і по ній пробігає бірюзовий відблиск. Літери — по черзі зліва направо. */
 .fin-anim .fl,
 .fin-anim .fs,
 .fin-anim .fin-bird { opacity: 0; }
 .fin-anim.fin-go .fs {
-  animation: fin-shard 0.95s cubic-bezier(0.16, 0.84, 0.3, 1) both;
-  animation-delay: calc(var(--i, 0) * 0.2s + var(--d, 0s));
+  animation: fin-shard 1.5s cubic-bezier(0.22, 0.8, 0.28, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.34s + var(--d, 0s));
 }
 .fin-anim.fin-go .fl {
-  animation: fin-solid 0.4s ease-out both;
-  animation-delay: calc(var(--i, 0) * 0.2s + 0.9s);
-}
-.fin-anim.fin-go.fin-land .fl {
-  animation: fin-solid 0.4s ease-out both, fin-sheen 1.25s ease-in-out both;
-  animation-delay: calc(var(--i, 0) * 0.2s + 0.9s), calc(var(--i, 0) * 0.1s + 0.1s);
+  animation: fin-solid 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, fin-sheen 1s ease-in-out both;
+  animation-delay: calc(var(--i, 0) * 0.34s + 1s), calc(var(--i, 0) * 0.34s + 1.12s);
 }
 @keyframes fin-shard {
-  0% { opacity: 0; transform: translate3d(var(--dx, 0), var(--dy, 0.6em), 0) rotate(var(--r, 0deg)) scale(0.55); }
-  50% { opacity: 1; }
-  86% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: none; }
+  0% { opacity: 0; transform: perspective(11em) translate3d(var(--dx, 0), var(--dy, 0.6em), var(--dz, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(var(--r, 0deg)) scale(0.4); }
+  22% { opacity: 1; }
+  68% { opacity: 1; transform: perspective(11em) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1.035); }
+  78% { opacity: 1; transform: perspective(11em) translate3d(0, 0, 0) scale(1); }
+  99.5% { opacity: 1; transform: perspective(11em) translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: perspective(11em) translate3d(0, 0, 0) scale(1); }
 }
-@keyframes fin-solid { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fin-solid {
+  0% { opacity: 0; transform: translate3d(0, -0.045em, 0) scale(1.05); }
+  45% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes fin-sheen { from { background-position: 100% 0, 0 0; } to { background-position: 0% 0, 0 0; } }
+/* статичний кінцевий стан (анімація вимкнена / reduced-motion): політу немає, тож проміжок до слова як раніше — без зайвої порожнечі */
+.anim-off .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); }
+@media (prefers-reduced-motion: reduce) { .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.5); } }
 /* без 3D: кобчик-постер падає зверху-ліворуч на «b» */
-.fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.1s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 2.1s; }
+.fin-anim.fin-go:not(.k3d-live) .fin-bird { animation: fin-bird-in 1.2s cubic-bezier(0.5, 0, 0.9, 0.6) both; animation-delay: 3.3s; }
 @keyframes fin-bird-in {
   0% { opacity: 0; transform: translate3d(-1.4em, -1.6em, 0) rotate(-14deg); }
   25% { opacity: 1; }

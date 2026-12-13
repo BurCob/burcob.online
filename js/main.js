@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=165";
+    script.src = "/js/scenes.js?v=166";
     document.head.appendChild(script);
   }
 
@@ -414,7 +414,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=165";
+    script.src = "/js/hero3d.js?v=166";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -493,7 +493,7 @@
   var fin = document.querySelector(".fin");
   if (!fin) return;
   var root = document.documentElement;
-  var DOM_LAND = 3.3; // без 3D: через стільки секунд після старту «сідає» постер
+  var DOM_LAND = 4.5; // без 3D: через стільки секунд після старту «сідає» постер
   var state = "idle", timers = [], built = false, anims = [];
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function still() { return root.classList.contains("anim-off") || (mq && mq.matches); }
@@ -526,10 +526,13 @@
         s.setAttribute("aria-hidden", "true");
         s.textContent = fl.textContent;
         s.style.setProperty("--p", "polygon(" + t.map(function (q) { return q[0].toFixed(1) + "% " + q[1].toFixed(1) + "%"; }).join(",") + ")");
-        s.style.setProperty("--dx", ((rnd() - 0.5) * 1.1).toFixed(2) + "em");
-        s.style.setProperty("--dy", (0.35 + rnd() * 0.7).toFixed(2) + "em");
-        s.style.setProperty("--r", ((rnd() - 0.5) * 100).toFixed(0) + "deg");
-        s.style.setProperty("--d", (rnd() * 0.14).toFixed(2) + "s");
+        s.style.setProperty("--dx", ((rnd() - 0.5) * 3).toFixed(2) + "em");
+        s.style.setProperty("--dy", ((rnd() - 0.55) * 2.6).toFixed(2) + "em");
+        s.style.setProperty("--dz", ((rnd() - 0.5) * 2.4).toFixed(2) + "em");
+        s.style.setProperty("--rx", ((rnd() - 0.5) * 140).toFixed(0) + "deg");
+        s.style.setProperty("--ry", ((rnd() - 0.5) * 160).toFixed(0) + "deg");
+        s.style.setProperty("--r", ((rnd() - 0.5) * 260).toFixed(0) + "deg");
+        s.style.setProperty("--d", (rnd() * 0.22).toFixed(2) + "s");
         s.style.setProperty("--tone", (0.84 + rnd() * 0.3).toFixed(2));
         w.insertBefore(s, fl);
       });

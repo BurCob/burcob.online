@@ -120,11 +120,26 @@ function heroExtras() {
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const hit = (a, b, pad) => a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
-  const rectOf = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+  // v20: текст hero з'являється з легким підйомом (CSS translateY 10px → 0). Список має рахуватися від ЛЕЖАЧОЇ позиції тексту,
+  // а не від кадру анімації — інакше він стоїть на ~10 px нижче й «підстрибує» щойно підйом закінчується.
+  const riseY = (el) => {
+    let y = 0;
+    for (let n = el; n && n !== hero.parentNode && n.nodeType === 1; n = n.parentNode) {
+      const t = getComputedStyle(n).transform;
+      if (t && t !== "none") { try { y += new DOMMatrix(t).m42; } catch (e) { /* ignore */ } }
+    }
+    return y;
+  };
+  const brect = (el) => {
+    const r = el.getBoundingClientRect(); const dy = riseY(el);
+    return { left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy, width: r.width, height: r.height };
+  };
+  const rectOf = (el) => { if (!el) return null; const r = brect(el); if (r.width < 1 || r.height < 1) return null; return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
   const lineRects = (el) => {
     if (!el) return [];
+    const dy = riseY(el);
     const rg = document.createRange(); rg.selectNodeContents(el);
-    return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
+    return [...rg.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ l: r.left, t: r.top - dy, r: r.right, b: r.bottom - dy }));
   };
 
   // wordmark: рамки самих літер (чорнило), а не рядковий бокс — над «urco» є вільне місце під картки
@@ -175,8 +190,15 @@ function heroExtras() {
     add(rectOf(down && !down.classList.contains("is-away") ? down : null), 10, "obj");
     const hint = hero.querySelector(".k3d-hint, [data-k3d-hint]");
     add(rectOf(hint), 8);
-    const live = document.documentElement.classList.contains("k3d-live") && window.__k3d && window.__k3d.heroBoxes;
-    if (live) {
+    const liveCls = document.documentElement.classList.contains("k3d-live");
+    const live = liveCls && window.__k3d && window.__k3d.heroBoxes;
+    if (liveCls && hr.width >= 981) {
+      // v20: на широких екранах розкладка списку НЕ залежить від того, де зараз птах/шнурок (вони з'являються, летять і гойдаються):
+      // птах враховується лише там, де СЯДЕ (передбачений бокс), а смуга шнурка резервується за якорем мотузки. Тому перший кадр = фінальна позиція.
+      const cxk = live && window.__k3d.cordX && window.__k3d.cordX();
+      if (live && window.__k3d.perchBox) addA(window.__k3d.perchBox(), 16, "obj");
+      if (cxk > 0) obs.push({ l: cxk - 18 - hr.left, t: 0, r: cxk + 18 - hr.left, b: hr.height, pad: 0, kind: "lane" });
+    } else if (live) {
       const bx = window.__k3d.heroBoxes();
       addA(bx.bird, 16, "obj");
       addA(bx.cord, 8);
@@ -197,8 +219,8 @@ function heroExtras() {
   function slotGeom() {
     const hr = hero.getBoundingClientRect();
     const tags = visTags() || hero.querySelector(".k3d-sub") || title;
-    const tr = tags.getBoundingClientRect();
-    const anchor = title.getBoundingClientRect();
+    const tr = brect(tags);
+    const anchor = brect(title);
     return { hr, left: anchor.left - hr.left, right: hr.width - Math.max(12, anchor.left - hr.left), top: tr.bottom - hr.top + (hr.width < 981 ? 12 : 7) };
   }
   // v14.6: список у слоті під текстом hero — пункти з'являються по черзі й лишаються видимими
@@ -223,11 +245,11 @@ function heroExtras() {
   function rightZone(hr) {
     if (hr.width < 981) return null;
     const { obs } = obstacles();
-    const tr = title.getBoundingClientRect();
+    const tr = brect(title);
     const top0 = tr.top - hr.top;
     // рамки самих блоків (h1, абзаци) ширші за текст — беремо лише рядки тексту
     const blocks = [title, hero.querySelector(".k3d-sub"), hero.querySelector(".k3d-tags")].filter(Boolean).map((el) => {
-      const r = el.getBoundingClientRect();
+      const r = brect(el);
       return { l: r.left - hr.left, t: r.top - hr.top, r: r.right - hr.left, b: r.bottom - hr.top };
     });
     const isBlock = (o) => blocks.some((k) => Math.abs(o.l - k.l) < 2 && Math.abs(o.r - k.r) < 2 && Math.abs(o.t - k.t) < 2 && Math.abs(o.b - k.b) < 2);
@@ -239,6 +261,7 @@ function heroExtras() {
     let left = 0;
     obs.forEach((o) => { if (o.kind === "text" && !isBlock(o) && o.b > top0 && o.t < top0 + 260 && o.r < hr.width * 0.92) left = Math.max(left, o.r + o.pad); });
     left += 36;
+    obs.forEach((o) => { if (o.kind === "lane") left = Math.max(left, o.r + 22); });
     // 2а) варіант «над птахом»: низ зони — верх птаха/напису/постера, що стоять під нею (праворуч від лівого краю зони)
     let bottomA = hr.height - 12;
     obs.forEach((o) => { if (o.kind === "obj" && o.r + o.pad > left - 8 && o.l < right && o.t > top0) bottomA = Math.min(bottomA, o.t - 14); });
@@ -267,9 +290,12 @@ function heroExtras() {
     hero.style.setProperty("--wm-cx", (hr.width >= 981 ? cx : hr.width / 2).toFixed(1) + "px");
   }
 
+  let waitK = 0;
   function layoutList() {
     syncDown();
     if (!layer || !grid) return;
+    // v20: у живому режимі на широких екранах чекаємо якір шнурка (window.__k3d) — інакше перша розкладка відрізнялась би від фінальної
+    if (document.documentElement.classList.contains("k3d-live") && !(window.__k3d && window.__k3d.cordX) && hero.getBoundingClientRect().width >= 981 && waitK++ < 60) { setTimeout(layoutList, 100); return; }
     const g = slotGeom();
     const items = [...grid.querySelectorAll(".k3d-li")];
     const head = grid.querySelector(".k3d-li-head");
@@ -306,9 +332,23 @@ function heroExtras() {
     grid.style.setProperty("--fs", short ? "0.9" : "1");
     const gap = g.hr.width < 981 ? 8 : short ? 2 : 5;
     const tags = visTags() || hero.querySelector(".k3d-sub") || title;
-    const top = tags.getBoundingClientRect().bottom - g.hr.top + gap;
+    const top = brect(tags).bottom - g.hr.top + gap;
     grid.style.left = g.left.toFixed(1) + "px";
     grid.style.top = top.toFixed(1) + "px";
+    // v20: на вузьких екранах птах стоїть праворуч під списком — якщо найдовший рядок налазить на нього, трохи зменшуємо список (не нижче 0.74)
+    if (g.hr.width < 981) {
+      try {
+        const lv = document.documentElement.classList.contains("k3d-live") && window.__k3d && window.__k3d.perchBox;
+        let bb = null;
+        if (lv) { const p = window.__k3d.perchBox(); bb = { l: p[0] - g.hr.left, t: p[1] - g.hr.top, r: p[2] - g.hr.left, b: p[3] - g.hr.top }; }
+        else { const q = rectOf(hero.querySelector(".k3d-fallback")); if (q) bb = { l: q.l - g.hr.left, t: q.t - g.hr.top, r: q.r - g.hr.left, b: q.b - g.hr.top }; }
+        if (bb) {
+          const fit = (kk) => { grid.style.setProperty("--fs", kk.toFixed(3)); return { w: grid.offsetWidth, h: grid.offsetHeight }; };
+          let kk = parseFloat(grid.style.getPropertyValue("--fs")) || 1; let sz = fit(kk);
+          for (let i = 0; i < 4 && kk > 0.74 && g.left + sz.w > bb.l - 10 && top < bb.b && top + sz.h > bb.t; i++) { kk = Math.max(0.74, kk * Math.max(0.8, (bb.l - 10 - g.left) / sz.w)); sz = fit(kk); }
+        }
+      } catch (e) { /* ignore */ }
+    }
     layer.classList.add("is-placed");
     layer.dataset.cols = "1";
     if (mode === "static") showAll();
