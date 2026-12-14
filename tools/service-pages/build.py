@@ -65,7 +65,7 @@ def main_html(slug, lang, old):
     title = re.search(r'svc-page-title">([^<]*)', old).group(1)
     tags = re.search(r'svc-tags">([^<]*)', old).group(1)
     req = f"{pre}/#zayavka"
-    tasks = "".join(f'<li class="sp-task"><span class="sp-task-p">{e(p)}</span><span class="sp-task-s">{e(s)}</span></li>' for p, s in c["tasks"])
+    tasks = "".join(f'<li class="sp-task">{e(x)}</li>' for x in c["tasks"])
     who = "".join(f"<li>{e(w)}</li>" for w in c["who"])
     steps = "".join(f'<li class="sp-step"><span class="sp-step-n" aria-hidden="true">{i+1:02d}</span><h3>{e(a)}</h3><p>{e(b)}</p></li>' for i, (a, b) in enumerate(STEPS[lang]))
     facts = "".join(f'<li class="sp-fact"><strong class="sp-fact-n">{e(n)}</strong><p>{e(txt)}</p><a class="sp-fact-src" href="{e(u)}" target="_blank" rel="noopener noreferrer">{t["source"]}: {e(src)} ↗</a></li>' for n, txt, src, u in c["facts"])
