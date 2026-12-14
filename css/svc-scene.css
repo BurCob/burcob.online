@@ -420,3 +420,16 @@
 .is-port .s-tnh .sk-chip { margin: auto 0 0; }
 .is-port .s-tn .s-cal { flex: 1; padding: 10px 10px 10px 0; }
 
+
+/* v23: вміст сцен нижче — великі підписи етапів (з виносними елементами «у», «р», «д») нічим не перекриті */
+.svcs.is-land.sk-automation .sk-c, .svcs.is-land.sk-automation .sk-svg,
+.svcs.is-land.sk-admin .sk-c, .svcs.is-land.sk-admin .sk-svg,
+.svcs.is-land.sk-erp .sk-c, .svcs.is-land.sk-erp .sk-svg,
+.svcs.is-land.sk-integrations .sk-c, .svcs.is-land.sk-integrations .sk-svg,
+.svcs.is-land.sk-saas .sk-c, .svcs.is-land.sk-saas .sk-svg { translate: 0 16px; }
+
+/* v23: портретна таблиця автоматизації — усі 6 рядків видно */
+.is-port.sk-automation .a-r { height: 14px; font-size: 8px; }
+.is-port.sk-automation .a-av { width: 12px; height: 12px; font-size: 7px; }
+.is-port.sk-automation .a-r .sk-chip { font-size: 7px; padding: 1px 5px; }
+.is-port.sk-automation .a-th { height: 14px; }

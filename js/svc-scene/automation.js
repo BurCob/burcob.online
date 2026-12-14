@@ -2,7 +2,7 @@
 const C = { vio: "#7c5cff", vio2: "#efeaff", mint: "#1fb487", mint2: "#dcf7ee", sun: "#ffc83d", sun2: "#fff4cc", sky: "#3b9bff", sky2: "#e2f0ff", pink: "#ff6fae", pink2: "#ffe6f1" };
 const P = (L) => L.id === "land"
   ? { ph: { x: 36, y: 146, s: 1 }, nx: 222, nw: 180, ny: [164, 246, 366, 446], tb: { x: 428, y: 144, w: 276, h: 204 }, ch: { x: 428, y: 358, w: 276, h: 72 }, ml: { x: 428, y: 440, w: 276, h: 64 } }
-  : { ph: { x: 12, y: 122, s: 0.78 }, nx: 144, nw: 242, ny: [124, 182, 240, 298], tb: { x: 12, y: 372, w: 376, h: 114 }, ch: { x: 12, y: 496, w: 182, h: 84 }, ml: { x: 204, y: 496, w: 184, h: 84 } };
+  : { ph: { x: 12, y: 122, s: 0.78 }, nx: 144, nw: 242, ny: [124, 182, 240, 298], tb: { x: 12, y: 362, w: 376, h: 129 }, ch: { x: 12, y: 496, w: 182, h: 84 }, ml: { x: 204, y: 496, w: 184, h: 84 } };
 const paths = (L) => {
   const p = P(L), c = (i) => p.ny[i] + 21, ix = p.nx + 21, R = p.nx + p.nw;
   const bx = p.ph.x + 150 * p.ph.s, by = p.ph.y + 272 * p.ph.s;
@@ -40,7 +40,7 @@ export const def = {
         ROW(K, "Ірина", C.mint, "ранкова", "пн", "прийшла", "#0e6b4c", C.mint2) + ROW(K, "Марко", C.vio, "вечірня", "пн", "прийшов", "#0e6b4c", C.mint2) + ROW(K, "Софія", C.sun, "стретчинг", "чт", "очікує", "#7a5a00", C.sun2) + "</div>") +
       K.box("sk-card a-ch", p.ch.x, p.ch.y, p.ch.w, p.ch.h, '<div class="a-chh">' + K.ic("bot", "#fff", C.sky, "a-bot") + '<b>Бот студії</b><small>зараз</small></div><div class="a-bub"><span class="a-bt"></span></div>') +
       K.box("sk-card a-ml", p.ml.x, p.ml.y, p.ml.w, p.ml.h, '<div class="a-mlh">' + K.ic("mail", C.pink, C.pink2) + "<div><b>Лист клієнту</b><small>«Чекаємо тебе на занятті»</small></div></div>" + K.chip(K.svg("check", 3) + "надіслано", "#0e6b4c", C.mint2, "a-sent")) +
-      K.box("a-auto", land ? p.nx : p.nx, (land ? p.ny[0] : p.ny[0]) - 30, null, null, K.chip(K.svg("bolt", 2) + "без ручної роботи", "#231d2b", C.sun))
+      K.box("a-auto", land ? 470 : 246, land ? 126 : 64, null, null, K.chip(K.svg("bolt", 2) + "без ручної роботи", "#231d2b", C.sun))
     );
   },
   timeline(x) {
@@ -90,7 +90,7 @@ export const def = {
     x.packet(pa.n12, 7.0, 0.4, C.vio);
     pulse(1, 7.4); ok(1, 7.4);
     x.packet(pa.tb, 7.45, 0.55, C.mint);
-    tl.to(q(".a-new1"), { height: land ? 26 : 22, opacity: 1, duration: 0.45, ease: "expo.out" }, 8.0);
+    tl.to(q(".a-new1"), { height: land ? 26 : 14, opacity: 1, duration: 0.45, ease: "expo.out" }, 8.0);
     tl.fromTo(q(".a-new1"), { backgroundColor: C.vio2 }, { backgroundColor: "rgba(255,255,255,0)", duration: 1.6, immediateRender: false }, 8.3);
     /* 4. сповіщення */
     x.swap(2, 3, 9.6);
@@ -111,7 +111,7 @@ export const def = {
       x.packet(pa.in, t, 0.45, c, 10);
       x.packet(pa.n12, t + 0.45, 0.25, c, 10);
       x.packet(pa.tb, t + 0.7, 0.35, c, 10);
-      tl.to(q(row), { height: land ? 26 : 22, opacity: 1, duration: 0.45, ease: "expo.out" }, t + 1.05);
+      tl.to(q(row), { height: land ? 26 : 14, opacity: 1, duration: 0.45, ease: "expo.out" }, t + 1.05);
       tl.fromTo(q(row), { backgroundColor: C.vio2 }, { backgroundColor: "rgba(255,255,255,0)", duration: 1.2, immediateRender: false }, t + 1.3);
       x.packet(pa.n23, t + 0.7, 0.25, c, 10);
       x.packet(pa.ch, t + 0.95, 0.3, c, 10);
