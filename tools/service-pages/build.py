@@ -37,10 +37,31 @@ def proj_html(slug, lang):
     cards = "".join(card(slug, lang, k) for k in ks)
     return (f'<section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">{t["projects"]}</h2>'
             f'<p class="sp-proj-intro">{PL[lang]["intro"]}</p><ul class="sp-proj-list sp-n{len(ks)}">{cards}</ul></section>')
+def vector_svg(slug):
+    """Векторна сцена послуги з tools/service-svg (та сама, що в блоці послуг на головній)."""
+    import subprocess
+    svg_dir = os.path.join(ROOT, "tools", "service-svg")
+    return subprocess.run([sys.executable, os.path.join(svg_dir, f"{slug}.py")], capture_output=True, text=True, check=True, cwd=svg_dir).stdout.strip()
+
+NW = re.compile(r"(?<![\w.–-])(\w+(?:[-–]\w+)+[.,:;!?]?)(?![\w–-]|\.\w)")
+def nowrap_compounds(main):
+    """Слова через дефіс («Telegram-сповіщення», «інтернет-магазинах») не рвемо на дефісі: обгортаємо в <span class="nw">.
+    Лише текстові вузли (не атрибути, не SVG/URL-рядки); текст не змінюється."""
+    out, pos = [], 0
+    skip = 0
+    for m in re.finditer(r"<[^>]+>", main):
+        txt = main[pos:m.start()]
+        out.append(txt if skip else NW.sub(lambda w: f'<span class="nw">{w.group(1)}</span>' if len(w.group(1)) <= 22 else w.group(1), txt))
+        tag = m.group(0)
+        if re.match(r"<(svg|a|script|style)\b", tag) and not tag.endswith("/>"): skip += 1
+        elif re.match(r"</(svg|a|script|style)>", tag): skip = max(0, skip - 1)
+        out.append(tag); pos = m.end()
+    out.append(main[pos:])
+    return "".join(out)
+
 def main_html(slug, lang, old):
     c = S[slug][lang]; t = L[lang]; pre = "/en" if lang == "en" else ""
-    # перша (наявна) ілюстрація і тексти з поточної сторінки
-    hero_img = re.search(r'<figure class="svc-art svc-page-art">(.*?)</figure>', old, re.S).group(1)
+    # тексти з поточної сторінки (v176: першої статичної картинки над текстом більше немає)
     title = re.search(r'svc-page-title">([^<]*)', old).group(1)
     tags = re.search(r'svc-tags">([^<]*)', old).group(1)
     req = f"{pre}/#zayavka"
@@ -55,12 +76,13 @@ def main_html(slug, lang, old):
     a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
     projects_html = proj_html(slug, lang)
     # жива сцена «як це робиться» (лише UK; css/js підключені в <head>/<body> сторінки)
-    scene = f'\n      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk" else ""
+    # EN (без живої сцени): після тексту — та сама векторна ілюстрація послуги, що й на головній (статична)
+    scene = (f'\n      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
+             else f'\n      <section class="sp-scene sp-scene-static"><figure class="sp-vec">{vector_svg(slug)}</figure></section>')
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="{pre}/#poslugy">{t["back"]}</a>
-      <section class="svc-page-grid sp-hero">
-        <figure class="svc-art svc-page-art">{hero_img}</figure>
+      <section class="svc-page-grid sp-hero is-text">
         <div class="svc-copy">
           <p class="svc-tags">{tags}</p>
           <h1 class="svc-page-title">{title}</h1>
@@ -116,7 +138,7 @@ for lang in ("uk", "en"):
     for slug in ORDER:
         p = os.path.join(ROOT, ("en/" if lang == "en" else "") + f"services/{slug}/index.html")
         old = open(p, encoding="utf-8").read()
-        new = re.sub(r'<main id="zmist".*?</main>', lambda m: main_html(slug, lang, old), old, count=1, flags=re.S)
+        new = re.sub(r'<main id="zmist".*?</main>', lambda m: nowrap_compounds(main_html(slug, lang, old)), old, count=1, flags=re.S)
         if 'css/service-page.css' not in new:
             new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=160">', new, count=1)
         # meta description, og:description і twitter:description — з того самого lead

@@ -87,3 +87,15 @@
 .sp-scene-box { width: min(100%, 880px, calc((100svh - 140px) * 1.2857)); margin-inline: auto; }
 html:not(.js) .sp-scene { display: none; }
 @media (max-width: 760px) { .sp-scene-box { width: 100%; } }
+
+/* ---- v176: верх сторінки — одразу текст, під ним жива сцена (EN — векторна ілюстрація); першої картинки немає ---- */
+.sp-hero.is-text { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.sp-hero.is-text .svc-copy { width: min(100%, 880px); max-width: none; text-align: left; }
+.sp-hero.is-text .sp-lead { max-width: 720px; }
+/* довгі слова в заголовку: менший кегль на вузьких екранах, без розриву посеред слова */
+.svc-page-title { font-size: clamp(28px, 2.2vw + 20px, 60px); overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.nw { white-space: nowrap; }
+.sp-scene-static .sp-vec { width: min(100%, 880px); margin: 0 auto; }
+.sp-vec .svc-svg { display: block; width: 100%; height: auto; border-radius: 28px; box-shadow: 0 30px 60px -36px rgba(31, 111, 107, 0.45); }
+html:not(.js) .sp-scene.sp-scene-static { display: block; }
+@media (max-width: 760px) { .sp-vec .svc-svg { border-radius: 20px; } }

@@ -5069,21 +5069,24 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 /* =====================================================================
    v176: фінал «burcob» — без «дір» до сусідніх блоків. Сцена більше не займає весь екран:
    висота = вміст + невеликі поля; з 3D вона липне по центру екрана (--fin-sh ставить main.js),
-   а запас на прокрутку під посадку кобчика — 55svh замість 70svh порожнього екрана.
+   а запас на прокрутку під посадку кобчика — 42svh (телефон 34svh) замість 70svh порожнього екрана.
    ===================================================================== */
 .fin-stage {
   min-height: 0;
-  padding: clamp(32px, 6svh, 64px) 0 clamp(20px, 3svh, 36px);
+  padding: clamp(32px, 6svh, 64px) 0 clamp(32px, 5svh, 56px);
+  /* обрізаємо лише по ширині: м'яка підложка заголовка може виходити вгору за сцену, без різкого краю */
+  overflow: visible;
+  overflow-x: clip;
 }
 .fin-stage .fin-line { margin-bottom: calc(var(--fin-fs) * 0.86); }
-.k3d-live .fin { height: calc(var(--fin-sh, 100svh) + 55svh); }
+.k3d-live .fin { height: calc(var(--fin-sh, 100svh) + 42svh); }
 .k3d-live .fin-stage {
   height: auto;
   min-height: 0;
   top: max(var(--header-h, 64px), calc((100svh - var(--fin-sh, 100svh)) / 2));
 }
 @media (max-width: 650px) {
-  .k3d-live .fin { height: calc(var(--fin-sh, 100svh) + 45svh); }
+  .k3d-live .fin { height: calc(var(--fin-sh, 100svh) + 34svh); }
 }
 /* сцена тепер коротша за екран і не стоїть під шапкою — обрізати її верх не треба */
 @media (max-width: 760px) {
@@ -5091,7 +5094,7 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 }
 /* підложка під заголовком: ширша й вища, щільна серцевина й довге м'яке згасання — літерам є місце, краю плями не видно */
 .fin-stage .fin-line::before {
-  inset: -2.4em -3.4em -2.2em;
+  inset: -1.9em -3.6em -1.7em;
   background: radial-gradient(ellipse 50% 50% at 50% 50%,
     color-mix(in srgb, var(--bg) 90%, transparent) 0%,
     color-mix(in srgb, var(--bg) 86%, transparent) 46%,

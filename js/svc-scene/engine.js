@@ -56,6 +56,20 @@ export function mountEngine(host, def, gsap) {
 
   function kill() { if (tl) tl.kill(); extra.forEach((t) => t.kill()); extra = []; }
 
+  // v176: великий курсивний підпис етапу має влазити цілим словом (без обрізання): якщо найдовше слово
+  // ширше за сцену — зменшуємо кегль підписів (міряємо в одиницях сцени, тобто незалежно від масштабу)
+  function fitLabs() {
+    const lw = root && root.querySelector(".svcs-labw");
+    if (!lw) return;
+    const size = L.label.size, avail = L.W - L.label.x * 2 - size * 0.08;
+    lw.style.fontSize = size + "px";
+    let m = 0;
+    lw.querySelectorAll(".svcs-lab").forEach((el) => { m = Math.max(m, el.offsetWidth); });
+    const fs = m > avail ? Math.floor((size * avail) / m) : size;
+    lw.style.fontSize = fs + "px";
+    lw.style.height = Math.round(fs * 1.3) + "px";
+  }
+
   function build(play) {
     kill();
     L = pick();
@@ -77,6 +91,8 @@ export function mountEngine(host, def, gsap) {
     host.appendChild(root);
     stg = root.querySelector(".svcs-stg");
     fit();
+    fitLabs();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (root && root.isConnected) fitLabs(); });
     const q = (s) => root.querySelector(s), qa = (s) => [...root.querySelectorAll(s)];
     const labs = qa(".svcs-lab"), kicks = qa(".svcs-kick"), cur = q(".svcs-cur"), ring = q(".svcs-ring"), lock = q(".svcs-lock"), svg = q(".sk-svg"), layer = q(".sk-c");
     gsap.set(labs, { yPercent: 118 }); gsap.set(labs[0], { yPercent: 0 });
