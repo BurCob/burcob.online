@@ -334,14 +334,22 @@ function svgIntegrations(svg) {
 function svgErp(svg) {
   return tlScene(svg, (q, qa) => {
     const DX = 54, DY = -36, Lk = Math.hypot(DX, DY), ux = -DX / Lk, uy = -DY / Lk;   // напрям «до глядача»
-    const drawers = qa("[data-op]").map((g) => {
+    // у розмітці шухляди йдуть знизу вгору (верхня — поверх нижніх фасадів), а індекси — зверху вниз за id
+    const drawers = qa("[data-op]").sort((a, b) => a.id.localeCompare(b.id)).map((g) => {
       const [x, y, w, h] = g.dataset.op.split(" ").map(Number);
-      return { g, x, y, w, h, s: 0, side: g.querySelector("[data-side]"), top: g.querySelector("[data-top]"), paper: g.querySelector("[data-paper]"), front: g.querySelector("[data-front]") };
+      return { g, x, y, w, h, s: 0, side: g.querySelector("[data-side]"), top: g.querySelector("[data-top]"), paper: g.querySelector("[data-paper]"), front: g.querySelector("[data-front]"), shadow: g.querySelector("[data-shadow]") };
     });
     const draw = (dr) => {
       const s = dr.s, ox = ux * s, oy = uy * s;
       const P = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
-      if (s < 0.5) { dr.side.setAttribute("d", "M0 0"); dr.top.setAttribute("d", "M0 0"); dr.paper.setAttribute("d", "M0 0"); dr.front.removeAttribute("transform"); return; }
+      if (s < 0.5) { dr.side.setAttribute("d", "M0 0"); dr.top.setAttribute("d", "M0 0"); dr.paper.setAttribute("d", "M0 0"); dr.front.removeAttribute("transform"); if (dr.shadow) { dr.shadow.setAttribute("d", "M0 0"); dr.shadow.setAttribute("opacity", "0"); } return; }
+      // тінь висунутої шухляди на фасад нижче: від нижнього краю фасаду вниз і назад до корпусу, сильніша з глибиною
+      if (dr.shadow) {
+        // силует низу шухляди (нижній край фасаду + нижнє ребро боку до корпусу) і смуга під ним
+        const by = dr.y + dr.h + oy, sh = Math.min(22, s * 0.36);
+        dr.shadow.setAttribute("d", P([[dr.x + ox, by], [dr.x + dr.w + ox, by], [dr.x + dr.w, dr.y + dr.h], [dr.x + dr.w, dr.y + dr.h + sh * 0.5], [dr.x + dr.w + ox, by + sh], [dr.x + ox, by + sh]]));
+        dr.shadow.setAttribute("opacity", (0.85 * Math.min(1, s / 40)).toFixed(2));
+      }
       dr.front.setAttribute("transform", `translate(${ox.toFixed(1)} ${oy.toFixed(1)})`);
       dr.side.setAttribute("d", P([[dr.x + dr.w + ox, dr.y + oy], [dr.x + dr.w, dr.y], [dr.x + dr.w, dr.y + dr.h], [dr.x + dr.w + ox, dr.y + dr.h + oy]]));
       dr.top.setAttribute("d", P([[dr.x + ox, dr.y + oy], [dr.x + dr.w + ox, dr.y + oy], [dr.x + dr.w, dr.y], [dr.x, dr.y]]));

@@ -1,6 +1,6 @@
 /* burcob · живі сцени на сторінках послуг. GSAP — той самий чанк, що й на головній. */
 import { b as gsap } from "./chunks/chunk-LV27MEBS.js";
-import { mountEngine } from "./svc-scene/engine.js?v=175";
+import { mountEngine } from "./svc-scene/engine.js?v=176";
 
 const V = new URL(import.meta.url).search;
 const hosts = [...document.querySelectorAll("[data-svc-scene]")];

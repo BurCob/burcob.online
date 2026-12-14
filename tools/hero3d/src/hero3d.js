@@ -504,7 +504,8 @@ cord.frustumCulled = false;
   }
   // v17: фінал на часі (не на скролі): після старту (burcob:fin-go) кобчик влітає, зависає з тріпотінням крил,
   // пікірує й сідає на останню «b»; про приземлення повідомляє main.js («burcob:fin-touch»).
-  const FT = { fly: 2.9, hov: 4.55, swoop: 6.15, land: 6.9 };
+  // v176: зависання над «b» коротше (0.7 с замість 1.6 с), пікірування трохи швидше — птах сідає на ~1 с раніше
+  const FT = { fly: 2.9, hov: 4.45, swoop: 5.15, land: 5.82 };
   // v21: фаза змаху інтегрується в часі (а не now*rate): раніше при зміні швидкості між польотом/зависанням/пікіруванням фаза
   // стрибала на довільну величину — крило «клацало» посеред змаху
   function wingPhase(now, rate) {
@@ -562,15 +563,16 @@ cord.frustumCulled = false;
     FIN.landed = false;
     // висота зависання: над верхівкою «b» на ≈0.42 кегля; зліва — вхід з-за краю слова
     // v20: птах не заходить на заголовок: зависає невисоко над «b», входить з-за лівого краю (повністю поза екраном — без «вискоку»)
-    const hov = [Lb[0] - fs * 0.04, Lb[1] - fs * 0.27];
-    const A = [-Math.max(fs * 0.9, 150), Lb[1] - fs * 0.55];
+    // v176: зависає нижче (0.19 кегля над «b» замість 0.27) і заходить нижчою дугою — менше «висить» над літерою
+    const hov = [Lb[0] - fs * 0.04, Lb[1] - fs * 0.19];
+    const A = [-Math.max(fs * 0.9, 150), Lb[1] - fs * 0.44];
     const face = Math.PI * 2 + FACE_R, back = perchFace();
     let P;
     if (t < FT.hov) {
       // політ: плавний наліт (швидкий старт, м'яке гальмування) з тріпотінням
       const u = (t - FT.fly) / (FT.hov - FT.fly);
       const k = 0.5 * smooth(u) + 0.5 * (1 - (1 - u) * (1 - u));
-      const arch = Math.sin(Math.PI * k) * fs * 0.09;
+      const arch = Math.sin(Math.PI * k) * fs * 0.06;
       P = [lerp(A[0], hov[0], k), lerp(A[1], hov[1], k) - arch];
       pose.yaw = face;
       pose.pitch = 0.5 - 0.25 * k;
@@ -585,7 +587,8 @@ cord.frustumCulled = false;
       const u = t - FT.hov;
       const qi = smooth(seg(u, 0, 0.4)), qo = 1 - smooth(seg(t, FT.swoop - 0.45, FT.swoop));
       const q = qi * qo;
-      const turn = E.io2 ? E.io2(seg(t, FT.swoop - 0.75, FT.swoop - 0.05)) : smooth(seg(t, FT.swoop - 0.75, FT.swoop - 0.05));
+      const tw = Math.max(FT.hov + 0.05, FT.swoop - 0.75);
+      const turn = E.io2 ? E.io2(seg(t, tw, FT.swoop - 0.05)) : smooth(seg(t, tw, FT.swoop - 0.05));
       P = [hov[0] + Math.sin(u * 1.7) * fs * 0.025 * q, hov[1] + (Math.sin(u * 2.6) * fs * 0.02 - Math.abs(Math.sin(u * 11)) * fs * 0.006) * q];
       pose.yaw = lerp(face, back, turn);
       pose.pitch = lerp(0.25, 0.18, qi) * qo + 0.2 * (1 - qo) + 0.05 * Math.sin(u * 3.1) * q;

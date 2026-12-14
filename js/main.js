@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=175";
+    script.src = "/js/scenes.js?v=176";
     document.head.appendChild(script);
   }
 
@@ -414,7 +414,7 @@
     document.addEventListener("burcob:k3d-error", giveUp, { once: true });
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/hero3d.js?v=175";
+    script.src = "/js/hero3d.js?v=176";
     script.onerror = giveUp;
     document.head.appendChild(script);
 
@@ -494,6 +494,12 @@
   if (!fin) return;
   var root = document.documentElement;
   var DOM_LAND = 5.0; // без 3D: через стільки секунд після старту «сідає» постер
+  // v176: висота сцени фіналу (без порожнього екрана) — для липкого центрування й довжини прокрутки (css: --fin-sh)
+  var finStage = fin.querySelector(".fin-stage");
+  function setSh() { if (finStage) fin.style.setProperty("--fin-sh", Math.ceil(finStage.offsetHeight) + "px"); }
+  setSh();
+  if (finStage && window.ResizeObserver) new ResizeObserver(setSh).observe(finStage);
+  window.addEventListener("load", setSh);
   var state = "idle", timers = [], built = false, anims = [];
   var mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function still() { return root.classList.contains("anim-off") || (mq && mq.matches); }
