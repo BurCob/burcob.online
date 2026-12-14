@@ -19,9 +19,13 @@ w(f'<path d="{front}" class="sv-g1" fill-rule="evenodd"/>')
 w(f'<path d="{R(FX, FY + FH - 10, FW, 10)}" class="sv-g1-s" opacity=".6"/>')
 # шухляди: фасад (зсувається), верх із паперами і бік — шляхи задає JS від глибини s (у спокої порожні)
 cols = [("sv-g3", "sv-g3-s", "c-sh"), ("sv-g2", "sv-g2-s", "c-sh"), ("c-shf", "c-she", "sv-g1")]
-for i, ((x, y, ww, hh), (fc, sc, hc)) in enumerate(zip(OP, cols)):
+# тінь шухляди падає лише на фасад корпусу (не «висить» у повітрі збоку)
+w(f'<clipPath id="er-fc"><path d="{R(FX, FY, FW, FH)}"/></clipPath>')
+# v176: шухляди виводимо знизу вгору (d3, d2, d1): висунута верхня шухляда лягає ПОВЕРХ фасадів нижчих,
+# а не ховається під ними; data-shadow — тінь висунутої шухляди на фасад під нею (шлях і прозорість задає JS)
+for i, ((x, y, ww, hh), (fc, sc, hc)) in reversed(list(enumerate(zip(OP, cols)))):
     w(f'<g id="er-d{i + 1}" data-op="{x} {y} {ww} {hh}">')
-    w(f'<path data-side d="M0 0" class="{sc}"/><path data-top d="M0 0" class="c-shf"/><path data-paper d="M0 0" class="s-line" stroke-width="2"/>')
+    w(f'<path data-shadow d="M0 0" class="sv-ds" opacity="0" clip-path="url(#er-fc)"/><path data-side d="M0 0" class="{sc}"/><path data-top d="M0 0" class="c-shf"/><path data-paper d="M0 0" class="s-line" stroke-width="2"/>')
     w(f'<g data-front><path d="{R(x, y, ww, hh)}" class="{fc}"/><path d="{R(x, y, ww, 6)}" class="{sc}" opacity=".5"/>'
       f'<path d="{R(x + ww / 2 - 26, y + hh / 2 - 6, 52, 12, 4)}" class="{sc}" transform="translate(0 4)"/><path d="{R(x + ww / 2 - 26, y + hh / 2 - 6, 52, 12, 4)}" class="{hc}"/></g>')
     w('</g>')
