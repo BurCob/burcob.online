@@ -1,7 +1,8 @@
-# Шари ілюстрацій послуг (v19): з кожної статичної картинки вирізаємо 2–3 деталі (GrabCut по прямокутнику),
-# під ними «зашиваємо» плиту (inpaint). Плита + деталі в спокої = рівно та сама картинка, що й раніше;
-# GSAP рухає деталі (transform/opacity). Вихід: assets/origami/layers/<slug>-plate(-480).webp, <slug>-dN.webp, layers.json
-# python3 layers.py [--preview DIR]
+# Шари ілюстрацій послуг (v20). Основа — ОРИГІНАЛЬНА картинка без змін (у спокої видно лише її: піксель-у-піксель).
+# Деталі (GrabCut по прямокутнику) — точні вирізки з того самого декодованого оригіналу 800×600, WebP q92 з lossless-альфою (exact),
+# гладкий контур + feather ~1 px; до кожної — м'яка тінь-силует. Під час руху деталь «піднімається» до глядача:
+# масштаб ≥ зсуву, тож вона завжди накриває свій слід на основі — жодних латок/inpaint.
+# Вихід: assets/origami/layers/<slug>-dN.webp, <slug>-dN-sh.webp, layers.json.  python3 layers.py [--preview DIR]
 import cv2, numpy as np, json, os, sys
 from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
@@ -18,61 +19,59 @@ D = {
 }
 prev = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
 os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT):
+    if f.endswith(".webp"): os.remove(os.path.join(OUT, f))
 if prev: os.makedirs(prev, exist_ok=True)
-meta = {}
-tot = 0
+SHPAD = 14
+meta = {}; tot = 0
 for slug, dets in D.items():
     im = np.array(Image.open(SRC.format(slug)).convert("RGB"))
     H, W = im.shape[:2]
     bgr = cv2.cvtColor(im, cv2.COLOR_RGB2BGR)
-    hole = np.zeros((H, W), np.uint8)
-    items = []
-    for k, (x0, y0, x1, y1, kind) in enumerate(dets):
+    ml = []
+    for (x0, y0, x1, y1, kind) in dets:
         if not kind: continue
         mask = np.zeros((H, W), np.uint8)
         bgd = np.zeros((1, 65), np.float64); fgd = np.zeros((1, 65), np.float64)
-        cv2.grabCut(bgr, mask, (x0, y0, x1 - x0, y1 - y0), bgd, fgd, 6, cv2.GC_INIT_WITH_RECT)
+        cv2.grabCut(bgr, mask, (x0, y0, x1 - x0, y1 - y0), bgd, fgd, 8, cv2.GC_INIT_WITH_RECT)
         m = np.where((mask == 1) | (mask == 3), 255, 0).astype(np.uint8)
-        # найбільша зв'язна компонента + заповнення дірок (крім «вікон» у шестерні — їх лишає grabcut)
+        if kind in ("spin", "spinr"):
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; r = min(x1 - x0, y1 - y0) / 2 * 0.95
+            yy, xx = np.mgrid[0:H, 0:W]; m[(xx - cx) ** 2 + (yy - cy) ** 2 > r * r] = 0
         n, lab, st, _ = cv2.connectedComponentsWithStats(m)
         if n > 1:
             big = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]); m = np.where(lab == big, 255, 0).astype(np.uint8)
-        if kind in ("spin", "spinr"):
-            # шестерні/діаграма обертаються: обрізаємо колом, щоб не захопити сусідні шматки (стрілку тощо)
-            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; r = min(x1 - x0, y1 - y0) / 2 * 0.95
-            yy, xx = np.mgrid[0:H, 0:W]; m[(xx - cx) ** 2 + (yy - cy) ** 2 > r * r] = 0
-        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-        hole |= cv2.dilate(m, np.ones((7, 7), np.uint8))
-        a = cv2.GaussianBlur(m, (0, 0), 0.9)
-        ys, xs = np.nonzero(a > 8)
+        # дірки всередині силуету — заповнюємо (окрім великих «вікон»), контур згладжуємо: blur + поріг
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        fill = np.zeros_like(m); cv2.drawContours(fill, cnts, -1, 255, -1)
+        m = fill
+        m = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6) > 127).astype(np.uint8) * 255
+        m = cv2.dilate(m, np.ones((3, 3), np.uint8))          # +1 px, щоб край деталі не «з'їдав» контур
+        a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8)  # feather ~1 px
+        a = np.clip(a, 0, 255).astype(np.uint8)
+        ys, xs = np.nonzero(a > 2)
         bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
-        rgba = np.dstack([im, a])[by0:by1, bx0:bx1]
-        items.append(dict(k=len(items) + 1, kind=kind, box=[int(bx0), int(by0), int(bx1), int(by1)], rgba=rgba))
-    plate = cv2.inpaint(bgr, hole, 9, cv2.INPAINT_TELEA)
-    plate = cv2.cvtColor(plate, cv2.COLOR_BGR2RGB)
-    P = Image.fromarray(plate)
-    for w, suf in ((800, ""), (480, "-480")):
-        fn = f"{OUT}/{slug}-plate{suf}.webp"; P.resize((w, w * 3 // 4), Image.LANCZOS).save(fn, quality=84, method=6); tot += os.path.getsize(fn)
-    ml = []
-    for it in items:
-        fn = f"{OUT}/{slug}-d{it['k']}.webp"
-        Ri = Image.fromarray(it["rgba"], "RGBA")
-        Ri.save(fn, quality=84, method=6, alpha_quality=90); tot += os.path.getsize(fn)
-        fn2 = f"{OUT}/{slug}-d{it['k']}-480.webp"
-        Ri.resize((max(1, round(Ri.width * 0.6)), max(1, round(Ri.height * 0.6))), Image.LANCZOS).save(fn2, quality=84, method=6, alpha_quality=90); tot += os.path.getsize(fn2)
-        x0, y0, x1, y1 = it["box"]
-        ml.append({"k": it["k"], "kind": it["kind"], "l": round(x0 / W * 100, 3), "t": round(y0 / H * 100, 3), "w": round((x1 - x0) / W * 100, 3), "h": round((y1 - y0) / H * 100, 3), "px": [x0, y0, x1 - x0, y1 - y0]})
+        rgba = np.dstack([im, a])[by0:by1, bx0:bx1].copy()
+        rgba[rgba[..., 3] == 0, :3] = 0
+        k = len(ml) + 1
+        fn = f"{OUT}/{slug}-d{k}.webp"
+        Image.fromarray(rgba, "RGBA").save(fn, quality=92, alpha_quality=100, method=6, exact=True); tot += os.path.getsize(fn)
+        # тінь: силует, розмитий, темно-бірюзово-сірий; з полями SHPAD
+        sh = np.zeros((by1 - by0 + 2 * SHPAD, bx1 - bx0 + 2 * SHPAD), np.float32)
+        sh[SHPAD:-SHPAD, SHPAD:-SHPAD] = m[by0:by1, bx0:bx1] / 255.0
+        sh = cv2.GaussianBlur(sh, (0, 0), 5.5)
+        shimg = np.dstack([np.full(sh.shape, 14, np.uint8), np.full(sh.shape, 38, np.uint8), np.full(sh.shape, 36, np.uint8), (np.clip(sh, 0, 1) * 150).astype(np.uint8)])
+        fs = f"{OUT}/{slug}-d{k}-sh.webp"
+        Si = Image.fromarray(shimg, "RGBA"); Si = Si.resize((max(2, Si.width // 2), max(2, Si.height // 2)), Image.LANCZOS)  # розмита — вистачає половини
+        Si.save(fs, quality=70, alpha_quality=70, method=6); tot += os.path.getsize(fs)
+        ml.append({"k": k, "kind": kind, "l": round(bx0 / W * 100, 4), "t": round(by0 / H * 100, 4), "w": round((bx1 - bx0) / W * 100, 4),
+                   "px": [int(bx0), int(by0), int(bx1 - bx0), int(by1 - by0)], "pad": SHPAD})
+        if prev:
+            # перевірка: деталь поверх оригіналу в спокої = оригінал
+            base = Image.fromarray(im).convert("RGBA"); base.alpha_composite(Image.open(fn).convert("RGBA"), (int(bx0), int(by0)))
+            dd = np.abs(np.array(base.convert("RGB")).astype(int) - im.astype(int)).max()
+            print(slug, k, kind, "box", ml[-1]["px"], "rest max diff", dd, "bytes", os.path.getsize(fn), os.path.getsize(fs))
     meta[slug] = ml
-    if prev:
-        comp = P.copy().convert("RGBA")
-        for it in items:
-            comp.alpha_composite(Image.fromarray(it["rgba"], "RGBA"), (it["box"][0], it["box"][1]))
-        diff = np.abs(np.array(comp.convert("RGB")).astype(int) - im.astype(int)).max(2)
-        sheet = Image.new("RGB", (W * 3, H), "white")
-        sheet.paste(Image.fromarray(im), (0, 0)); sheet.paste(P, (W, 0))
-        dbg = Image.fromarray(im).convert("RGBA"); ov = np.zeros((H, W, 4), np.uint8); ov[..., 0] = 255; ov[..., 3] = (hole > 0) * 120
-        dbg.alpha_composite(Image.fromarray(ov, "RGBA")); sheet.paste(dbg.convert("RGB"), (W * 2, 0))
-        sheet.save(f"{prev}/{slug}.png")
-        print(slug, "max diff composed vs original (p99)", int(np.percentile(diff, 99)), "items", [(m["kind"], m["px"]) for m in ml])
 json.dump(meta, open(f"{OUT}/layers.json", "w"), indent=1)
 print("total layer bytes", tot)

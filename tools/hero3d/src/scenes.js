@@ -92,56 +92,65 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
-// ---------- v19: шари ілюстрацій послуг: деталі «живуть» (лише transform/opacity) ----------
-// Десктоп (hover + точний курсор): грає картка під курсором або з :focus-visible усередині. Тач: грає лише картка,
-// найближча до центру екрана (IntersectionObserver + rAF на скролі), решта на паузі й плавно повертається в спокій.
-// prefers-reduced-motion / «анімація вимк.» — не запускаємо: шари в спокої дають ту саму статичну картинку.
+// ---------- v20: шари ілюстрацій послуг ----------
+// Основа — оригінальна картинка; у спокої видно лише її (деталі/тіні opacity 0, без transform) — піксель-у-піксель як файл.
+// На старті деталі з'являються поверх точно на своєму місці й «піднімаються» до глядача: масштаб завжди більший за зсув,
+// тож деталь накриває свій слід на основі (без латок). Глибина — м'яка тінь під деталлю, наближення «камери» й паралакс
+// між основою та деталями; по паперу проходить світлий бірюзово-білий перелив (soft-light, без glow).
+// Десктоп: hover / focus-visible картки. Тач: грає лише картка, найближча до центру екрана. Reduced motion / «анімація вимк.» — статика.
 function svcLayers(rich) {
   const figs = [...document.querySelectorAll("[data-svc-layers]")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const none = { kill() {} };
   if (!figs.length || reduce || off()) return none;
-  const D = 3.2;
-  // пік руху для кожного типу деталі (у відсотках власного розміру — однаково на будь-якій ширині)
-  const PEAK = {
-    float: { yPercent: -9, rotation: -2.5, scale: 1.05 },
-    press: { yPercent: 6, scale: 0.95 },
-    drift: { xPercent: 4, yPercent: -5, rotation: 1.6 },
-    spin: { rotation: 16 },
-    spinr: { rotation: -20 },
-    slide: { xPercent: -5, yPercent: 5, scale: 1.02 },
-  };
+  const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
   const cards = figs.map((fig) => {
     const cam = fig.querySelector(".svc-cam");
-    const ds = [...fig.querySelectorAll(".svc-d")];
-    const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "sine.inOut" } });
-    ds.forEach((d, i) => {
-      // великі деталі рухаються менше (амплітуда ~ сталій частці картинки, а не власного розміру)
-      const k = Math.min(1, Math.max(0.25, 0.1 / ((parseFloat(d.style.width) || 10) / 100)));
-      const p0 = PEAK[d.dataset.k] || PEAK.float;
-      const p = {};
-      for (const key in p0) p[key] = key === "scale" ? 1 + (p0[key] - 1) * k : p0[key] * k;
-      const at = i * 0.22;
-      tl.to(d, { ...p, duration: D / 2, force3D: true }, at).to(d, { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, duration: D / 2 }, at + D / 2);
+    const base = fig.querySelector(".svc-base");
+    const sheen = fig.querySelector(".svc-sheen");
+    const ds = [...fig.querySelectorAll(".svc-d")].map((el, i) => {
+      const frac = (parseFloat(el.style.width) || 10) / 100;
+      const k = clampN(0.11 / frac, 0.35, 1);            // дрібні деталі — сильніший підйом
+      const S = 1 + 0.28 * k;
+      return { el, sh: fig.querySelector(`.svc-dsh[data-for="${el.dataset.n}"]`), S, lift: -(S - 1) * 38, rot: (i % 2 ? 1 : -1) * 2 * k, i };
     });
-    tl.to({}, { duration: 0.001 }, D + ds.length * 0.22);   // пауза-«вдих» між циклами
-    gsap.set(ds, { transformOrigin: "50% 55%" });
-    return { fig, cam, ds, tl, on: false, card: fig.closest("[data-svc]") || fig };
+    gsap.set(ds.map((d) => d.el), { transformOrigin: "50% 60%" });
+    return { fig, cam, base, sheen, ds, on: false, loops: [], card: fig.closest("[data-svc]") || fig };
   });
-  const setOn = (c, on) => {
-    if (c.on === on) return;
-    c.on = on;
-    gsap.killTweensOf(c.tl);
-    if (on) {
-      c.tl.timeScale(1).play();
-      gsap.to(c.cam, { scale: 1.025, duration: 1.4, ease: "power3.out", overwrite: "auto" });
-    } else {
-      c.tl.pause();
-      const t = c.tl.time(), len = c.tl.duration();
-      gsap.to(c.tl, { time: t < len / 2 ? 0 : len - 0.001, duration: 0.7, ease: "power2.out", onComplete: () => c.tl.pause(0) });
-      gsap.to(c.cam, { scale: 1, duration: 1.0, ease: "power3.out", overwrite: "auto" });
+  const els = (c) => [c.cam, c.base, c.sheen, ...c.ds.flatMap((d) => [d.el, d.sh])].filter(Boolean);
+  const start = (c) => {
+    gsap.killTweensOf(els(c));
+    c.loops.forEach((t) => t.kill()); c.loops = [];
+    gsap.to(c.cam, { scale: 1.045, duration: 1.3, ease: "expo.out", force3D: true });
+    c.ds.forEach((d) => {
+      const at = 0.06 + d.i * 0.09;
+      gsap.set(d.el, { opacity: 1 });
+      gsap.to(d.el, { scale: d.S, yPercent: d.lift, rotation: d.rot, duration: 1.05, delay: at, ease: "expo.out", force3D: true });
+      if (d.sh) gsap.to(d.sh, { opacity: 1, yPercent: 5, scale: 1.05, duration: 1.05, delay: at, ease: "expo.out" });
+      // «дихання» в повітрі, поки картка активна
+      c.loops.push(gsap.to(d.el, { yPercent: d.lift - (d.S - 1) * 7, rotation: d.rot * 0.4, duration: 2.2, delay: at + 1.05, ease: "sine.inOut", yoyo: true, repeat: -1 }));
+    });
+    if (c.sheen) {
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.4, delay: 0.15 });
+      tl.set(c.sheen, { xPercent: -60, opacity: 0 })
+        .to(c.sheen, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0)
+        .to(c.sheen, { xPercent: 60, duration: 1.7, ease: "power2.inOut" }, 0)
+        .to(c.sheen, { opacity: 0, duration: 0.4, ease: "power1.in" }, 1.3);
+      c.loops.push(tl);
     }
   };
+  const stop = (c) => {
+    c.loops.forEach((t) => t.kill()); c.loops = [];
+    gsap.killTweensOf(els(c));
+    gsap.to(c.cam, { scale: 1, xPercent: 0, yPercent: 0, duration: 0.9, ease: "power3.inOut", clearProps: "transform" });
+    if (c.sheen) gsap.to(c.sheen, { opacity: 0, duration: 0.3 });
+    c.ds.forEach((d) => {
+      gsap.to(d.el, { scale: 1, xPercent: 0, yPercent: 0, rotation: 0, duration: 0.75, ease: "power3.inOut",
+        onComplete: () => { gsap.set(d.el, { opacity: 0, clearProps: "transform" }); } });
+      if (d.sh) gsap.to(d.sh, { opacity: 0, yPercent: 0, scale: 1, duration: 0.6, ease: "power2.inOut", clearProps: "transform" });
+    });
+  };
+  const setOn = (c, on) => { if (c.on === on) return; c.on = on; (on ? start : stop)(c); };
   const offs = [];
   const listen = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
   if (rich) {
@@ -150,6 +159,14 @@ function svcLayers(rich) {
       listen(c.card, "pointerleave", () => { if (!c.card.matches(":focus-within")) setOn(c, false); });
       listen(c.card, "focusin", (e) => { if (e.target.matches(":focus-visible")) setOn(c, true); });
       listen(c.card, "focusout", () => { if (!c.card.matches(":hover")) setOn(c, false); });
+      // паралакс під курсором: деталі зсуваються за курсором, тіні — навпаки (у межах, де деталь ще накриває свій слід)
+      listen(c.fig, "pointermove", (e) => {
+        if (!c.on) return;
+        const r = c.fig.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        c.ds.forEach((d) => gsap.to(d.el, { xPercent: px * (d.S - 1) * 30, duration: 0.8, ease: "power3.out", overwrite: false }));
+        c.ds.forEach((d) => d.sh && gsap.to(d.sh, { xPercent: -px * (d.S - 1) * 12, duration: 0.8, ease: "power3.out", overwrite: false }));
+      });
     });
   } else {
     const vis = new Set();
@@ -160,10 +177,11 @@ function svcLayers(rich) {
       let best = null, bd = 1e9;
       vis.forEach((c) => {
         const r = c.fig.getBoundingClientRect();
-        if (r.bottom < innerHeight * 0.12 || r.top > innerHeight * 0.88) return;
+        if (r.bottom < innerHeight * 0.15 || r.top > innerHeight * 0.85) return;
         const d = Math.abs(r.top + r.height / 2 - mid);
         if (d < bd) { bd = d; best = c; }
       });
+      if (best && bd > innerHeight * 0.32) best = null;
       cards.forEach((c) => setOn(c, c === best));
     };
     const io = new IntersectionObserver((es) => {
@@ -177,7 +195,7 @@ function svcLayers(rich) {
   return {
     kill() {
       offs.forEach((f) => f());
-      cards.forEach((c) => { c.tl.kill(); gsap.killTweensOf(c.cam); gsap.set([c.cam, ...c.ds], { clearProps: "transform" }); });
+      cards.forEach((c) => { c.loops.forEach((t) => t.kill()); gsap.killTweensOf(els(c)); gsap.set(els(c), { clearProps: "transform,opacity" }); });
     },
   };
 }
