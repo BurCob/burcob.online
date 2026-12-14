@@ -21,7 +21,7 @@ function boot() {
     blocks.forEach((el, n) => {
       const head = el.querySelector("h3");
       const text = el.querySelector(".svc-text");
-      const rest = [...el.querySelectorAll(".svc-tags, .svc-btn")];
+      const rest = [...el.querySelectorAll(".svc-tags, .svc-int, .svc-btn")];
       const art = el.querySelector("[data-svc-art]");
       // v19: reveal-масштаб і паралакс — на всій «стопці» шарів (плита + деталі разом), а не лише на першій картинці
       const img = art && (art.querySelector(".svc-stack") || art.querySelector("img"));

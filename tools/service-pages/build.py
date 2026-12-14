@@ -3,7 +3,7 @@
 # Шапку, підвал, мета-теги й тему бере з поточних файлів сторінок (замінює лише <main>).
 import os, re, sys, html
 sys.path.insert(0, os.path.dirname(__file__))
-from content import S, L, STEPS, P, PROJECTS, PL
+from content import S, L, STEPS, P, PROJECTS, PL, INT_GROUPS, INT_L
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORDER = ["sites", "automation", "admin", "integrations", "erp", "saas"]
 TITLES = {"uk": {"sites": "Сайти та верстка", "automation": "Автоматизація процесів", "admin": "Адмін-панелі", "integrations": "Інтеграції", "erp": "ERP та внутрішній облік", "saas": "SaaS і веб-сервіси"},
@@ -12,6 +12,12 @@ e = html.escape
 def pic(src, cls, sizes, alt="", lazy=True):
     base = src[:-5]
     return (f'<img class="{cls}" src="{src}" srcset="{base}-480.webp 480w, {src} 1200w" sizes="{sizes}" width="1200" height="900" alt="{e(alt)}" decoding="async"' + (' loading="lazy"' if lazy else '') + '>')
+
+def int_html(lang):
+    """Групи інтеграцій (той самий список і розмітка — у блоці послуг на головній)."""
+    t = INT_L[lang]
+    groups = "".join(f'<li class="svc-int-g"><span class="svc-int-k">{e(k)}</span><ul class="svc-int-v">' + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul></li>" for k, items in INT_GROUPS[lang])
+    return f'<ul class="svc-int" aria-label="{e(t["title"])}">{groups}<li class="svc-int-more"><span>{e(t["more"])}</span></li></ul>'
 
 def card(slug, lang, k):
     p = P[k]; t = PL[lang]
@@ -44,6 +50,7 @@ def main_html(slug, lang, old):
     facts = "".join(f'<li class="sp-fact"><strong class="sp-fact-n">{e(n)}</strong><p>{e(txt)}</p><a class="sp-fact-src" href="{e(u)}" target="_blank" rel="noopener noreferrer">{t["source"]}: {e(src)} ↗</a></li>' for n, txt, src, u in c["facts"])
     why = "".join(f"<p>{e(p)}</p>" for p in c["why"])
     note = f'<p class="sp-note">{e(c["note"])}</p>' if c["note"] else ""
+    groups = f'\n          <h3 class="sp-sub">{INT_L[lang]["title"]}</h3>\n          {int_html(lang)}' if c.get("groups") else ""
     others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
     a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
     projects_html = proj_html(slug, lang)
@@ -67,7 +74,7 @@ def main_html(slug, lang, old):
       <section class="sp-block sp-split" aria-labelledby="sp-why">
         <div class="sp-panel">
           <h2 id="sp-why">{t["why"]}</h2>
-          {why}
+          {why}{groups}
           <h3 class="sp-sub">{t["who"]}</h3>
           <ul class="sp-chips">{who}</ul>
         </div>
@@ -112,6 +119,8 @@ for lang in ("uk", "en"):
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: main_html(slug, lang, old), old, count=1, flags=re.S)
         if 'css/service-page.css' not in new:
             new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=160">', new, count=1)
-        new = re.sub(r'(<meta name="description" content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
+        # meta description, og:description і twitter:description — з того самого lead
+        for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
+            new = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
         open(p, "w", encoding="utf-8").write(new)
         print("ok", p)
