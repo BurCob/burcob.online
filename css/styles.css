@@ -4837,9 +4837,11 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 .svc-stack,
 .svc-cam { position: relative; }
 .svc-cam { overflow: hidden; border-radius: clamp(15px, 1.6vw, 23px); }
-.svc-art .svc-plate { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-.svc-art img.svc-d {
+.svc-art .svc-base { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.svc-art img.svc-d,
+.svc-art img.svc-dsh {
   position: absolute;
+  opacity: 0;
   height: auto;
   max-width: none;
   max-height: none;
@@ -4850,6 +4852,20 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
   pointer-events: none;
   backface-visibility: hidden;
 }
+/* v20: у спокої видно лише оригінальну картинку (деталі й тіні — opacity 0); відблиск-перелив паперу — смуга, що проходить через картинку */
+.svc-art img.svc-dsh { filter: none; }
+.svc-sheen {
+  position: absolute;
+  inset: -10% -40%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.34) 47%, rgba(178, 236, 228, 0.22) 53%, transparent 62%);
+  mix-blend-mode: soft-light;
+  transform: translateX(-60%);
+}
+:root[data-theme="dark"] .svc-sheen { background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.22) 47%, rgba(116, 207, 198, 0.2) 53%, transparent 62%); }
+.svc-cam { isolation: isolate; }
 @media (max-width: 760px) {
   .svc-item { gap: 0; padding: 0 0 clamp(36px, 9vw, 52px); justify-items: center; }
   .svc-art,
@@ -4865,8 +4881,8 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
     justify-self: center;
   }
   .svc-cam { border-radius: 0; }
-  .svc-art .svc-plate,
-  .svc-art img.svc-plate { width: 100%; max-width: none; max-height: none; border-radius: 0; }
+  .svc-art .svc-base,
+  .svc-art img.svc-base { width: 100%; max-width: none; max-height: none; border-radius: 0; }
   .svc-copy,
   .svc-item.is-flip .svc-copy { align-items: center; text-align: center; justify-self: center; margin-top: clamp(18px, 5vw, 26px); max-width: 34em; }
   .svc-copy h3 { text-wrap: balance; }
