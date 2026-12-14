@@ -92,6 +92,82 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
 }
 
+// ---------- v21: векторні сцени послуг (inline SVG) ----------
+// «Автоматизація»: шестерні в зчепленні (кут = a0 + θ·k, k = −N1/Nі → правильні співвідношення і протилежні напрямки),
+// стрічка конвеєра й ролики їдуть з тією ж «механікою», документи падають на стрічку, проходять сканер і лягають у стос,
+// по стрічці-циклу біжить світлий відблиск (stroke-dashoffset). Спокій = кадр θ = 0 (як без JS).
+function svgAutomation(svg) {
+  const gears = [...svg.querySelectorAll("[data-gear]")].map((g) => ({ k: +g.dataset.k, a0: +g.dataset.a0, rots: [...g.querySelectorAll("[data-rot]")] }));
+  const rolls = [...svg.querySelectorAll("[data-roll]")];
+  const slats = svg.querySelector("#au-slats");
+  const dg = svg.querySelector("#au-docs");
+  const docs = dg ? [...dg.querySelectorAll("[data-doc]")] : [];
+  const glint = svg.querySelector("#au-glint");
+  const led = svg.querySelector("#au-led");
+  const X0 = +dg.dataset.x0, X1 = +dg.dataset.x1, Y = +dg.dataset.y, SX = +dg.dataset.sx, SY = +dg.dataset.sy, GX = +dg.dataset.gx;
+  const RUN = X1 - X0, FALL = 50, GAP = 95, CYC = GAP * docs.length, S0 = 50;
+  const st = { speed: 0, th: 0, belt: 0 };
+  const DEG = 60, V = 74;                       // °/с великої шестерні і px/с стрічки на повній швидкості
+  const ease = (u) => 1 - (1 - u) * (1 - u);
+  const render = () => {
+    gears.forEach((g) => { const a = `rotate(${(g.a0 + st.th * g.k).toFixed(2)})`; g.rots.forEach((r) => r.setAttribute("transform", a)); });
+    const ra = `rotate(${((st.belt / 10.5) * 57.2958).toFixed(1)})`;
+    rolls.forEach((r) => r.setAttribute("transform", ra));
+    if (slats) slats.style.strokeDashoffset = (-st.belt).toFixed(1);
+    let lit = false;
+    docs.forEach((d, i) => {
+      const s = (((st.belt + S0 + i * GAP) % CYC) + CYC) % CYC;
+      let x, y, o = 1, r = 0;
+      if (s <= RUN) {
+        x = X0 + s; y = Y;
+        if (s < 26) { const u = s / 26; y = Y - 40 * (1 - ease(u)); o = u; }
+        if (Math.abs(x - GX) < 16) lit = true;
+      } else if (s <= RUN + FALL) {
+        const u = (s - RUN) / FALL;
+        x = X1 + (SX - X1) * u; y = Y + (SY - Y) * u * u - 16 * Math.sin(Math.PI * u); r = 9 * Math.sin(Math.PI * u);
+        o = u > 0.82 ? 1 - (u - 0.82) / 0.18 : 1;
+      } else { x = X0; y = Y - 40; o = 0; }
+      d.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})`);
+      d.setAttribute("opacity", o.toFixed(2));
+    });
+    if (led) led.style.fill = lit ? "var(--sv-led-on)" : "";
+  };
+  let last = 0, ticking = false, on = false, glintT = null, spin = null;
+  const tick = (time) => {
+    const dt = Math.min(0.05, time - last); last = time;
+    st.th += DEG * st.speed * dt; st.belt += V * st.speed * dt;
+    render();
+    if (!on && st.speed <= 0.001) { gsap.ticker.remove(tick); ticking = false; }
+  };
+  const L = glint ? glint.getTotalLength() : 0;
+  return {
+    start() {
+      on = true;
+      if (!ticking) { last = gsap.ticker.time; gsap.ticker.add(tick); ticking = true; }
+      if (spin) spin.kill();
+      // розгін із легким перекрутом і заспокоєнням до робочої швидкості
+      spin = gsap.timeline().to(st, { speed: 1.35, duration: 1.1, ease: "power2.inOut" }).to(st, { speed: 1, duration: 1.4, ease: "power2.out" });
+      if (glint && !glintT) {
+        gsap.set(glint, { attr: { "stroke-dasharray": `110 ${L + 200}` }, strokeDashoffset: 110, opacity: 1 });
+        glintT = gsap.to(glint, { strokeDashoffset: -L, duration: 2.6, ease: "power1.inOut", repeat: -1, repeatDelay: 0.5 });
+      }
+    },
+    stop() {
+      on = false;
+      if (spin) spin.kill();
+      spin = gsap.to(st, { speed: 0, duration: 1.5, ease: "power3.out" });
+      if (glintT) { const t = glintT; glintT = null; gsap.to(glint, { opacity: 0, duration: 0.5, onComplete: () => t.kill() }); }
+    },
+    kill() {
+      on = false; if (spin) spin.kill(); if (glintT) glintT.kill(); glintT = null;
+      gsap.ticker.remove(tick); ticking = false;
+      st.speed = 0; st.th = 0; st.belt = 0; render();
+      if (glint) gsap.set(glint, { opacity: 0 });
+    },
+  };
+}
+const SVG_SCENES = { automation: svgAutomation };
+
 // ---------- v20: шари ілюстрацій послуг ----------
 // Основа — оригінальна картинка; у спокої видно лише її (деталі/тіні opacity 0, без transform) — піксель-у-піксель як файл.
 // На старті деталі з'являються поверх точно на своєму місці й «піднімаються» до глядача: масштаб завжди більший за зсув,
@@ -99,7 +175,7 @@ function boot() {
 // між основою та деталями; по паперу проходить світлий бірюзово-білий перелив (soft-light, без glow).
 // Десктоп: hover / focus-visible картки. Тач: грає лише картка, найближча до центру екрана. Reduced motion / «анімація вимк.» — статика.
 function svcLayers(rich) {
-  const figs = [...document.querySelectorAll("[data-svc-layers]")];
+  const figs = [...document.querySelectorAll("[data-svc-layers], [data-svc-svg]")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const none = { kill() {} };
   if (!figs.length || reduce || off()) return none;
@@ -115,10 +191,13 @@ function svcLayers(rich) {
       return { el, sh: fig.querySelector(`.svc-dsh[data-for="${el.dataset.n}"]`), S, lift: -(S - 1) * 38, rot: (i % 2 ? 1 : -1) * 2 * k, i };
     });
     gsap.set(ds.map((d) => d.el), { transformOrigin: "50% 60%" });
-    return { fig, cam, base, sheen, ds, on: false, loops: [], card: fig.closest("[data-svc]") || fig };
+    const mk = SVG_SCENES[fig.dataset.svcSvg];
+    const scene = mk && fig.querySelector("svg") ? mk(fig.querySelector("svg")) : null;
+    return { fig, cam, base, sheen, ds, scene, on: false, loops: [], card: fig.closest("[data-svc]") || fig };
   });
   const els = (c) => [c.cam, c.base, c.sheen, ...c.ds.flatMap((d) => [d.el, d.sh])].filter(Boolean);
   const start = (c) => {
+    if (c.scene) return c.scene.start();
     gsap.killTweensOf(els(c));
     c.loops.forEach((t) => t.kill()); c.loops = [];
     gsap.to(c.cam, { scale: 1.045, duration: 1.3, ease: "expo.out", force3D: true });
@@ -140,6 +219,7 @@ function svcLayers(rich) {
     }
   };
   const stop = (c) => {
+    if (c.scene) return c.scene.stop();
     c.loops.forEach((t) => t.kill()); c.loops = [];
     gsap.killTweensOf(els(c));
     gsap.to(c.cam, { scale: 1, xPercent: 0, yPercent: 0, duration: 0.9, ease: "power3.inOut", clearProps: "transform" });
@@ -195,7 +275,7 @@ function svcLayers(rich) {
   return {
     kill() {
       offs.forEach((f) => f());
-      cards.forEach((c) => { c.loops.forEach((t) => t.kill()); gsap.killTweensOf(els(c)); gsap.set(els(c), { clearProps: "transform,opacity" }); });
+      cards.forEach((c) => { if (c.scene) c.scene.kill(); c.loops.forEach((t) => t.kill()); gsap.killTweensOf(els(c)); gsap.set(els(c), { clearProps: "transform,opacity" }); });
     },
   };
 }

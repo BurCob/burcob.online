@@ -1,0 +1,64 @@
+/* =====================================================================
+   v21: векторні ілюстрації послуг (inline SVG). Палітра — бірюза сайту, папір/крем, графіт; темна тема — приглушений папір
+   ===================================================================== */
+.svc-svg {
+  --sv-bg-c: #fbf6ee; --sv-bg-e: #efe6d8; --sv-shadow: #1d4a46; --sv-shadow-o: .2;
+  --sv-g1: #1f6f6b; --sv-g1-l: #298580; --sv-g1-s: #12443f; --sv-g1-h: #2a8a84;
+  --sv-g2: #5fb7ad; --sv-g2-l: #74c6bc; --sv-g2-s: #3b8e85; --sv-g2-h: #7fcdc4;
+  --sv-g3: #3f9a91; --sv-g3-l: #4eaaa0; --sv-g3-s: #276f68; --sv-g3-h: #58b3a9;
+  --sv-crease: rgba(255, 255, 255, .14);
+  --sv-hole-w: #4a5856; --sv-hole: #1f2827; --sv-axle: #33403e; --sv-axle-l: #8a9895;
+  --sv-rib: #1f6f6b; --sv-rib-l: #2d8c86; --sv-rib-e: #134541; --sv-glint: rgba(214, 246, 240, .55);
+  --sv-belt: #2b3533; --sv-slat: #3f4c4a; --sv-panel: #5fb7ad; --sv-panel-e: #3b8e85; --sv-leg: #1f6f6b;
+  --sv-cap: #2b3533; --sv-cap-l: #9fdcd3; --sv-spoke: #2b3533;
+  --sv-paper: #fdfaf4; --sv-paper-e: #d9d1c3; --sv-paper-f: #ebe4d6; --sv-ink: rgba(43, 53, 51, .5); --sv-head-ink: #3f9a91;
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
+}
+:root[data-theme="dark"] .svc-svg {
+  --sv-bg-c: #22302e; --sv-bg-e: #19221f; --sv-shadow: #000; --sv-shadow-o: .42;
+  --sv-g1: #1d6561; --sv-g1-l: #247671; --sv-g1-s: #0e3532; --sv-g1-h: #267a75;
+  --sv-g2: #4f9e95; --sv-g2-l: #5cada4; --sv-g2-s: #2f736c; --sv-g2-h: #67b5ac;
+  --sv-g3: #367f78; --sv-g3-l: #408d85; --sv-g3-s: #1f5853; --sv-g3-h: #4a958d;
+  --sv-crease: rgba(255, 255, 255, .08);
+  --sv-hole-w: #34403e; --sv-hole: #111716; --sv-axle: #26302e; --sv-axle-l: #6c7a77;
+  --sv-rib: #1d6561; --sv-rib-l: #27766f; --sv-rib-e: #0d3431; --sv-glint: rgba(180, 230, 222, .4);
+  --sv-belt: #161d1c; --sv-slat: #273130; --sv-panel: #4a948b; --sv-panel-e: #2f6f68; --sv-leg: #1d6561;
+  --sv-cap: #161d1c; --sv-cap-l: #82c4bb; --sv-spoke: #161d1c;
+  --sv-paper: #cdc7bb; --sv-paper-e: #9c968b; --sv-paper-f: #bab4a8; --sv-ink: rgba(22, 29, 28, .55); --sv-head-ink: #367f78;
+}
+.svc-svg .sv-bg-c { stop-color: var(--sv-bg-c); }
+.svc-svg .sv-bg-e { stop-color: var(--sv-bg-e); }
+.svc-svg .sv-shadow { fill: var(--sv-shadow); stroke: var(--sv-shadow); opacity: var(--sv-shadow-o); }
+.svc-svg .sv-shadow path[fill="none"] { fill: none; }
+.svc-svg .sv-g1 { fill: var(--sv-g1); } .svc-svg .sv-g1-l { fill: var(--sv-g1-l); } .svc-svg .sv-g1-s { fill: var(--sv-g1-s); } .svc-svg .sv-g1-h { fill: var(--sv-g1-h); }
+.svc-svg .sv-g2 { fill: var(--sv-g2); } .svc-svg .sv-g2-l { fill: var(--sv-g2-l); } .svc-svg .sv-g2-s { fill: var(--sv-g2-s); } .svc-svg .sv-g2-h { fill: var(--sv-g2-h); }
+.svc-svg .sv-g3 { fill: var(--sv-g3); } .svc-svg .sv-g3-l { fill: var(--sv-g3-l); } .svc-svg .sv-g3-s { fill: var(--sv-g3-s); } .svc-svg .sv-g3-h { fill: var(--sv-g3-h); }
+.svc-svg .sv-crease { stroke: var(--sv-crease); stroke-width: 1; }
+.svc-svg .sv-hole-w { fill: var(--sv-hole-w); } .svc-svg .sv-hole { fill: var(--sv-hole); }
+.svc-svg .sv-axle { fill: var(--sv-axle); } .svc-svg .sv-axle-l { fill: var(--sv-axle-l); }
+.svc-svg .sv-rib { stroke: var(--sv-rib); fill: var(--sv-rib); } .svc-svg path.sv-rib[fill="none"], .svc-svg path.sv-rib-e[fill="none"] { fill: none; }
+.svc-svg .sv-rib-l { fill: var(--sv-rib-l); stroke: var(--sv-rib-l); } .svc-svg .sv-rib-e { fill: var(--sv-rib-e); stroke: var(--sv-rib-e); }
+.svc-svg .sv-glint { stroke: var(--sv-glint); }
+.svc-svg .sv-belt { fill: var(--sv-belt); } .svc-svg .sv-slat { stroke: var(--sv-slat); }
+.svc-svg .sv-panel { fill: var(--sv-panel); } .svc-svg .sv-panel-e { fill: var(--sv-panel-e); } .svc-svg .sv-leg { fill: var(--sv-leg); }
+.svc-svg .sv-cap { fill: var(--sv-cap); } .svc-svg .sv-cap-l { fill: var(--sv-cap-l); } .svc-svg .sv-spoke { stroke: var(--sv-spoke); stroke-width: 2.2; stroke-linecap: round; }
+.svc-svg .sv-paper { fill: var(--sv-paper); } .svc-svg .sv-paper-e { fill: var(--sv-paper-e); } .svc-svg .sv-paper-f { fill: var(--sv-paper-f); }
+.svc-svg .sv-ink { stroke: var(--sv-ink); stroke-width: 2; stroke-linecap: round; fill: none; }
+.svc-svg .sv-head-ink { stroke: var(--sv-head-ink); stroke-width: 3.2; stroke-linecap: round; fill: none; }
+.svc-svg { --sv-g1-p: #237a75; --sv-g1-pl: #2c8b85; --sv-g2-p: #68bfb5; --sv-g2-pl: #7ccdc3; --sv-g3-p: #45a197; --sv-g3-pl: #53aea4;
+  --sv-ds: rgba(18, 52, 49, .25); --sv-seg: rgba(10, 40, 38, .16); --sv-gate: #1f6f6b; --sv-gate-l: #2a8a84; --sv-gate-e: #12443f; --sv-led: #9fdcd3; --sv-led-on: #e6fbf7; }
+:root[data-theme="dark"] .svc-svg { --sv-g1-p: #206d69; --sv-g1-pl: #287c77; --sv-g2-p: #57a69d; --sv-g2-pl: #66b3aa; --sv-g3-p: #3c867f; --sv-g3-pl: #46928a;
+  --sv-ds: rgba(0, 0, 0, .35); --sv-seg: rgba(0, 0, 0, .25); --sv-gate: #1d6561; --sv-gate-l: #267a75; --sv-gate-e: #0d3431; --sv-led: #6fb3aa; --sv-led-on: #c9efe9; }
+.svc-svg .sv-g1-p { fill: var(--sv-g1-p); } .svc-svg .sv-g1-pl { fill: var(--sv-g1-pl); }
+.svc-svg .sv-g2-p { fill: var(--sv-g2-p); } .svc-svg .sv-g2-pl { fill: var(--sv-g2-pl); }
+.svc-svg .sv-g3-p { fill: var(--sv-g3-p); } .svc-svg .sv-g3-pl { fill: var(--sv-g3-pl); }
+.svc-svg .sv-ds { fill: var(--sv-ds); } .svc-svg .sv-seg { stroke: var(--sv-seg); fill: none; }
+.svc-svg .sv-gate { fill: var(--sv-gate); } .svc-svg .sv-gate-l { fill: var(--sv-gate-l); } .svc-svg .sv-gate-e { fill: var(--sv-gate-e); } .svc-svg .sv-led { fill: var(--sv-led); }
+.svc-svg [fill="none"] { fill: none; }
+.svc-svg .sv-edge { stroke: rgba(255, 255, 255, .16); stroke-width: 1.2; stroke-linejoin: round; }
+:root[data-theme="dark"] .svc-svg .sv-edge { stroke: rgba(255, 255, 255, .08); }
+.svc-svg { --sv-cap: #3b8e85; --sv-cap-t: #4aa298; --sv-cap-l: #d9f3ef; --sv-cap-c: #24605a; --sv-leg: #2a7c76; }
+:root[data-theme="dark"] .svc-svg { --sv-cap: #2f6f68; --sv-cap-t: #3a7f78; --sv-cap-l: #a9d9d2; --sv-cap-c: #1a4844; --sv-leg: #22706a; }
+.svc-svg .sv-cap-t { fill: var(--sv-cap-t); } .svc-svg .sv-cap-c { fill: var(--sv-cap-c); }
+.svc-svg { --sv-belt: #34403e; --sv-slat: #46534f; }
+:root[data-theme="dark"] .svc-svg { --sv-belt: #1c2423; --sv-slat: #2b3634; }
