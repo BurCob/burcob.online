@@ -37,6 +37,10 @@ for slug, dets in D.items():
         n, lab, st, _ = cv2.connectedComponentsWithStats(m)
         if n > 1:
             big = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA]); m = np.where(lab == big, 255, 0).astype(np.uint8)
+        if kind in ("spin", "spinr"):
+            # шестерні/діаграма обертаються: обрізаємо колом, щоб не захопити сусідні шматки (стрілку тощо)
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; r = min(x1 - x0, y1 - y0) / 2 * 0.95
+            yy, xx = np.mgrid[0:H, 0:W]; m[(xx - cx) ** 2 + (yy - cy) ** 2 > r * r] = 0
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
         hole |= cv2.dilate(m, np.ones((7, 7), np.uint8))
         a = cv2.GaussianBlur(m, (0, 0), 0.9)

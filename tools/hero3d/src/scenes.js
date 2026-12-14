@@ -116,7 +116,11 @@ function svcLayers(rich) {
     const ds = [...fig.querySelectorAll(".svc-d")];
     const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "sine.inOut" } });
     ds.forEach((d, i) => {
-      const p = PEAK[d.dataset.k] || PEAK.float;
+      // великі деталі рухаються менше (амплітуда ~ сталій частці картинки, а не власного розміру)
+      const k = Math.min(1, Math.max(0.25, 0.1 / ((parseFloat(d.style.width) || 10) / 100)));
+      const p0 = PEAK[d.dataset.k] || PEAK.float;
+      const p = {};
+      for (const key in p0) p[key] = key === "scale" ? 1 + (p0[key] - 1) * k : p0[key] * k;
       const at = i * 0.22;
       tl.to(d, { ...p, duration: D / 2, force3D: true }, at).to(d, { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, duration: D / 2 }, at + D / 2);
     });
