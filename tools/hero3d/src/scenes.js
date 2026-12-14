@@ -23,7 +23,8 @@ function boot() {
       const text = el.querySelector(".svc-text");
       const rest = [...el.querySelectorAll(".svc-tags, .svc-btn")];
       const art = el.querySelector("[data-svc-art]");
-      const img = art && art.querySelector("img");
+      // v19: reveal-масштаб і паралакс — на всій «стопці» шарів (плита + деталі разом), а не лише на першій картинці
+      const img = art && (art.querySelector(".svc-stack") || art.querySelector("img"));
       const sh = SplitText.create(head, { type: "words", wordsClass: "svc-w" });
       const sp = SplitText.create(text, { type: "lines", linesClass: "svc-split-line", autoSplit: true,
         onSplit: (self) => {
@@ -80,13 +81,101 @@ function boot() {
     }
   });
   // якщо анімацію вимкнули на ходу — повертаємо все як було
+  const layers = svcLayers(rich);
   document.addEventListener("burcob:anim-off", () => {
+    layers.kill();
     ctx.revert();
     splits.forEach((s) => s.revert());
     ScrollTrigger.getAll().forEach((t) => { if (t.vars && t.vars.trigger && (t.vars.trigger.matches?.("[data-svc], [data-ask-split]"))) t.kill(); });
     blocks.forEach((el) => { if (el._lt) el._lt.kill(); });
   }, { once: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+}
+
+// ---------- v19: шари ілюстрацій послуг: деталі «живуть» (лише transform/opacity) ----------
+// Десктоп (hover + точний курсор): грає картка під курсором або з :focus-visible усередині. Тач: грає лише картка,
+// найближча до центру екрана (IntersectionObserver + rAF на скролі), решта на паузі й плавно повертається в спокій.
+// prefers-reduced-motion / «анімація вимк.» — не запускаємо: шари в спокої дають ту саму статичну картинку.
+function svcLayers(rich) {
+  const figs = [...document.querySelectorAll("[data-svc-layers]")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const none = { kill() {} };
+  if (!figs.length || reduce || off()) return none;
+  const D = 3.2;
+  // пік руху для кожного типу деталі (у відсотках власного розміру — однаково на будь-якій ширині)
+  const PEAK = {
+    float: { yPercent: -9, rotation: -2.5, scale: 1.05 },
+    press: { yPercent: 6, scale: 0.95 },
+    drift: { xPercent: 4, yPercent: -5, rotation: 1.6 },
+    spin: { rotation: 16 },
+    spinr: { rotation: -20 },
+    slide: { xPercent: -5, yPercent: 5, scale: 1.02 },
+  };
+  const cards = figs.map((fig) => {
+    const cam = fig.querySelector(".svc-cam");
+    const ds = [...fig.querySelectorAll(".svc-d")];
+    const tl = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: "sine.inOut" } });
+    ds.forEach((d, i) => {
+      const p = PEAK[d.dataset.k] || PEAK.float;
+      const at = i * 0.22;
+      tl.to(d, { ...p, duration: D / 2, force3D: true }, at).to(d, { xPercent: 0, yPercent: 0, rotation: 0, scale: 1, duration: D / 2 }, at + D / 2);
+    });
+    tl.to({}, { duration: 0.001 }, D + ds.length * 0.22);   // пауза-«вдих» між циклами
+    gsap.set(ds, { transformOrigin: "50% 55%" });
+    return { fig, cam, ds, tl, on: false, card: fig.closest("[data-svc]") || fig };
+  });
+  const setOn = (c, on) => {
+    if (c.on === on) return;
+    c.on = on;
+    gsap.killTweensOf(c.tl);
+    if (on) {
+      c.tl.timeScale(1).play();
+      gsap.to(c.cam, { scale: 1.025, duration: 1.4, ease: "power3.out", overwrite: "auto" });
+    } else {
+      c.tl.pause();
+      const t = c.tl.time(), len = c.tl.duration();
+      gsap.to(c.tl, { time: t < len / 2 ? 0 : len - 0.001, duration: 0.7, ease: "power2.out", onComplete: () => c.tl.pause(0) });
+      gsap.to(c.cam, { scale: 1, duration: 1.0, ease: "power3.out", overwrite: "auto" });
+    }
+  };
+  const offs = [];
+  const listen = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); offs.push(() => el.removeEventListener(ev, fn, o)); };
+  if (rich) {
+    cards.forEach((c) => {
+      listen(c.card, "pointerenter", () => setOn(c, true));
+      listen(c.card, "pointerleave", () => { if (!c.card.matches(":focus-within")) setOn(c, false); });
+      listen(c.card, "focusin", (e) => { if (e.target.matches(":focus-visible")) setOn(c, true); });
+      listen(c.card, "focusout", () => { if (!c.card.matches(":hover")) setOn(c, false); });
+    });
+  } else {
+    const vis = new Set();
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const mid = innerHeight / 2;
+      let best = null, bd = 1e9;
+      vis.forEach((c) => {
+        const r = c.fig.getBoundingClientRect();
+        if (r.bottom < innerHeight * 0.12 || r.top > innerHeight * 0.88) return;
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bd) { bd = d; best = c; }
+      });
+      cards.forEach((c) => setOn(c, c === best));
+    };
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { const c = cards.find((x) => x.fig === e.target); if (e.isIntersecting) vis.add(c); else vis.delete(c); });
+      if (!raf) raf = requestAnimationFrame(pick);
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+    cards.forEach((c) => io.observe(c.fig));
+    offs.push(() => io.disconnect());
+    listen(window, "scroll", () => { if (!raf && vis.size) raf = requestAnimationFrame(pick); }, { passive: true });
+  }
+  return {
+    kill() {
+      offs.forEach((f) => f());
+      cards.forEach((c) => { c.tl.kill(); gsap.killTweensOf(c.cam); gsap.set([c.cam, ...c.ds], { clearProps: "transform" }); });
+    },
+  };
 }
 
 boot();
