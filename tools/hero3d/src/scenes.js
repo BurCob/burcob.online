@@ -166,7 +166,266 @@ function svgAutomation(svg) {
     },
   };
 }
-const SVG_SCENES = { automation: svgAutomation };
+// ---------- v23: решта векторних сцен — спільний механізм «вступ → спокійний цикл → повернення у спокій» ----------
+// Вступ починається зі спокою (кадр без JS), коротко «розбирає» сцену і збирає її механічним рухом; далі — цикл.
+// На стоп усе плавно повертається у спокій. Жодного масштабування деталей: лише зсув, поворот, складання по осі (scaleX/Y
+// як згин паперу або ріст стовпчика/рядка), прорисовка ліній.
+function tlScene(svg, build) {
+  const q = (s) => svg.querySelector(s);
+  const qa = (s) => [...svg.querySelectorAll(s)];
+  const d = build(q, qa);
+  const els = d.els.filter(Boolean);
+  const dash = (d.dash || []).filter(Boolean);
+  const da = (d.da || []).filter(Boolean);
+  const hide = (d.hide || []).filter(Boolean);
+  let tl = null, lp = null, back = null;
+  const home = (dur) => {
+    const v = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1 };
+    const tw = dur ? (t, p) => gsap.to(t, { ...p, duration: dur, ease: "power2.inOut", overwrite: "auto" }) : (t, p) => gsap.set(t, p);
+    const all = [];
+    if (els.length) all.push(tw(els, v));
+    if (hide.length) all.push(tw(hide, { opacity: 0, x: 0, y: 0, rotation: 0 }));
+    if (dash.length) all.push(tw(dash, { strokeDashoffset: 0, opacity: 1 }));
+    da.forEach((e) => all.push(tw(e, { attr: { "stroke-dasharray": e.dataset.da } })));
+    if (d.home) d.home(dur, tw);
+    return all;
+  };
+  return {
+    start() {
+      if (back) { back.forEach((t) => t && t.kill && t.kill()); back = null; }
+      if (tl || lp) return;
+      tl = d.intro();
+      tl.eventCallback("onComplete", () => { tl = null; lp = d.loop ? d.loop() : null; });
+    },
+    stop() {
+      if (tl) { tl.kill(); tl = null; }
+      if (lp) { lp.kill(); lp = null; }
+      if (d.stop) d.stop();
+      back = home(0.7);
+    },
+    kill() {
+      if (tl) tl.kill(); if (lp) lp.kill(); tl = lp = null;
+      if (d.stop) d.stop();
+      home(0);
+    },
+  };
+}
+
+// «Сайти та верстка»: блоки складаються й розгортаються з паперу, гори збираються, курсор під'їжджає і клікає кнопку
+function svgSites(svg) {
+  return tlScene(svg, (q) => {
+    const hero = q("#si-hero"), sun = q("#si-sun"), cur = q("#si-cur"), btn = q("#si-btn");
+    const cards = [q("#si-c1"), q("#si-c2"), q("#si-c3")];
+    const mts = [q("#si-m1"), q("#si-m2"), q("#si-m3")];
+    gsap.set([hero, ...cards], { transformOrigin: "50% 0%" });
+    const click = (tl, at) => tl.to(btn, { y: 5, duration: 0.09, ease: "power2.in" }, at).to(btn, { y: 0, duration: 0.45, ease: "back.out(3)" }, at + 0.09);
+    return {
+      els: [hero, sun, cur, btn, ...cards, ...mts],
+      intro() {
+        const tl = gsap.timeline();
+        tl.to([...cards].reverse(), { scaleY: 0, duration: 0.3, ease: "power2.in", stagger: 0.04 }, 0)
+          .to(hero, { scaleY: 0, duration: 0.34, ease: "power2.in" }, 0.06)
+          .to(cur, { x: 150, y: 80, opacity: 0, duration: 0.3, ease: "power2.in" }, 0)
+          .set(mts, { y: 150 }, 0.4).set(sun, { y: 110 }, 0.4)
+          .to(hero, { scaleY: 1, duration: 0.85, ease: "expo.out" }, 0.45)
+          .to(mts, { y: 0, duration: 0.9, ease: "back.out(1.25)", stagger: 0.13 }, 0.7)
+          .to(sun, { y: 0, duration: 1.1, ease: "power3.out" }, 1.0)
+          .to(cards, { scaleY: 1, duration: 0.7, ease: "back.out(1.6)", stagger: 0.11 }, 0.8)
+          .to(cur, { x: 0, y: 0, opacity: 1, duration: 1.0, ease: "power3.inOut" }, 1.35);
+        click(tl, 2.4);
+        return tl;
+      },
+      loop() {
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.4, delay: 0.8 });
+        tl.to(cur, { x: -168, y: -76, duration: 1.1, ease: "power3.inOut" })
+          .to(cards[1], { y: -6, duration: 0.35, ease: "power2.out" }, "-=0.25")
+          .to(cards[1], { y: 0, duration: 0.5, ease: "power2.inOut" }, "+=0.5")
+          .to(cur, { x: 0, y: 0, duration: 1.0, ease: "power3.inOut" }, "<");
+        click(tl, tl.duration() + 0.05);
+        return tl;
+      },
+    };
+  });
+}
+
+// «Адмін-панелі»: рядки таблиці наповнюються, стовпчики ростуть, пиріг дорисовується, перемикач клацає, приходить конверт
+function svgAdmin(svg) {
+  return tlScene(svg, (q, qa) => {
+    const rows = qa("[id^='ad-r']"), bars = qa("[id^='ad-bar']"), pie = qa("[id^='ad-p']"), mts = qa("[id^='ad-m']");
+    const knob = q("#ad-knob"), ton = q("#ad-ton"), env = q("#ad-env");
+    gsap.set(rows, { transformOrigin: "0% 50%" }); gsap.set(bars, { transformOrigin: "50% 100%" });
+    const toggle = (tl, on, at) => tl.to(knob, { x: on ? 0 : -30, duration: 0.42, ease: "back.out(2.2)" }, at).to(ton, { opacity: on ? 1 : 0, duration: 0.3 }, at);
+    return {
+      els: [...rows, ...bars, ...mts, knob, env, ton], da: pie,
+      intro() {
+        const tl = gsap.timeline();
+        tl.to(rows, { scaleX: 0, duration: 0.3, ease: "power2.in", stagger: 0.02 }, 0)
+          .to(bars, { scaleY: 0, duration: 0.3, ease: "power2.in" }, 0)
+          .to(mts, { y: 70, duration: 0.3, ease: "power2.in" }, 0)
+          .to(env, { y: -24, opacity: 0, duration: 0.3 }, 0)
+          .to(pie, { attr: { "stroke-dasharray": "0 1" }, duration: 0.3 }, 0);
+        toggle(tl, false, 0);
+        tl.to(rows, { scaleX: 1, duration: 0.8, ease: "expo.out", stagger: 0.09 }, 0.45)
+          .to(bars, { scaleY: 1, duration: 0.85, ease: "back.out(1.7)", stagger: 0.13 }, 0.7)
+          .to(mts, { y: 0, duration: 0.9, ease: "back.out(1.3)", stagger: 0.12 }, 0.8);
+        pie.forEach((p, i) => tl.to(p, { attr: { "stroke-dasharray": p.dataset.da }, duration: 0.55, ease: "power2.inOut" }, 0.9 + i * 0.5));
+        tl.to(env, { y: 0, opacity: 1, duration: 0.8, ease: "back.out(2)" }, 1.5);
+        toggle(tl, true, 2.2);
+        return tl;
+      },
+      loop() {
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1 });
+        toggle(tl, false, 0);
+        tl.to(bars, { scaleY: (i) => [0.55, 1.12, 0.78][i], duration: 0.8, ease: "power3.inOut", stagger: 0.08 }, 0.2)
+          .to(rows[3], { scaleX: 0, duration: 0.35, ease: "power2.in" }, 0.3)
+          .to(rows[3], { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0.75)
+          .to(env, { y: -8, duration: 0.35, ease: "power2.out", yoyo: true, repeat: 1 }, 0.9);
+        toggle(tl, true, 1.6);
+        tl.to(bars, { scaleY: 1, duration: 0.9, ease: "back.out(1.6)", stagger: 0.08 }, 1.7);
+        return tl;
+      },
+    };
+  });
+}
+
+// «Інтеграції»: орбіта й лінії малюються, штекер входить у гніздо, пакети біжать лініями, конверт вилітає, падає монета
+function svgIntegrations(svg) {
+  return tlScene(svg, (q) => {
+    const orb = q("#in-orb"), orbe = q("#in-orbe"), l1 = q("#in-l1"), l2 = q("#in-l2"), plug = q("#in-plug"), h2 = q("#in-h2");
+    const env = q("#in-env"), coin = q("#in-coin"), pk = [q("#in-pk1"), q("#in-pk2")];
+    const along = (el, path, rev) => {
+      const L = path.getTotalLength(); const o = { t: 0 };
+      return gsap.to(o, { t: 1, duration: 1.3, ease: "power1.inOut", onUpdate: () => {
+        const pt = path.getPointAtLength(L * (rev ? 1 - o.t : o.t));
+        gsap.set(el, { x: pt.x, y: pt.y, opacity: Math.min(1, Math.min(o.t, 1 - o.t) * 8) });
+      } });
+    };
+    return {
+      els: [plug, h2, coin], dash: [orb, orbe, l1, l2], hide: [env, ...pk],
+      intro() {
+        const tl = gsap.timeline();
+        tl.to([orb, orbe], { strokeDashoffset: 1, duration: 0.35, ease: "power2.in" }, 0)
+          .to([l1, l2], { strokeDashoffset: 1, duration: 0.25 }, 0)
+          .to(plug, { x: -34, duration: 0.35, ease: "power2.inOut" }, 0)
+          .to(coin, { y: -70, opacity: 0, duration: 0.3, ease: "power2.in" }, 0)
+          .to([orb, orbe], { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" }, 0.4)
+          .to(plug, { x: 0, duration: 0.55, ease: "back.out(2.4)" }, 1.0)
+          .to(h2, { x: 4, duration: 0.08, yoyo: true, repeat: 1, ease: "power1.inOut" }, 1.22)
+          .to([l1, l2], { strokeDashoffset: 0, duration: 0.8, ease: "power2.inOut", stagger: 0.15 }, 1.35)
+          .to(coin, { y: 0, opacity: 1, duration: 0.7, ease: "bounce.out" }, 1.9);
+        return tl;
+      },
+      loop() {
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+        tl.add(along(pk[0], l1, false), 0).add(along(pk[1], l2, true), 0.5)
+          .set(env, { x: 0, y: 0, rotation: 0 }, 1.2)
+          .to(env, { opacity: 1, duration: 0.2 }, 1.2)
+          .to(env, { x: 70, y: -70, rotation: 14, duration: 1.2, ease: "power2.in" }, 1.2)
+          .to(env, { opacity: 0, duration: 0.35 }, 2.05)
+          .to(coin, { y: -70, opacity: 0, duration: 0.01 }, 1.9)
+          .to(coin, { y: 0, opacity: 1, duration: 0.8, ease: "bounce.out" }, 2.0);
+        return tl;
+      },
+    };
+  });
+}
+
+// «ERP»: шухляда висувається (грані від глибини s), з неї виїжджає документ, графік дорисовується, стовпчики ростуть
+function svgErp(svg) {
+  return tlScene(svg, (q, qa) => {
+    const DX = 54, DY = -36, Lk = Math.hypot(DX, DY), ux = -DX / Lk, uy = -DY / Lk;   // напрям «до глядача»
+    const drawers = qa("[data-op]").map((g) => {
+      const [x, y, w, h] = g.dataset.op.split(" ").map(Number);
+      return { g, x, y, w, h, s: 0, side: g.querySelector("[data-side]"), top: g.querySelector("[data-top]"), paper: g.querySelector("[data-paper]"), front: g.querySelector("[data-front]") };
+    });
+    const draw = (dr) => {
+      const s = dr.s, ox = ux * s, oy = uy * s;
+      const P = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z";
+      if (s < 0.5) { dr.side.setAttribute("d", "M0 0"); dr.top.setAttribute("d", "M0 0"); dr.paper.setAttribute("d", "M0 0"); dr.front.removeAttribute("transform"); return; }
+      dr.front.setAttribute("transform", `translate(${ox.toFixed(1)} ${oy.toFixed(1)})`);
+      dr.side.setAttribute("d", P([[dr.x + dr.w + ox, dr.y + oy], [dr.x + dr.w, dr.y], [dr.x + dr.w, dr.y + dr.h], [dr.x + dr.w + ox, dr.y + dr.h + oy]]));
+      dr.top.setAttribute("d", P([[dr.x + ox, dr.y + oy], [dr.x + dr.w + ox, dr.y + oy], [dr.x + dr.w, dr.y], [dr.x, dr.y]]));
+      let pd = "";
+      for (let k = 1; k < 4; k++) { const t = k / 4; pd += `M${(dr.x + 8 + ox * t).toFixed(1)} ${(dr.y + oy * t).toFixed(1)}H${(dr.x + dr.w - 8 + ox * t).toFixed(1)}`; }
+      dr.paper.setAttribute("d", pd);
+    };
+    const pull = (tl, i, s, dur, at, ease) => tl.to(drawers[i], { s, duration: dur, ease: ease || "power3.out", onUpdate: () => draw(drawers[i]) }, at);
+    const doc = q("#er-doc"), line = q("#er-line"), bars = qa("[id^='er-bar']"), pie = qa("[id^='er-p']");
+    gsap.set(bars, { transformOrigin: "50% 100%" });
+    return {
+      els: [doc, ...bars], dash: [line], da: pie,
+      home(dur) { drawers.forEach((dr) => { if (dur) gsap.to(dr, { s: 0, duration: dur, ease: "power2.inOut", onUpdate: () => draw(dr) }); else { dr.s = 0; draw(dr); } }); },
+      stop() { drawers.forEach((dr) => gsap.killTweensOf(dr)); },
+      intro() {
+        const tl = gsap.timeline();
+        tl.to(doc, { x: -150, y: -150, rotation: 6, opacity: 0, duration: 0.35, ease: "power2.in" }, 0)
+          .to(bars, { scaleY: 0, duration: 0.2 }, 0).to(line, { strokeDashoffset: 1, duration: 0.2 }, 0)
+          .to(pie, { attr: { "stroke-dasharray": "0 1" }, duration: 0.2 }, 0);
+        pull(tl, 0, 62, 0.75, 0.35);
+        tl.set(doc, { x: -186, y: -120, rotation: 6 }, 0.7)
+          .to(doc, { opacity: 1, duration: 0.25 }, 0.85)
+          .to(doc, { y: -185, duration: 0.6, ease: "power2.out" }, 0.85)
+          .to(doc, { x: 0, y: 0, rotation: 0, duration: 1.0, ease: "power3.inOut" }, 1.4);
+        pull(tl, 0, 0, 0.7, 1.7, "power2.inOut");
+        tl.to(line, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 2.25)
+          .to(bars, { scaleY: 1, duration: 0.8, ease: "back.out(1.8)", stagger: 0.12 }, 2.35);
+        pie.forEach((p, i) => tl.to(p, { attr: { "stroke-dasharray": p.dataset.da }, duration: 0.5, ease: "power2.inOut" }, 2.4 + i * 0.4));
+        return tl;
+      },
+      loop() {
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.4, delay: 1 });
+        pull(tl, 1, 48, 0.8, 0);
+        pull(tl, 1, 0, 0.7, 1.6, "power2.inOut");
+        tl.to(bars, { scaleY: (i) => [0.6, 1.1, 0.8][i], duration: 0.7, ease: "power3.inOut", stagger: 0.08 }, 0.4)
+          .to(line, { strokeDashoffset: 1, duration: 0.4, ease: "power2.in" }, 0.4)
+          .to(line, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.9)
+          .to(bars, { scaleY: 1, duration: 0.8, ease: "back.out(1.7)", stagger: 0.08 }, 1.3);
+        return tl;
+      },
+    };
+  });
+}
+
+// «SaaS і безпека»: вікна складаються в стос, замок клацає, кристали повільно кружляють, рядки «друкуються»
+function svgSaas(svg) {
+  return tlScene(svg, (q, qa) => {
+    const wins = [q("#sa-w1"), q("#sa-w2"), q("#sa-w3")], shk = q("#sa-shk"), lock = q("#sa-lock"), av = q("#sa-av");
+    const ks = qa("[id^='sa-k']"), lines = qa("[id^='sa-t']");
+    gsap.set(lines, { transformOrigin: "0% 50%" });
+    let orbit = [];
+    const click = (tl, at) => tl.to(shk, { y: -18, duration: 0.45, ease: "power2.out" }, at)
+      .to(shk, { y: 0, duration: 0.22, ease: "power4.in" }, at + 0.85)
+      .to(lock, { x: 3, duration: 0.06, yoyo: true, repeat: 3, ease: "power1.inOut" }, at + 1.07);
+    return {
+      els: [...wins, shk, lock, av, ...ks, ...lines],
+      stop() { orbit.forEach((t) => t.kill()); orbit = []; },
+      intro() {
+        const tl = gsap.timeline();
+        tl.to(wins[0], { x: -70, y: -30, opacity: 0, duration: 0.35, ease: "power2.in" }, 0)
+          .to(wins[1], { y: -60, opacity: 0, duration: 0.35, ease: "power2.in" }, 0.03)
+          .to(wins[2], { x: 80, y: 30, opacity: 0, duration: 0.35, ease: "power2.in" }, 0.06)
+          .to(lines, { scaleX: 0, duration: 0.2 }, 0)
+          .to(wins, { x: 0, y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.16 }, 0.45)
+          .to(lines, { scaleX: 1, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 1.3)
+          .to(av, { y: -10, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1 }, 1.0);
+        click(tl, 1.1);
+        // кристали кружляють: два незалежні синусоїдальні рухи → повільна еліптична орбіта
+        orbit = ks.map((k, i) => gsap.timeline({ repeat: -1 })
+          .to(k, { x: (i % 2 ? -1 : 1) * 12, duration: 1.6 + i * 0.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0)
+          .to(k, { y: -12 - (i % 3) * 3, rotation: (i % 2 ? -1 : 1) * 12, duration: 0.8 + i * 0.1, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0));
+        return tl;
+      },
+      loop() {
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.2, delay: 1.2 });
+        tl.to(lines, { scaleX: 0, duration: 0.3, ease: "power2.in", stagger: 0.05 }, 0)
+          .to(lines, { scaleX: 1, duration: 0.55, ease: "power2.out", stagger: 0.15 }, 0.4);
+        click(tl, 1.4);
+        return tl;
+      },
+    };
+  });
+}
+const SVG_SCENES = { automation: svgAutomation, sites: svgSites, admin: svgAdmin, integrations: svgIntegrations, erp: svgErp, saas: svgSaas };
 
 // ---------- v20: шари ілюстрацій послуг ----------
 // Основа — оригінальна картинка; у спокої видно лише її (деталі/тіні opacity 0, без transform) — піксель-у-піксель як файл.

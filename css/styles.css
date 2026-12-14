@@ -4953,4 +4953,17 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
 .svc-svg .sv-cap-t { fill: var(--sv-cap-t); } .svc-svg .sv-cap-c { fill: var(--sv-cap-c); }
 .svc-svg { --sv-belt: #34403e; --sv-slat: #46534f; }
 :root[data-theme="dark"] .svc-svg { --sv-belt: #1c2423; --sv-slat: #2b3634; }
+/* v23: спільні класи для решти сцен (графіт, великий аркуш паперу, лінії) */
+.svc-svg { --sv-k: #34403e; --sv-kl: #4a5856; --sv-ks: #222b2a; --sv-sheet: #f8f2e6; --sv-sheet-e: #d9d0bf; --sv-sheet-f: #ede5d5; --sv-line: rgba(43, 53, 51, .13); }
+:root[data-theme="dark"] .svc-svg { --sv-k: #1f2827; --sv-kl: #34403e; --sv-ks: #111716; --sv-sheet: #bfb9ad; --sv-sheet-e: #8e887d; --sv-sheet-f: #aca699; --sv-line: rgba(0, 0, 0, .22); }
+.svc-svg .c-k { fill: var(--sv-k); } .svc-svg .c-kl { fill: var(--sv-kl); } .svc-svg .c-ks { fill: var(--sv-ks); }
+.svc-svg .c-sh { fill: var(--sv-sheet); } .svc-svg .c-she { fill: var(--sv-sheet-e); } .svc-svg .c-shf { fill: var(--sv-sheet-f); }
+.svc-svg .s-line { stroke: var(--sv-line); stroke-width: 1.5; fill: none; }
+.svc-svg .s-k { stroke: var(--sv-k); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.svc-svg .s-t1 { stroke: var(--sv-g1); fill: none; stroke-linecap: round; }
+.svc-svg .s-t2 { stroke: var(--sv-g2); fill: none; stroke-linecap: round; }
+.svc-svg .s-t3 { stroke: var(--sv-g3); fill: none; stroke-linecap: round; }
+.svc-svg .s-shf { stroke: var(--sv-sheet-f); fill: none; }
+.svc-svg .s-sh { stroke: var(--sv-sheet); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.svc-svg .s-ink { stroke: var(--sv-ink); stroke-width: 2.2; stroke-linecap: round; fill: none; }
 .svc-cam .svc-svg { border-radius: inherit; }
