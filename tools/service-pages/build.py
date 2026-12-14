@@ -47,6 +47,8 @@ def main_html(slug, lang, old):
     others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
     a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
     projects_html = proj_html(slug, lang)
+    # жива сцена «як це робиться» (лише UK; css/js підключені в <head>/<body> сторінки)
+    scene = f'\n      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk" else ""
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="{pre}/#poslugy">{t["back"]}</a>
@@ -61,7 +63,7 @@ def main_html(slug, lang, old):
             <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">{t["tg"]}</a>
           </div>
         </div>
-      </section>
+      </section>{scene}
       <section class="sp-block sp-split" aria-labelledby="sp-why">
         <div class="sp-panel">
           <h2 id="sp-why">{t["why"]}</h2>
