@@ -80,3 +80,9 @@
 @media (max-width: 760px) { .sp-proj-list, .sp-proj-list.sp-n2, .sp-proj-list.sp-n3, .sp-proj-list.sp-n4, .sp-proj-list.sp-n6 { grid-template-columns: minmax(0, 1fr); } .sp-proj-body { padding: 16px 18px 20px; } .sp-shot { padding: 10px 10px 0; } }
 @media (prefers-reduced-motion: reduce) { .sp-proj { transition: none; } .sp-proj:hover { transform: none; } }
 
+
+/* ---- v22: живі сцени «як це робиться» (після вступного тексту) ---- */
+.sp-scene { margin-top: clamp(28px, 5vw, 64px); }
+.sp-scene-box { width: min(100%, 880px, calc((100svh - 140px) * 1.2857)); margin-inline: auto; }
+html:not(.js) .sp-scene { display: none; }
+@media (max-width: 760px) { .sp-scene-box { width: 100%; } }
