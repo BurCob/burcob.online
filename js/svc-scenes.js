@@ -16,7 +16,7 @@ async function mountOne(item) {
     const slug = host.getAttribute("data-svc-scene");
     if (!/^[a-z]+$/.test(slug)) continue;
     try {
-      const mod = await import("./svc-scene/" + slug + ".js" + V);
+      const mod = await import("./svc-scene/" + (document.documentElement.lang === "en" ? "en/" : "") + slug + ".js" + V);
       const item = { host, mod, api: null };
       items.push(item);
       await mountOne(item);

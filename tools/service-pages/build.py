@@ -73,13 +73,13 @@ def main_html(slug, lang, old):
     # v179: замість коричневих растрів svc-*-a/b.webp — векторна ілюстрація послуги з головної (бірюза).
     # UK: жива сцена інша, тож вектор стоїть біля «Для чого»; EN: вектор уже показаний вище — повторно не ставимо.
     # Блок «Які задачі вирішую» — без картинки (одна колонка), щоб не дублювати зображення.
-    art = f'<figure class="sp-art sp-vec">{vector_svg(slug)}</figure>' if lang == "uk" else ""
+    art = f'<figure class="sp-art sp-vec">{vector_svg(slug)}</figure>'
     why_cls = "sp-block sp-split" if art else "sp-block sp-solo"
     projects_html = proj_html(slug, lang)
     # жива сцена «як це робиться» (лише UK; декоративна — aria-hidden, v179; css/js підключені в <head>/<body> сторінки)
     # EN (без живої сцени): після тексту — та сама векторна ілюстрація послуги, що й на головній (статична)
-    scene = (f'\n      <section class="sp-scene" aria-hidden="true"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
-             else f'\n      <section class="sp-scene sp-scene-static"><figure class="sp-vec">{vector_svg(slug)}</figure></section>')
+    # v181: жива сцена і на EN (тексти сцен — js/svc-scene/en/, генерує tools/svc-scene-i18n/build.py)
+    scene = f'\n      <section class="sp-scene" aria-hidden="true"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>'
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">
       <a class="svc-page-back" href="{pre}/#poslugy">{t["back"]}</a>
@@ -138,6 +138,10 @@ for lang in ("uk", "en"):
         p = os.path.join(ROOT, ("en/" if lang == "en" else "") + f"services/{slug}/index.html")
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: nowrap_compounds(main_html(slug, lang, old)), old, count=1, flags=re.S)
+        if 'css/svc-scene.css' not in new:
+            new = re.sub(r'(<link rel="stylesheet" href="/css/service-page.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/svc-scene.css?v=181">', new, count=1)
+        if 'js/svc-scenes.js' not in new:
+            new = re.sub(r'(<script src="/js/main.js[^"]*" defer></script>)', r'\1\n  <script type="module" src="/js/svc-scenes.js?v=181"></script>', new, count=1)
         if 'css/service-page.css' not in new:
             new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=180">', new, count=1)
         # meta description, og:description і twitter:description — з того самого lead

@@ -45,7 +45,7 @@ export const K = {
   pl: (pts) => "M" + pts.map((p) => p.join(" ")).join(" L"),
 };
 
-const CUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l17 8.2-7.4 2.1L9.6 20z" fill="#fbf5ec" stroke="#0f3b39" stroke-width="1.6" stroke-linejoin="round"/></svg><span>ти</span>';
+const CUR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l17 8.2-7.4 2.1L9.6 20z" fill="#fbf5ec" stroke="#0f3b39" stroke-width="1.6" stroke-linejoin="round"/></svg><span>' + (document.documentElement.lang === "en" ? "you" : "ти") + '</span>';
 
 export function mountEngine(host, def, gsap) {
   const html = document.documentElement;
