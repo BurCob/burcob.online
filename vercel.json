@@ -12,6 +12,26 @@
       ],
       "destination": "https://www.burcob.online/:path*",
       "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/#poslugy",
+      "permanent": true
+    },
+    {
+      "source": "/services/",
+      "destination": "/#poslugy",
+      "permanent": true
+    },
+    {
+      "source": "/en/services",
+      "destination": "/en/#poslugy",
+      "permanent": true
+    },
+    {
+      "source": "/en/services/",
+      "destination": "/en/#poslugy",
+      "permanent": true
     }
   ],
   "headers": [
