@@ -48,7 +48,10 @@ def design_html(slug, lang):
                   f'<p class="sp-credit">{e(c["credit"])}</p>'
                   f'<a class="sp-open" href="{e(x["url"])}" target="_blank" rel="noopener noreferrer">{t["open"]}<span class="sr-only">: {e(name)}</span> ↗</a></div></li>')
     return (f'\n      <section class="sp-block sp-projects sp-design" aria-labelledby="sp-design"><h2 id="sp-design">{t["title"]}</h2>'
-            f'<p class="sp-proj-intro">{e(t["intro"])}</p><ul class="sp-proj-list sp-n{len(DESIGN)}">{cards}</ul></section>')
+            f'<p class="sp-proj-intro">{e(t["intro"])}</p>'
+            f'<div class="sp-car" data-carousel><ul class="sp-proj-list sp-car-track" tabindex="0" aria-label="{e(t["title"])}">{cards}</ul>'
+            f'<div class="sp-car-nav" hidden><button type="button" class="sp-car-btn" data-dir="-1" aria-label="{t["prev"]}">←</button>'
+            f'<button type="button" class="sp-car-btn" data-dir="1" aria-label="{t["next"]}">→</button></div></div></section>')
 def vector_svg(slug):
     """Векторна сцена послуги з tools/service-svg (та сама, що в блоці послуг на головній)."""
     import subprocess

@@ -303,5 +303,5 @@ DESIGN = [
    en=dict(tag="Website design", d="Portfolio website design for a UI/UX designer.", credit="Design: Tetiana Molchanova", alt="The MOLCHANOVA portfolio website mock-up")),
 ]
 DESIGN_ON = {"sites"}
-DL = {"uk": dict(title="Дизайн сайтів", intro="Макети й концепти дизайнерів команди burcob. Це не живі сайти: повні кейси — на Behance.", open="Дивитися на Behance"),
-      "en": dict(title="Website design", intro="Mock-ups and concepts by burcob designers. These are not live sites: the full cases are on Behance.", open="View on Behance")}
+DL = {"uk": dict(title="Дизайн сайтів", intro="Макети й концепти дизайнерів команди burcob. Це не живі сайти: повні кейси — на Behance.", open="Дивитися на Behance", prev="Попередні роботи", next="Наступні роботи"),
+      "en": dict(title="Website design", intro="Mock-ups and concepts by burcob designers. These are not live sites: the full cases are on Behance.", open="View on Behance", prev="Previous works", next="Next works")}
