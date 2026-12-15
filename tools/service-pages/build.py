@@ -125,7 +125,6 @@ def main_html(slug, lang, old):
         <p>{t["cta_p"]}</p>
         <div class="svc-page-cta">
           <a class="btn btn-primary" href="{req}">{t["req"]}</a>
-          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
         </div>
       </section>
