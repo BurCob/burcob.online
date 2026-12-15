@@ -76,9 +76,9 @@ def main_html(slug, lang, old):
     others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
     a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
     projects_html = proj_html(slug, lang)
-    # жива сцена «як це робиться» (лише UK; css/js підключені в <head>/<body> сторінки)
+    # жива сцена «як це робиться» (лише UK; декоративна — aria-hidden, v179; css/js підключені в <head>/<body> сторінки)
     # EN (без живої сцени): після тексту — та сама векторна ілюстрація послуги, що й на головній (статична)
-    scene = (f'\n      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
+    scene = (f'\n      <section class="sp-scene" aria-hidden="true"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
              else f'\n      <section class="sp-scene sp-scene-static"><figure class="sp-vec">{vector_svg(slug)}</figure></section>')
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">

@@ -17,14 +17,17 @@
     var old = label.querySelector(".cform-error");
     if (old) old.remove();
     input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
     label.classList.remove("is-error");
     if (!text) return;
     var el = document.createElement("small");
     el.className = "cform-error";
+    el.id = "cform-err-" + input.name;
     el.textContent = text;
     label.appendChild(el);
     label.classList.add("is-error");
     input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", el.id);
   }
   function check(input) {
     var v = input.value.trim();
