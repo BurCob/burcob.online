@@ -343,7 +343,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=179", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=180", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
