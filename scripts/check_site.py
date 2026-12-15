@@ -214,7 +214,7 @@ vercel = json.loads(vercel_text) if vercel_text else {}
 need(vercel.get("cleanUrls") is True, "vercel.json без cleanUrls")
 need(vercel.get("trailingSlash") is True, "vercel.json без trailingSlash")
 manifest = json.loads(manifest_text) if manifest_text else {}
-need(manifest.get("name") == "BurCob" and manifest.get("icons"), "manifest порожній")
+need(manifest.get("name") == "burcob" and manifest.get("icons"), "manifest порожній")
 
 for path in ("assets/og-uk.jpg", "assets/og-en.jpg"):
     size = jpeg_size(path) if (ROOT / path).is_file() else None

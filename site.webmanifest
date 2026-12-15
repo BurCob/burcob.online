@@ -1,6 +1,6 @@
 {
-  "name": "BurCob",
-  "short_name": "BurCob",
+  "name": "burcob",
+  "short_name": "burcob",
   "description": "Лендінги, адмін-панелі, автоматизація та інтеграції.",
   "start_url": "/",
   "scope": "/",
