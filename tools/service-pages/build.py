@@ -3,7 +3,7 @@
 # Шапку, підвал, мета-теги й тему бере з поточних файлів сторінок (замінює лише <main>).
 import os, re, sys, html
 sys.path.insert(0, os.path.dirname(__file__))
-from content import S, L, STEPS, P, PROJECTS, PL, INT_GROUPS, INT_L
+from content import S, L, STEPS, P, PROJECTS, PL, INT_GROUPS, INT_L, DESIGN, DESIGN_ON, DL
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ORDER = ["sites", "automation", "admin", "integrations", "erp", "saas"]
 TITLES = {"uk": {"sites": "Сайти та верстка", "automation": "Автоматизація процесів", "admin": "Адмін-панелі", "integrations": "Інтеграції", "erp": "ERP та внутрішній облік", "saas": "SaaS і веб-сервіси"},
@@ -33,6 +33,25 @@ def proj_html(slug, lang):
     cards = "".join(card(slug, lang, k) for k in ks)
     return (f'<section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">{t["projects"]}</h2>'
             f'<p class="sp-proj-intro">{PL[lang]["intro"]}</p><ul class="sp-proj-list sp-n{len(ks)}">{cards}</ul></section>')
+def design_html(slug, lang):
+    """v182: блок «Дизайн сайтів» — макети й концепти дизайнерів команди burcob (Behance), під блоком проєктів."""
+    if slug not in DESIGN_ON:
+        return ""
+    t = DL[lang]
+    cards = ""
+    for x in DESIGN:
+        name = x["name"][lang] if isinstance(x["name"], dict) else x["name"]
+        c = x[lang]; base = f"/assets/work/design/{x['img']}"
+        cards += (f'<li class="sp-proj sp-dcard"><figure class="sp-shot"><img src="{base}.webp" srcset="{base}-480.webp 480w, {base}.webp 1200w" '
+                  f'sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="{e(c["alt"])}" loading="lazy" decoding="async"></figure>'
+                  f'<div class="sp-proj-body"><p class="sp-dtag">{e(c["tag"])}</p><h3>{e(name)}</h3><p>{e(c["d"])}</p>'
+                  f'<p class="sp-credit">{e(c["credit"])}</p>'
+                  f'<a class="sp-open" href="{e(x["url"])}" target="_blank" rel="noopener noreferrer">{t["open"]}<span class="sr-only">: {e(name)}</span> ↗</a></div></li>')
+    return (f'\n      <section class="sp-block sp-projects sp-design" aria-labelledby="sp-design"><h2 id="sp-design">{t["title"]}</h2>'
+            f'<p class="sp-proj-intro">{e(t["intro"])}</p>'
+            f'<div class="sp-car" data-carousel><ul class="sp-proj-list sp-car-track" tabindex="0" aria-label="{e(t["title"])}">{cards}</ul>'
+            f'<div class="sp-car-nav" hidden><button type="button" class="sp-car-btn" data-dir="-1" aria-label="{t["prev"]}">←</button>'
+            f'<button type="button" class="sp-car-btn" data-dir="1" aria-label="{t["next"]}">→</button></div></div></section>')
 def vector_svg(slug):
     """Векторна сцена послуги з tools/service-svg (та сама, що в блоці послуг на головній)."""
     import subprocess
@@ -118,7 +137,7 @@ def main_html(slug, lang, old):
         <h2 id="sp-facts">{t["facts"]}</h2>
         <ul class="sp-facts">{facts}</ul>
       </section>
-      {projects_html}
+      {projects_html}{design_html(slug, lang)}
       <section class="sp-block sp-cta" aria-labelledby="sp-cta">
         <h2 id="sp-cta">{t["cta_t"]}</h2>
         <p>{t["cta_p"]}</p>
@@ -139,11 +158,11 @@ for lang in ("uk", "en"):
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: nowrap_compounds(main_html(slug, lang, old)), old, count=1, flags=re.S)
         if 'css/svc-scene.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/service-page.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/svc-scene.css?v=181">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/service-page.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/svc-scene.css?v=182">', new, count=1)
         if 'js/svc-scenes.js' not in new:
-            new = re.sub(r'(<script src="/js/main.js[^"]*" defer></script>)', r'\1\n  <script type="module" src="/js/svc-scenes.js?v=181"></script>', new, count=1)
+            new = re.sub(r'(<script src="/js/main.js[^"]*" defer></script>)', r'\1\n  <script type="module" src="/js/svc-scenes.js?v=182"></script>', new, count=1)
         if 'css/service-page.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=181">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=182">', new, count=1)
         # meta description, og:description і twitter:description — з того самого lead
         for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
             new = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)

@@ -281,3 +281,27 @@ PROJECTS = {
 }
 PL = {"uk": dict(open="Відкрити сайт", intro="Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано."),
       "en": dict(open="Open site", intro="Live sites built by the burcob team. Where others took part, we say so.")}
+
+
+# v182: роботи дизайнерів команди burcob (макети й концепти з Behance; не живі сайти).
+# Автори — точно як на Behance (oEmbed / embed проєкту), українською транслітерацією на UK.
+DESIGN = [
+ dict(img="vona", url="https://www.behance.net/gallery/231494205/VONA-Website-design-for-cosmetologist", name="VONA",
+   uk=dict(tag="Дизайн сайту", d="Дизайн сайту для косметолога VONA.", credit="Дизайн: Тетяна Шудря", alt="Макет сайту VONA на екрані ноутбука"),
+   en=dict(tag="Website design", d="Website design for VONA, a cosmetologist.", credit="Design: Tetiana Shudria", alt="The VONA website mock-up on a laptop screen")),
+ dict(img="homeshine", url="https://www.behance.net/gallery/225675203/Painting-Company-Website-Design", name="HomeShine Painting",
+   uk=dict(tag="Дизайн сайту", d="Дизайн сайту компанії, що фарбує будинки.", credit="Дизайн: Тетяна Шудря", alt="Макет сайту HomeShine Painting на екрані ноутбука"),
+   en=dict(tag="Website design", d="Website design for a house painting company.", credit="Design: Tetiana Shudria", alt="The HomeShine Painting website mock-up on a laptop screen")),
+ dict(img="pyryatyn", url="https://www.behance.net/gallery/256096045/Hotel-Pyryatyn-Landing-Page", name={"uk": "Готель «Пирятин»", "en": "Hotel “Pyryatyn”"},
+   uk=dict(tag="Лендінг · навчальний кейс", d="Лендінг готелю — навчальний кейс.", credit="Дизайн: Тетяна Шудря · на Behance разом із GoIT Awards", alt="Макет лендінгу готелю «Пирятин» на екрані ноутбука"),
+   en=dict(tag="Landing page · study case", d="A hotel landing page, made as a study case.", credit="Design: Tetiana Shudria · on Behance together with GoIT Awards", alt="The Hotel “Pyryatyn” landing page mock-up on a laptop screen")),
+ dict(img="krucha", url="https://www.behance.net/gallery/217497139/Velyka-Krucha", name={"uk": "Велика Круча", "en": "Velyka Krucha"},
+   uk=dict(tag="Редизайн · концепт", d="Концепт редизайну сайту пивоварні-ресторану.", credit="Дизайн: Тетяна Шудря", alt="Концепт сайту «Велика Круча» на екрані ноутбука"),
+   en=dict(tag="Redesign · concept", d="A redesign concept for a brewery-restaurant website.", credit="Design: Tetiana Shudria", alt="The Velyka Krucha website concept on a laptop screen")),
+ dict(img="molchanova", url="https://www.behance.net/gallery/260005991/MOLCHANOVA-Personal-Website-for-a-UIUX-Designer", name="MOLCHANOVA",
+   uk=dict(tag="Дизайн сайту", d="Дизайн сайту-портфоліо UI/UX-дизайнерки.", credit="Дизайн: Тетяна Молчанова", alt="Макет сайту-портфоліо MOLCHANOVA"),
+   en=dict(tag="Website design", d="Portfolio website design for a UI/UX designer.", credit="Design: Tetiana Molchanova", alt="The MOLCHANOVA portfolio website mock-up")),
+]
+DESIGN_ON = {"sites"}
+DL = {"uk": dict(title="Дизайн сайтів", intro="Макети й концепти дизайнерів команди burcob. Це не живі сайти: повні кейси — на Behance.", open="Дивитися на Behance", prev="Попередні роботи", next="Наступні роботи"),
+      "en": dict(title="Website design", intro="Mock-ups and concepts by burcob designers. These are not live sites: the full cases are on Behance.", open="View on Behance", prev="Previous works", next="Next works")}

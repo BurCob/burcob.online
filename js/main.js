@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=181";
+    script.src = "/js/scenes.js?v=182";
     document.head.appendChild(script);
   }
 
@@ -417,7 +417,7 @@
       document.addEventListener("burcob:k3d-error", giveUp, { once: true });
       var script = document.createElement("script");
       script.type = "module";
-      script.src = "/js/hero3d.js?v=181";
+      script.src = "/js/hero3d.js?v=182";
       script.onerror = giveUp;
       document.head.appendChild(script);
     }
@@ -630,4 +630,37 @@
   document.addEventListener("burcob:k3d-off", function () { if (state === "armed" || state === "go") { if (still()) finalState(); else if (state === "go") { clearTimers(); finalState(); } } });
   if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (still()) finalState(); else arm(); });
   arm();
+})();
+
+/* v182: каруселі «Дизайн сайтів» — кнопки ←/→ (вимикаються на краях) і перетягування мишею; свайп — нативний scroll-snap */
+(function () {
+  document.querySelectorAll("[data-carousel]").forEach(function (car) {
+    var track = car.querySelector(".sp-car-track"), nav = car.querySelector(".sp-car-nav");
+    if (!track || !nav) return;
+    var btns = nav.querySelectorAll(".sp-car-btn");
+    nav.hidden = false;
+    function step() { var c = track.querySelector(".sp-proj"); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth; }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      btns[0].disabled = track.scrollLeft <= 2;
+      btns[1].disabled = track.scrollLeft >= max;
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { track.scrollBy({ left: step() * Number(b.getAttribute("data-dir")), behavior: "smooth" }); }); });
+    track.addEventListener("scroll", function () { window.requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    var down = false, moved = false, x0 = 0, s0 = 0;
+    track.addEventListener("pointerdown", function (ev) { if (ev.pointerType !== "mouse" || ev.button !== 0) return; down = true; moved = false; x0 = ev.clientX; s0 = track.scrollLeft; });
+    window.addEventListener("pointermove", function (ev) {
+      if (!down) return;
+      var dx = ev.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add("is-drag"); }
+      if (moved) { track.scrollLeft = s0 - dx; ev.preventDefault(); }
+    });
+    window.addEventListener("pointerup", function () {
+      if (!down) return; down = false;
+      if (moved) { var st = step(), i = Math.round(track.scrollLeft / st); track.classList.remove("is-drag"); track.scrollTo({ left: i * st, behavior: "smooth" }); }
+    });
+    track.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+  });
 })();

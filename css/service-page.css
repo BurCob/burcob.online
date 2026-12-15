@@ -122,3 +122,30 @@ html:not(.js) .sp-scene.sp-scene-static { display: block; }
 @media (max-width: 760px) {
   .sp .svc-page-back { margin-bottom: 0; font-size: 14px; }
 }
+
+/* v182: «Дизайн сайтів» — картки макетів (та сама сітка 3+2, що й проєкти) */
+.sp-dtag { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sp-teal); }
+.sp-dcard .sp-shot img { border-radius: 14px; }
+
+/* v182: «Дизайн сайтів» — одна лінія з горизонтальним свайпом (CSS scroll-snap) на всіх ширинах */
+.sp-car { --car-gap: clamp(16px, 2vw, 28px); position: relative; }
+.sp-proj-list.sp-car-track { display: flex; gap: var(--car-gap); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 2px; scroll-behavior: smooth;
+  padding: 8px 2px 48px; margin: -8px -2px -26px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, #1f6f6b 35%, transparent) transparent; -webkit-overflow-scrolling: touch; }
+.sp-car-track::-webkit-scrollbar { height: 6px; }
+.sp-car-track::-webkit-scrollbar-thumb { background: color-mix(in srgb, #1f6f6b 35%, transparent); border-radius: 6px; }
+.sp-car-track:focus-visible { outline: 2px solid #1f6f6b; outline-offset: 4px; border-radius: 12px; }
+.sp-car-track > .sp-proj { flex: 0 0 calc((100% - 3 * var(--car-gap)) / 3.25); scroll-snap-align: start; }
+.sp-car-track.is-drag { scroll-snap-type: none; scroll-behavior: auto; cursor: grabbing; user-select: none; }
+.sp-car-track.is-drag a { pointer-events: none; }
+.sp-car-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.sp-car-nav[hidden] { display: none; }
+.sp-car-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, #1f6f6b 55%, transparent); background: transparent; color: #1f6f6b;
+  font: 600 18px/1 var(--sans, inherit); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: background .2s, color .2s, opacity .2s; }
+.sp-car-btn:hover:not(:disabled) { background: #1f6f6b; color: #fff; }
+.sp-car-btn:focus-visible { outline: 2px solid #1f6f6b; outline-offset: 3px; }
+.sp-car-btn:disabled { opacity: 0.35; cursor: default; }
+:root[data-theme="dark"] .sp-car-btn { color: #74cfc6; border-color: color-mix(in srgb, #4fb0a8 55%, transparent); }
+:root[data-theme="dark"] .sp-car-btn:hover:not(:disabled) { background: #4fb0a8; color: #0f2a28; }
+@media (max-width: 1100px) { .sp-car-track > .sp-proj { flex-basis: calc((100% - var(--car-gap)) / 2.2); } }
+@media (max-width: 760px) { .sp-car-track > .sp-proj { flex-basis: 84%; } .sp-car-nav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sp-proj-list.sp-car-track { scroll-behavior: auto; } }
