@@ -252,9 +252,6 @@ P = {
  "vyishla": dict(host="vyishla.burcob.online", url="https://vyishla.burcob.online", img="vyishla", name="Вийшла! (Book Parse)", stack=["Next.js", "TypeScript", "MySQL"],
    uk=dict(d="Стрічка нових книжок з українських книгарень. Дані збираються за розкладом, а сторінка показує «Вийшла!», передзамовлення й анонси.", credit="Проєкт команди burcob", alt="Стрічка нових книжок «Вийшла!» з обкладинками й цінами"),
    en=dict(d="A feed of new books from Ukrainian bookshops. Data is collected on a schedule, and the page shows fresh releases, pre-orders and announcements.", credit="A burcob team project", alt="The “Vyishla!” new-books feed with covers and prices")),
- "brief": dict(host="brief.burcob.online", url="https://brief.burcob.online", img="brief", name="Бриф burcob", stack=["Next.js", "TypeScript", "Nodemailer"],
-   uk=dict(d="Покроковий бриф для клієнта: питання залежать від відповідей, а готовий бриф зберігається й приходить листом на пошту студії.", credit="Власний інструмент команди burcob", alt="Бриф burcob: перший крок «Що потрібно зробити?» з ілюстрованими картками"),
-   en=dict(d="A step-by-step client brief: questions depend on your answers, and the finished brief is saved and emailed to the studio.", credit="burcob’s own team tool", alt="The burcob brief: the first step with illustrated cards")),
  "nmt": dict(host="nmt.in.ua", url="https://nmt.in.ua", img="nmt", name="nmt.in.ua", stack=["Next.js", "TypeScript", "MySQL", "next-intl"],
    uk=dict(d="Тренажер підготовки до НМТ з математики: тести за темами, симулятор НМТ, підручник і результати.", credit="Командний проєкт: burcob і команда проєкту", alt="Головна сторінка nmt.in.ua: «Підготовка до НМТ з математики»"),
    en=dict(d="A trainer for preparing for the NMT maths exam: topic tests, an NMT simulator, a textbook and results.", credit="A team project: burcob and the project team", alt="nmt.in.ua home page: preparing for the NMT maths exam"),
@@ -263,9 +260,6 @@ P = {
    uk=dict(d="Канбан-дошки українською для невеликих команд: робочі простори, ролі, запрошення, календар і список.", credit="Власний продукт команди burcob", alt="Головна сторінка burcob Kanban з дошкою завдань"),
    en=dict(d="Kanban boards in Ukrainian for small teams: workspaces, roles, invites, a calendar and a list view.", credit="burcob’s own product", alt="burcob Kanban home page with a task board"),
    d_integrations=dict(uk="Платні підписки через Monobank: вебхуки, повернення коштів і фонові задачі за розкладом.", en="Paid subscriptions via Monobank: webhooks, refunds and scheduled background jobs.")),
- "parta": dict(host="moya-parta.vercel.app", url="https://moya-parta.vercel.app", img="parta", name="Моя парта", stack=["Next.js", "TypeScript", "Prisma", "MySQL"],
-   uk=dict(d="Закритий цифровий клас для учнів 1–4 класів і вчителя: завдання, тести, чат і дошка.", credit="Командний проєкт burcob, у співпраці з іншими розробниками", alt="Головна сторінка «Моя парта»: шкільний клас і слоган"),
-   en=dict(d="A closed digital classroom for grades 1–4 and their teacher: assignments, tests, a chat and a board.", credit="A burcob team project, together with other developers", alt="“Moya parta” home page: a classroom and a tagline")),
  "relaxmap": dict(host="relaxmap-front-final.vercel.app", url="https://relaxmap-front-final.vercel.app", img="relaxmap", name="Relax Map", stack=["Next.js", "TypeScript", "Zustand", "TanStack Query"],
    uk=dict(d="Платформа місць відпочинку в Україні: каталог із фільтрами, сторінки місць, профілі мандрівників і відгуки.", credit="Командний проєкт, 12 учасників", alt="Relax Map: каталог місць відпочинку з фото"),
    en=dict(d="A platform of places to relax in Ukraine: a catalogue with filters, place pages, traveller profiles and reviews.", credit="A team project, 12 participants", alt="Relax Map: a catalogue of places to relax, with photos")),
@@ -279,11 +273,11 @@ P = {
 # Які проєкти на яких сторінках. admin/erp — порожньо: слот лишається прихованим.
 PROJECTS = {
  "sites": ["marybra", "beremo", "hexa", "portfolio"],
- "automation": ["vyishla", "brief", "nmt"],
+ "automation": ["vyishla", "nmt"],
  "admin": [],
  "integrations": ["marybra", "kanban"],
  "erp": [],
- "saas": ["kanban", "nmt", "parta", "relaxmap", "khub", "nova"],
+ "saas": ["kanban", "nmt", "relaxmap", "khub", "nova"],
 }
 PL = {"uk": dict(open="Відкрити сайт", intro="Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано."),
       "en": dict(open="Open site", intro="Live sites built by the burcob team. Where others took part, we say so.")}
