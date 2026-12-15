@@ -1,0 +1,11 @@
+# v179: службові файли репозиторію не публікуються на сайті
+# (api/, package.json і package-lock.json лишаються — вони потрібні функції /api/contact)
+docs/
+google-apps-script/
+tests/
+scripts/
+tools/
+assets/team/
+.github/
+README.md
+.nojekyll
