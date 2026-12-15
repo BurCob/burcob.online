@@ -5113,3 +5113,6 @@ body:has(.k3d-down:not(.is-away)) .site-header.is-stuck::before { opacity: 0; }
   white-space: nowrap;
   border: 0;
 }
+
+/* v179: дуже низькі телефони — список «Було/Стане» не вміщується над написом «burcob», ховаємо (scenes.js ставить is-tight) */
+.k3d-cards.is-tight { display: none; }

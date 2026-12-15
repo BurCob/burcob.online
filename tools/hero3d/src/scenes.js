@@ -785,6 +785,7 @@ function heroExtras() {
       }
     }
     grid.dataset.slot = "left";
+    layer.classList.remove("is-tight"); // v179: міряємо список видимим (нижче вирішуємо, чи ховати)
     place(false);
     const short = g.hr.height < 820 && g.hr.width >= 981;
     grid.style.setProperty("--fs", short ? "0.9" : "1");
@@ -805,6 +806,19 @@ function heroExtras() {
           let kk = parseFloat(grid.style.getPropertyValue("--fs")) || 1; let sz = fit(kk);
           for (let i = 0; i < 4 && kk > 0.74 && g.left + sz.w > bb.l - 10 && top < bb.b && top + sz.h > bb.t; i++) { kk = Math.max(0.74, kk * Math.max(0.8, (bb.l - 10 - g.left) / sz.w)); sz = fit(kk); }
         }
+      } catch (e) { /* ignore */ }
+      // v179: резерв під найдовший із двох списків (Було/Стане) — hero3d.js не дає маківці птаха заходити на нього;
+      // якщо список не вміщується над написом «burcob» (дуже низькі екрани, 320×568) — ховаємо його
+      try {
+        const rows = items.length + (hasHead ? 1 : 0);
+        const maxRows = Math.max(pains.length, sols.length) + (hasHead ? 1 : 0);
+        const floor = top + grid.offsetHeight * (maxRows / Math.max(1, rows));
+        const wm = hero.querySelector(".k3d-bigtype");
+        const wmTop = wm ? wm.getBoundingClientRect().top - g.hr.top : Infinity;
+        const tight = floor > wmTop - 8;
+        layer.classList.toggle("is-tight", tight);
+        const fl = String(Math.round(tight ? top - 8 : floor));
+        if (hero.dataset.listFloor !== fl) { hero.dataset.listFloor = fl; document.dispatchEvent(new CustomEvent("burcob:list-floor")); }
       } catch (e) { /* ignore */ }
     }
     layer.classList.add("is-placed");
