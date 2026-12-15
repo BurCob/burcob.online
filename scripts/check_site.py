@@ -267,6 +267,45 @@ import subprocess as _sp
 _csp = _sp.run([sys.executable, str(ROOT / "tools" / "csp.py"), "--check"], capture_output=True, text=True)
 need(_csp.returncode == 0, "CSP у vercel.json не відповідає інлайн-скриптам: python3 tools/csp.py")
 
+# v181: UK і EN мають однакову структуру (теги, класи, id, сцени) — щоб EN не «відставала» від UK.
+# Ігноруємо лише мовні відмінності: preload шрифтів (кирилиця) і розбивку фінального заголовка на слова.
+from html.parser import HTMLParser as _HP
+import difflib as _difflib
+class _Struct(_HP):
+    KEEP = ("id", "data-svc-scene", "data-svc-svg", "data-svc-art", "hidden", "type", "name", "rel")
+    def __init__(self):
+        super().__init__(); self.seq = []; self.skip = 0
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("svg", "script", "style"):
+            self.skip += 1; self.seq.append(tag); return
+        if self.skip or tag in ("br", "wbr"):
+            return
+        cls = " ".join(sorted(c for c in (a.get("class") or "").split() if c != "nw"))
+        if tag == "span" and cls in ("nw", "sr-only"):
+            return
+        if tag == "link" and a.get("rel") == "preload" and a.get("as") == "font":
+            return
+        keep = {k: a[k] for k in (("name", "property") if tag == "meta" else self.KEEP) if k in a}
+        self.seq.append(tag + ("." + cls if cls else "") + (str(sorted(keep.items())) if keep else ""))
+    def handle_endtag(self, tag):
+        if tag in ("svg", "script", "style"):
+            self.skip = max(0, self.skip - 1)
+def _structure(rel):
+    src = (ROOT / rel).read_text(encoding="utf-8")
+    src = re.sub(r'<span class="nw">(.*?)</span>', r"\1", src)
+    src = re.sub(r'(<p class="fin-h">).*?(</p>)', r"\1\2", src, flags=re.S)
+    p = _Struct(); p.feed(src); return p.seq
+_pairs = [("index.html", "en/index.html")] + [(f"services/{s}/index.html", f"en/services/{s}/index.html") for s in ("sites", "automation", "admin", "integrations", "erp", "saas")]
+for _uk, _en in _pairs:
+    _a, _b = _structure(_uk), _structure(_en)
+    if _a != _b:
+        _d = [l for l in _difflib.unified_diff(_a, _b, lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---")]
+        need(False, f"структура {_uk} і {_en} різна: " + "; ".join(_d[:4]))
+
+_sc = _sp.run([sys.executable, str(ROOT / "tools" / "svc-scene-i18n" / "build.py"), "--check"], capture_output=True, text=True)
+need(_sc.returncode == 0, "EN-версії живих сцен застаріли: python3 tools/svc-scene-i18n/build.py (" + (_sc.stdout + _sc.stderr).strip()[:200] + ")")
+
 if errors:
     print("Помилки перевірки:")
     for error in errors:
