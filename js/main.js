@@ -389,7 +389,7 @@
     if (!document.querySelector("[data-svc]") && !document.querySelector("[data-k3d]")) return;
     var script = document.createElement("script");
     script.type = "module";
-    script.src = "/js/scenes.js?v=178";
+    script.src = "/js/scenes.js?v=179";
     document.head.appendChild(script);
   }
 
@@ -417,7 +417,7 @@
       document.addEventListener("burcob:k3d-error", giveUp, { once: true });
       var script = document.createElement("script");
       script.type = "module";
-      script.src = "/js/hero3d.js?v=177";
+      script.src = "/js/hero3d.js?v=179";
       script.onerror = giveUp;
       document.head.appendChild(script);
     }
