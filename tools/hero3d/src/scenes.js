@@ -457,7 +457,7 @@ function svcLayers(rich) {
       const S = 1 + 0.28 * k;
       return { el, sh: fig.querySelector(`.svc-dsh[data-for="${el.dataset.n}"]`), S, lift: -(S - 1) * 38, rot: (i % 2 ? 1 : -1) * 2 * k, i };
     });
-    gsap.set(ds.map((d) => d.el), { transformOrigin: "50% 60%" });
+    if (ds.length) gsap.set(ds.map((d) => d.el), { transformOrigin: "50% 60%" }); // v179: векторні сцени без .svc-d — без «GSAP target not found»
     const mk = SVG_SCENES[fig.dataset.svcSvg];
     const scene = mk && fig.querySelector("svg") ? mk(fig.querySelector("svg")) : null;
     return { fig, cam, base, sheen, ds, scene, on: false, loops: [], card: fig.closest("[data-svc]") || fig };

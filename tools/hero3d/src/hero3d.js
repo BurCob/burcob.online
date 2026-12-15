@@ -431,6 +431,7 @@ cord.frustumCulled = false;
     const S = Math.min(fs, 360), k = fs / S;
     const c = document.createElement("canvas");
     c.width = Math.ceil(S * 1.2); c.height = Math.ceil(S * 1.5);
+    if (!(c.width > 0 && c.height > 0)) return null; // v179: шрифт ще 0px (сторінка прихована/не розкладена) — getImageData впав би
     const g = c.getContext("2d", { willReadFrequently: true });
     g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
     g.fillStyle = "#000";
@@ -644,6 +645,7 @@ cord.frustumCulled = false;
     const S = Math.min(fs, 360), k = fs / S;
     const c = document.createElement("canvas");
     c.width = Math.ceil(S * 1.4); c.height = Math.ceil(S * 1.5);
+    if (!(c.width > 0 && c.height > 0)) return null; // v179: шрифт ще 0px (сторінка прихована/не розкладена) — getImageData впав би
     const g = c.getContext("2d", { willReadFrequently: true });
     g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
     g.fillStyle = "#000";
