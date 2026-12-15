@@ -26,7 +26,7 @@ def card(slug, lang, k):
     base = f"/assets/work/{p['img']}"
     return (f'<li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>{e(p["host"])}</span></div>'
             f'<img src="{base}.webp" srcset="{base}-480.webp 480w, {base}.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="{e(p[lang]["alt"])}" loading="lazy" decoding="async"></figure>'
-            f'<div class="sp-proj-body"><h3>{e(p["name"])}</h3><p>{e(desc)}</p><ul class="sp-stack">{tags}</ul>'
+            f'<div class="sp-proj-body"><h3>{e(p[lang].get("name", p["name"]))}</h3><p>{e(desc)}</p><ul class="sp-stack">{tags}</ul>'
             f'<p class="sp-credit">{e(p[lang]["credit"])}</p>'
             f'<a class="sp-open" href="{e(p["url"])}" target="_blank" rel="noopener noreferrer">{t["open"]} ↗</a></div></li>')
 def proj_html(slug, lang):
