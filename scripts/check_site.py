@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import json
+import html as html_lib
 import re
 import sys
 
@@ -247,6 +248,19 @@ for asset in (
     ".nojekyll",
 ):
     need((ROOT / asset).is_file(), f"немає {asset}")
+
+# v179: сторінки послуг — рівно один h1 з повною назвою послуги (регресія v176: h1 обрізався на <span class="nw">)
+import ast
+_build = (ROOT / "tools/service-pages/build.py").read_text(encoding="utf-8")
+_titles = ast.literal_eval(re.search(r"^TITLES = (\{.*?\}\})$", _build, re.M | re.S).group(1))
+for _lang, _prefix in (("uk", ""), ("en", "en/")):
+    for _slug, _title in _titles[_lang].items():
+        _path = f"{_prefix}services/{_slug}/index.html"
+        _page = read(_path)
+        _h1s = re.findall(r"<h1[^>]*>(.*?)</h1>", _page, re.S)
+        need(len(_h1s) == 1, f"{_path}: має бути рівно один h1")
+        _text = html_lib.unescape(re.sub(r"<[^>]+>", "", _h1s[0] if _h1s else "")).strip()
+        need(_text == _title, f"{_path}: h1 «{_text}» замість «{_title}»")
 
 if errors:
     print("Помилки перевірки:")

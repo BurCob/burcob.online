@@ -62,8 +62,9 @@ def nowrap_compounds(main):
 def main_html(slug, lang, old):
     c = S[slug][lang]; t = L[lang]; pre = "/en" if lang == "en" else ""
     # тексти з поточної сторінки (v176: першої статичної картинки над текстом більше немає)
-    title = re.search(r'svc-page-title">([^<]*)', old).group(1)
-    tags = re.search(r'svc-tags">([^<]*)', old).group(1)
+    # v179: заголовок — з TITLES (раніше regex [^<]* зі старого HTML обрізав h1 на <span class="nw">)
+    title = e(TITLES[lang][slug])
+    tags = re.sub(r"<[^>]+>", "", re.search(r'svc-tags">(.*?)</p>', old, re.S).group(1))
     req = f"{pre}/#zayavka"
     tasks = "".join(f'<li class="sp-task">{e(x)}</li>' for x in c["tasks"])
     who = "".join(f"<li>{e(w)}</li>" for w in c["who"])
