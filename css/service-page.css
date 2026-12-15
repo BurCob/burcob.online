@@ -104,3 +104,21 @@ html:not(.js) .sp-scene.sp-scene-static { display: block; }
 /* v179: блоки без картинки — одна колонка; список задач на широкому екрані у дві колонки */
 .sp-solo .sp-panel { width: 100%; }
 @media (min-width: 900px) { .sp-solo .sp-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; } }
+
+/* v181: менший відступ під шапкою. Шапка sticky (у потоці), тому header-h у padding-top давав подвійний відступ.
+   «← Усі послуги» не займає окремий рядок: стоїть зліва на рівні першого рядка (надзаголовка). */
+.svc-page.sp { padding-top: clamp(20px, 4svh, 44px); }
+.sp > .wrap { position: relative; }
+@media (min-width: 761px) {
+  .sp .svc-page-back { position: absolute; margin: 0; white-space: nowrap; line-height: 20px; z-index: 1; }
+  .sp .sp-hero .svc-tags { min-height: 20px; line-height: 20px; }
+}
+/* до ~1200px лівого поля не вистачає: текст hero вирівнюємо вліво, надзаголовок починається після посилання */
+@media (min-width: 761px) and (max-width: 1199px) {
+  .sp .sp-hero.is-text { justify-items: start; }
+  .sp .sp-hero .svc-tags { padding-left: 150px; }
+}
+/* мобільний варіант: посилання окремим дрібним рядком над надзаголовком, з мінімальним відступом */
+@media (max-width: 760px) {
+  .sp .svc-page-back { margin-bottom: 0; font-size: 14px; }
+}
