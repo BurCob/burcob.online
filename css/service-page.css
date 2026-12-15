@@ -122,3 +122,7 @@ html:not(.js) .sp-scene.sp-scene-static { display: block; }
 @media (max-width: 760px) {
   .sp .svc-page-back { margin-bottom: 0; font-size: 14px; }
 }
+
+/* v182: «Дизайн сайтів» — картки макетів (та сама сітка 3+2, що й проєкти) */
+.sp-dtag { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sp-teal); }
+.sp-dcard .sp-shot img { border-radius: 14px; }
