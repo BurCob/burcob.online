@@ -39,6 +39,10 @@
       "source": "/(.*)",
       "headers": [
         {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-EE1qrFD5UPpVXdA05CHMLZjihQLNxWhqZyffLZHRGBw=' 'sha256-Lf7vznSBWzIOzP6hCyzRdI0kkiSsgFXxA4+kPLvdWjI=' 'sha256-b/RiCdCu9zpU9v4ypjgNSCv/COYnzP7bWbXVMT+/VtE=' 'sha256-ppFJ4HbRSkZGE+uE5SwCdeXfYw477fsNHHZULjJeh44='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+        },
+        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },

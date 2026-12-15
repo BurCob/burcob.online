@@ -262,6 +262,11 @@ for _lang, _prefix in (("uk", ""), ("en", "en/")):
         _text = html_lib.unescape(re.sub(r"<[^>]+>", "", _h1s[0] if _h1s else "")).strip()
         need(_text == _title, f"{_path}: h1 «{_text}» замість «{_title}»")
 
+# v179: CSP у vercel.json містить sha256 усіх інлайн-скриптів (інакше браузер їх заблокує)
+import subprocess as _sp
+_csp = _sp.run([sys.executable, str(ROOT / "tools" / "csp.py"), "--check"], capture_output=True, text=True)
+need(_csp.returncode == 0, "CSP у vercel.json не відповідає інлайн-скриптам: python3 tools/csp.py")
+
 if errors:
     print("Помилки перевірки:")
     for error in errors:
