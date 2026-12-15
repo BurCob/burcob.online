@@ -32,13 +32,13 @@
   <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/logo-72.webp" imagesrcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" as="image" type="image/webp">
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=178">
-  <link rel="stylesheet" href="/css/service-page.css?v=178">
-  <link rel="stylesheet" href="/css/svc-scene.css?v=178">
+  <link rel="stylesheet" href="/css/styles.css?v=180">
+  <link rel="stylesheet" href="/css/service-page.css?v=180">
+  <link rel="stylesheet" href="/css/svc-scene.css?v=180">
   <link rel="preload" href="/assets/fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     (function () {
@@ -61,13 +61,13 @@
         if (anim === "off" || (anim !== "on" && reduce)) root.classList.add("anim-off");
         else if ("WebGLRenderingContext" in window && !weak) root.classList.add("k3d-live");
       } catch (error) {}
-      // v14.6: попередньо завантажуємо фонове фото міста активної теми
+      // v14.6: попередньо завантажуємо фонове фото міста активної теми (v179: на сторінках послуг .bg-far — лише 800/1920)
       try {
         var dk = document.documentElement.getAttribute("data-theme") === "dark";
         var small = window.innerWidth < 760;
         var pl = document.createElement("link");
         pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
-        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : "1920") + ".webp";
         document.head.appendChild(pl);
       } catch (error) {}
     })();
@@ -143,7 +143,7 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <img class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt="" width="640" height="640">
         <span class="brand-name">
           <span class="wordmark">
             <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="burcob" width="85" height="36">
@@ -184,7 +184,7 @@
           </div>
         </div>
       </section>
-      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="sites"></div></section>
+      <section class="sp-scene" aria-hidden="true"><div class="sp-scene-box" data-svc-scene="sites"></div></section>
       <section class="sp-block sp-split" aria-labelledby="sp-why">
         <div class="sp-panel">
           <h2 id="sp-why">Для чого</h2>
@@ -192,15 +192,14 @@
           <h3 class="sp-sub">Кому підходить</h3>
           <ul class="sp-chips"><li>Малий бізнес і сервіси: ремонт, перевезення, салони</li><li>Експерти: психологи, тренери, консультанти</li><li><span class="nw">Інтернет-магазини</span> й локальні бренди</li><li>Компанії, яким потрібен корпоративний сайт</li><li>Запуск продукту чи акції — лендінг</li></ul>
         </div>
-        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-a.webp" srcset="/assets/origami/svc/svc-sites-a-480.webp 480w, /assets/origami/svc/svc-sites-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+        <figure class="sp-art sp-vec"><svg class="svc-svg" data-scene="sites" viewBox="82 57 640 480" width="800" height="600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="si-bg" cx="46%" cy="40%" r="75%"><stop offset="0" class="sv-bg-c"/><stop offset="1" class="sv-bg-e"/></radialGradient><filter id="si-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="si-hc"><path d="M204 170H596A4 4 0 0 1 600 174V314A4 4 0 0 1 596 318H204A4 4 0 0 1 200 314V174A4 4 0 0 1 204 170Z"/></clipPath></defs><rect width="800" height="600" fill="url(#si-bg)"/><g class="sv-shadow" filter="url(#si-soft)"><path d="M178 104H622A8 8 0 0 1 630 112V480A8 8 0 0 1 622 488H178A8 8 0 0 1 170 480V112A8 8 0 0 1 178 104Z" transform="translate(12 22)"/><path d="M476 432H598A6 6 0 0 1 604 438V466A6 6 0 0 1 598 472H476A6 6 0 0 1 470 466V438A6 6 0 0 1 476 432Z" transform="translate(6 12)"/></g><path d="M178 104H622A8 8 0 0 1 630 112V468A8 8 0 0 1 622 476H178A8 8 0 0 1 170 468V112A8 8 0 0 1 178 104Z" class="c-she" transform="translate(0 12)"/><path d="M178 104H622A8 8 0 0 1 630 112V468A8 8 0 0 1 622 476H178A8 8 0 0 1 170 468V112A8 8 0 0 1 178 104Z" class="c-sh"/><path d="M178 104H622A8 8 0 0 1 630 112V142A8 8 0 0 1 622 150H178A8 8 0 0 1 170 142V112A8 8 0 0 1 178 104Z" class="sv-g1"/><path d="M170 128L630 128L630 150L170 150Z" class="sv-g1"/><path d="M178 104H622A8 8 0 0 1 630 112V126H170V112A8 8 0 0 1 178 104Z" class="sv-g1-l"/><circle cx="196" cy="127" r="5" class="c-sh" opacity=".9"/><circle cx="214" cy="127" r="5" class="c-sh" opacity=".9"/><circle cx="232" cy="127" r="5" class="c-sh" opacity=".9"/><path d="M271 118H463A9 9 0 0 1 472 127V127A9 9 0 0 1 463 136H271A9 9 0 0 1 262 127V127A9 9 0 0 1 271 118Z" class="sv-g1-s" opacity=".55"/><path d="M170 150L630 150L630 154L170 154Z" class="sv-g1-s" opacity=".35"/><g id="si-hero"><path d="M204 174H596A4 4 0 0 1 600 178V318A4 4 0 0 1 596 322H204A4 4 0 0 1 200 318V178A4 4 0 0 1 204 174Z" class="c-she"/><path d="M204 170H596A4 4 0 0 1 600 174V314A4 4 0 0 1 596 318H204A4 4 0 0 1 200 314V174A4 4 0 0 1 204 170Z" class="c-shf"/><g clip-path="url(#si-hc)"><path d="M200 170L600 318M600 170L200 318" class="s-line"/><g id="si-sun"><circle cx="540" cy="214" r="24" class="sv-g2"/><path d="M516 214A24 24 0 0 1 564 214Z" class="sv-g2-l"/></g><g id="si-m3"><path d="M470 320L545 252L545 320Z" class="sv-g3-l"/><path d="M545 320L545 252L610 320Z" class="sv-g3"/></g><g id="si-m2"><path d="M330 320L448 222L448 320Z" class="sv-g2-l"/><path d="M448 320L448 222L566 320Z" class="sv-g2"/></g><g id="si-m1"><path d="M206 320L322 196L322 320Z" class="sv-g1-l"/><path d="M322 320L322 196L440 320Z" class="sv-g1"/></g></g></g><g id="si-c1"><path d="M204 343H318A4 4 0 0 1 322 347V421A4 4 0 0 1 318 425H204A4 4 0 0 1 200 421V347A4 4 0 0 1 204 343Z" class="c-she"/><path d="M204 338H318A4 4 0 0 1 322 342V416A4 4 0 0 1 318 420H204A4 4 0 0 1 200 416V342A4 4 0 0 1 204 338Z" class="c-shf"/><path d="M216 362H296M216 376H304M216 390H284M216 404H264" class="s-ink"/></g><g id="si-c2"><path d="M343 343H457A4 4 0 0 1 461 347V421A4 4 0 0 1 457 425H343A4 4 0 0 1 339 421V347A4 4 0 0 1 343 343Z" class="sv-g1-s"/><path d="M343 338H457A4 4 0 0 1 461 342V416A4 4 0 0 1 457 420H343A4 4 0 0 1 339 416V342A4 4 0 0 1 343 338Z" class="sv-g1"/><path d="M343 338H457A4 4 0 0 1 461 342V368H339V342A4 4 0 0 1 343 338Z" class="sv-g1-l"/><path d="M355 350H369A2 2 0 0 1 371 352V364A2 2 0 0 1 369 366H355A2 2 0 0 1 353 364V352A2 2 0 0 1 355 350Z" class="sv-g2-l"/><path d="M355 382H445A2 2 0 0 1 447 384V404A2 2 0 0 1 445 406H355A2 2 0 0 1 353 404V384A2 2 0 0 1 355 382Z" class="c-sh"/><path d="M363 391H431M363 398H413" class="s-ink"/></g><g id="si-c3"><path d="M482 343H596A4 4 0 0 1 600 347V421A4 4 0 0 1 596 425H482A4 4 0 0 1 478 421V347A4 4 0 0 1 482 343Z" class="sv-g1-s"/><path d="M482 338H596A4 4 0 0 1 600 342V416A4 4 0 0 1 596 420H482A4 4 0 0 1 478 416V342A4 4 0 0 1 482 338Z" class="sv-g1"/><path d="M482 338H596A4 4 0 0 1 600 342V368H478V342A4 4 0 0 1 482 338Z" class="sv-g1-l"/><path d="M494 374H584A2 2 0 0 1 586 376V396A2 2 0 0 1 584 398H494A2 2 0 0 1 492 396V376A2 2 0 0 1 494 374Z" class="c-sh"/><path d="M502 383H574M502 390H548" class="s-ink"/></g><path d="M476 437H598A6 6 0 0 1 604 443V467A6 6 0 0 1 598 473H476A6 6 0 0 1 470 467V443A6 6 0 0 1 476 437Z" class="sv-g1-s"/><g id="si-btn"><path d="M476 430H598A6 6 0 0 1 604 436V460A6 6 0 0 1 598 466H476A6 6 0 0 1 470 460V436A6 6 0 0 1 476 430Z" class="sv-g1"/><path d="M476 430H598A6 6 0 0 1 604 436V446H470V436A6 6 0 0 1 476 430Z" class="sv-g1-l"/><path d="M492 448H548" class="s-sh" stroke-width="4"/></g><g transform="translate(572 452)"><g id="si-cur"><path d="M4 7L4 43L13.5 34.5L20 49L27.5 45.8L21 32L33 32Z" class="sv-g1-s" opacity=".28"/><path d="M0 0L0 36L9.5 27.5L16 42L23.5 38.8L17 25L29 25Z" class="c-sh s-k" stroke-width="2.4"/></g></g></svg></figure>
       </section>
-      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+      <section class="sp-block sp-solo" aria-labelledby="sp-tasks">
         <div class="sp-panel">
           <h2 id="sp-tasks">Які задачі вирішує</h2>
           <ul class="sp-tasks"><li class="sp-task">Сайт, який відповідає на типові питання клієнтів</li><li class="sp-task">Адаптивна верстка для телефона й комп’ютера</li><li class="sp-task">Форма, яка збирає заявки в одному місці</li><li class="sp-task">Верстка за твоїм макетом у Figma</li><li class="sp-task">Дизайн сайту з нуля</li><li class="sp-task">Базове SEO: заголовки, <span class="nw">мета-теги</span> й карта сайту</li></ul>
           
         </div>
-        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-sites-b.webp" srcset="/assets/origami/svc/svc-sites-b-480.webp 480w, /assets/origami/svc/svc-sites-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
       </section>
       <section class="sp-block" aria-labelledby="sp-how">
         <h2 id="sp-how">Як працюємо</h2>
@@ -210,13 +209,12 @@
         <h2 id="sp-facts">Цікаві факти</h2>
         <ul class="sp-facts"><li class="sp-fact"><strong class="sp-fact-n">70,22%</strong><p>Приблизно 7 з 10 кошиків в <span class="nw">інтернет-магазинах</span> кидають до оплати — це середнє з 50 досліджень. Зрозуміле оформлення замовлення — те, що можна покращити на самому сайті.</p><a class="sp-fact-src" href="https://baymard.com/lists/cart-abandonment-rate" target="_blank" rel="noopener noreferrer">Джерело: Baymard Institute ↗</a></li><li class="sp-fact"><strong class="sp-fact-n">+53%</strong><p>Японський магазин Rakuten 24 після роботи над швидкістю й Core Web Vitals отримав на 53% більше виручки на одного відвідувача.</p><a class="sp-fact-src" href="https://web.dev/case-studies/rakuten" target="_blank" rel="noopener noreferrer">Джерело: web.dev (Google) ↗</a></li></ul>
       </section>
-      <section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">Проєкти</h2><p class="sp-proj-intro">Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано.</p><ul class="sp-proj-list sp-n4"><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>marybra.com.ua</span></div><img src="/assets/work/marybra.webp" srcset="/assets/work/marybra-480.webp 480w, /assets/work/marybra.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка магазину MaryBra: фільтри та картки товарів" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>MaryBra</h3><p><span class="nw">Інтернет-магазин</span> жіночої білизни: каталог із фільтрами та підбором за розміром, кошик і замовлення.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>MySQL</li></ul><p class="sp-credit">Проєкт команди burcob</p><a class="sp-open" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>beremo-vezemo.vercel.app</span></div><img src="/assets/work/beremo.webp" srcset="/assets/work/beremo-480.webp 480w, /assets/work/beremo.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Лендінг «Беремо й веземо»: фургон і кнопка замовлення" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Беремо й веземо</h3><p>Лендінг компанії вантажних перевезень у Зеленодольську: послуги та швидкий зв’язок із диспетчером.</p><ul class="sp-stack"><li>Next.js</li><li>React</li></ul><p class="sp-credit">Проєкт команди burcob</p><a class="sp-open" href="https://beremo-vezemo.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>Hexa Diamonds</span></div><img src="/assets/work/hexa.webp" srcset="/assets/work/hexa-480.webp 480w, /assets/work/hexa.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Лендінг гри Hexa Diamonds із персонажем-котом у джунглях" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Hexa Diamonds</h3><p>Лендінг мобільної <span class="nw">гри-головоломки</span> з гексагональним полем: опис, як грати й посилання на Google Play.</p><ul class="sp-stack"><li>Vite</li><li>GSAP</li><li>HTML/CSS/JS</li></ul><p class="sp-credit">Команда burcob у співпраці з ще одним розробником</p><a class="sp-open" href="https://tony-kobs.github.io/STPP-395/" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>personal-designer-portfolio.vercel.app</span></div><img src="/assets/work/portfolio.webp" srcset="/assets/work/portfolio-480.webp 480w, /assets/work/portfolio.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Сайт-портфоліо вебдизайнерки: великий заголовок «Make your business stand out»" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Tetiana Yashchyshyna — portfolio</h3><p>Двомовний (UA/EN) <span class="nw">сайт-портфоліо</span> незалежної вебдизайнерки Тетяни Ящишиної з формою запиту на проєкт.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li><span class="nw">next-intl</span></li><li>GSAP</li></ul><p class="sp-credit">Розробка — команда burcob, у співпраці з дизайнеркою</p><a class="sp-open" href="https://personal-designer-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li></ul></section>
+      <section class="sp-block sp-projects" data-projects-slot aria-labelledby="sp-projects"><h2 id="sp-projects">Проєкти</h2><p class="sp-proj-intro">Живі сайти, які зробила команда burcob. Там, де працювали разом з іншими, це вказано.</p><ul class="sp-proj-list sp-n4"><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>marybra.com.ua</span></div><img src="/assets/work/marybra.webp" srcset="/assets/work/marybra-480.webp 480w, /assets/work/marybra.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Головна сторінка магазину MaryBra: фільтри та картки товарів" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>MaryBra</h3><p><span class="nw">Інтернет-магазин</span> жіночої білизни: каталог із фільтрами та підбором за розміром, кошик і замовлення.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li>MySQL</li></ul><p class="sp-credit">Проєкт команди burcob</p><a class="sp-open" href="https://marybra.com.ua" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>beremo-vezemo.vercel.app</span></div><img src="/assets/work/beremo.webp" srcset="/assets/work/beremo-480.webp 480w, /assets/work/beremo.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Лендінг «Беремо й веземо»: фургон і кнопка замовлення" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Беремо й веземо</h3><p>Лендінг компанії вантажних перевезень у Зеленодольську: послуги та швидкий зв’язок із диспетчером.</p><ul class="sp-stack"><li>Next.js</li><li>React</li></ul><p class="sp-credit">Проєкт команди burcob</p><a class="sp-open" href="https://beremo-vezemo.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>Hexa Diamonds</span></div><img src="/assets/work/hexa.webp" srcset="/assets/work/hexa-480.webp 480w, /assets/work/hexa.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Лендінг гри Hexa Diamonds із персонажем-котом у джунглях" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Hexa Diamonds</h3><p>Лендінг мобільної <span class="nw">гри-головоломки</span> з гексагональним полем: опис, як грати й посилання на Google Play.</p><ul class="sp-stack"><li>Vite</li><li>GSAP</li><li>HTML/CSS/JS</li></ul><p class="sp-credit">Команда burcob у співпраці з ще одним розробником</p><a class="sp-open" href="https://tony-kobs.github.io/STPP-395/" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li><li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>personal-designer-portfolio.vercel.app</span></div><img src="/assets/work/portfolio.webp" srcset="/assets/work/portfolio-480.webp 480w, /assets/work/portfolio.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="Сайт-портфоліо вебдизайнерки: великий заголовок «Make your business stand out»" loading="lazy" decoding="async"></figure><div class="sp-proj-body"><h3>Тетяна Ящишина — портфоліо</h3><p>Двомовний (UA/EN) <span class="nw">сайт-портфоліо</span> незалежної вебдизайнерки Тетяни Ящишиної з формою запиту на проєкт.</p><ul class="sp-stack"><li>Next.js</li><li>TypeScript</li><li><span class="nw">next-intl</span></li><li>GSAP</li></ul><p class="sp-credit">Розробка — команда burcob, у співпраці з дизайнеркою</p><a class="sp-open" href="https://personal-designer-portfolio.vercel.app" target="_blank" rel="noopener noreferrer">Відкрити сайт ↗</a></div></li></ul></section>
       <section class="sp-block sp-cta" aria-labelledby="sp-cta">
         <h2 id="sp-cta">Не знаєш, з чого почати? Розкажи про задачу — запропонуємо рішення</h2>
         <p>Опиши задачу у формі чи брифі або напиши в Telegram. Підкажемо, що дасть твоєму бізнесу найбільше, і підготуємо пропозицію з етапами та бюджетом.</p>
         <div class="svc-page-cta">
           <a class="btn btn-primary" href="/#zayavka">Залишити заявку</a>
-          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
         </div>
       </section>
@@ -229,7 +227,7 @@
 <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <img class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt="" width="640" height="640">
         <span class="wordmark">
           <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="burcob" width="71" height="30">
           <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="burcob" width="71" height="30">
@@ -238,7 +236,7 @@
       <span>Сайти, автоматизація, адмінки й інтеграції. Не є публічною офертою.</span>
       <span>© 2026 burcob</span>
       <div class="footer-tools" role="group" aria-label="Налаштування сторінки">
-        <nav class="lang-switch footer-lang" aria-label="Мова">
+        <nav class="lang-switch footer-lang" aria-label="Мова (підвал)">
               <a href="/" hreflang="uk" lang="uk" data-lang="uk" aria-current="page">UA</a>
               <a href="/en/services/sites/" hreflang="en" lang="en" data-lang="en">EN</a>
             </nav>
@@ -252,7 +250,7 @@
     </div>
   </footer>
 
-  <script src="/js/main.js?v=178" defer></script>
-  <script type="module" src="/js/svc-scenes.js?v=178"></script>
+  <script src="/js/main.js?v=180" defer></script>
+  <script type="module" src="/js/svc-scenes.js?v=180"></script>
 </body>
 </html>

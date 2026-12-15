@@ -73,13 +73,13 @@ export const cartIcon = '<svg class="cart" viewBox="0 0 16 16" aria-hidden="true
 
 export const REAL = {
   nav: '<div class="svcs-in real svcs-real-nav"><span class="svcs-logo">' + flowerLogo + '<b>пелюстка</b></span><span class="svcs-links"><span>букети</span><span>весілля</span><span>доставка</span></span><span class="svcs-pill">' + cartIcon + "кошик</span></div>",
-  text: '<div class="svcs-in real svcs-hero"><span class="svcs-badge b-rose">сезонні букети</span><h3 class="svcs-h1">Букети, від яких <em>усміхаються</em></h3><p class="svcs-p">Збери букет онлайн — ми привеземо.</p><div class="svcs-act"><span class="svcs-cta">Замовити букет</span>' + stars + "</div></div>",
+  text: '<div class="svcs-in real svcs-hero"><span class="svcs-badge b-rose">сезонні букети</span><div class="svcs-h1">Букети, від яких <em>усміхаються</em></div><p class="svcs-p">Збери букет онлайн — ми привеземо.</p><div class="svcs-act"><span class="svcs-cta">Замовити букет</span>' + stars + "</div></div>",
   card: (n) => {
     const d = { c1: ["півонії", "хіт", "b-rose"], c2: ["тюльпани", "новинка", "b-sage"], c3: ["польові квіти", "сезон", "b-butter"] }[n];
     return '<div class="svcs-in real svcs-card"><div class="pic">' + cardArt(n, "svcs-pa") + '<span class="svcs-badge ' + d[2] + '">' + d[1] + '</span></div><div class="meta"><span class="tt">' + d[0] + "</span>" + plus + "</div>" + stars + "</div>";
   },
 };
-export const phoneHTML = '<div class="svcs-ps"><div class="svcs-pnav"><span class="svcs-logo">' + flowerLogo + '<b>пелюстка</b></span><i class="svcs-burg"></i></div><div class="svcs-pimg">' + heroArt("svcs-pa") + '<span class="svcs-badge b-rose">сезонні букети</span></div><h3 class="svcs-h1">Букети, від яких <em>усміхаються</em></h3><span class="svcs-cta">Замовити букет</span><div class="svcs-pc"><span class="th">' + cardArt("c1", "svcs-pa") + "</span>півонії" + plus + '</div><div class="svcs-pc"><span class="th">' + cardArt("c2", "svcs-pa") + "</span>тюльпани" + plus + "</div></div>";
+export const phoneHTML = '<div class="svcs-ps"><div class="svcs-pnav"><span class="svcs-logo">' + flowerLogo + '<b>пелюстка</b></span><i class="svcs-burg"></i></div><div class="svcs-pimg">' + heroArt("svcs-pa") + '<span class="svcs-badge b-rose">сезонні букети</span></div><div class="svcs-h1">Букети, від яких <em>усміхаються</em></div><span class="svcs-cta">Замовити букет</span><div class="svcs-pc"><span class="th">' + cardArt("c1", "svcs-pa") + "</span>півонії" + plus + '</div><div class="svcs-pc"><span class="th">' + cardArt("c2", "svcs-pa") + "</span>тюльпани" + plus + "</div></div>";
 
 /* burcob · жива сцена «Сайти та верстка» (HTML + CSS + GSAP).
    mountSvcScene(host, { gsap }) → { tl, frames, destroy }. Усе — DOM/SVG, без растрів і відео. */

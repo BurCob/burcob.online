@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import json
+import html as html_lib
 import re
 import sys
 
@@ -177,7 +178,7 @@ need('data-anim-toggle' in index and 'data-anim-toggle' in english, "немає 
 need(">Кейс<" not in index and ">Case<" not in english, "пункт навігації Кейс лишився")
 need("GoIT" not in index and "GoIT" not in english, "згадка GoIT лишилась після видалення команди")
 need("burcob — орігамі-птах кобчик" in index, "немає alt героя")
-need('src="/assets/logo.webp" alt=""' in index and 'src="/assets/logo.webp" alt=""' in english, "логотип у шапці має бути декоративним")
+need('class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt=""' in index and 'class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt=""' in english, "логотип у шапці має бути декоративним і малого розміру (v179: 72/144 px замість 640)")
 
 need(f"Sitemap: {ORIGIN}/sitemap.xml" in robots, "robots.txt без sitemap www")
 need("Disallow" not in robots, "robots.txt щось забороняє")
@@ -213,7 +214,7 @@ vercel = json.loads(vercel_text) if vercel_text else {}
 need(vercel.get("cleanUrls") is True, "vercel.json без cleanUrls")
 need(vercel.get("trailingSlash") is True, "vercel.json без trailingSlash")
 manifest = json.loads(manifest_text) if manifest_text else {}
-need(manifest.get("name") == "BurCob" and manifest.get("icons"), "manifest порожній")
+need(manifest.get("name") == "burcob" and manifest.get("icons"), "manifest порожній")
 
 for path in ("assets/og-uk.jpg", "assets/og-en.jpg"):
     size = jpeg_size(path) if (ROOT / path).is_file() else None
@@ -247,6 +248,24 @@ for asset in (
     ".nojekyll",
 ):
     need((ROOT / asset).is_file(), f"немає {asset}")
+
+# v179: сторінки послуг — рівно один h1 з повною назвою послуги (регресія v176: h1 обрізався на <span class="nw">)
+import ast
+_build = (ROOT / "tools/service-pages/build.py").read_text(encoding="utf-8")
+_titles = ast.literal_eval(re.search(r"^TITLES = (\{.*?\}\})$", _build, re.M | re.S).group(1))
+for _lang, _prefix in (("uk", ""), ("en", "en/")):
+    for _slug, _title in _titles[_lang].items():
+        _path = f"{_prefix}services/{_slug}/index.html"
+        _page = read(_path)
+        _h1s = re.findall(r"<h1[^>]*>(.*?)</h1>", _page, re.S)
+        need(len(_h1s) == 1, f"{_path}: має бути рівно один h1")
+        _text = html_lib.unescape(re.sub(r"<[^>]+>", "", _h1s[0] if _h1s else "")).strip()
+        need(_text == _title, f"{_path}: h1 «{_text}» замість «{_title}»")
+
+# v179: CSP у vercel.json містить sha256 усіх інлайн-скриптів (інакше браузер їх заблокує)
+import subprocess as _sp
+_csp = _sp.run([sys.executable, str(ROOT / "tools" / "csp.py"), "--check"], capture_output=True, text=True)
+need(_csp.returncode == 0, "CSP у vercel.json не відповідає інлайн-скриптам: python3 tools/csp.py")
 
 if errors:
     print("Помилки перевірки:")

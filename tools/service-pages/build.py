@@ -9,10 +9,6 @@ ORDER = ["sites", "automation", "admin", "integrations", "erp", "saas"]
 TITLES = {"uk": {"sites": "Сайти та верстка", "automation": "Автоматизація процесів", "admin": "Адмін-панелі", "integrations": "Інтеграції", "erp": "ERP та внутрішній облік", "saas": "SaaS і веб-сервіси"},
           "en": {"sites": "Sites and front-end", "automation": "Process automation", "admin": "Admin panels", "integrations": "Integrations", "erp": "ERP and internal accounting", "saas": "SaaS and web services"}}
 e = html.escape
-def pic(src, cls, sizes, alt="", lazy=True):
-    base = src[:-5]
-    return (f'<img class="{cls}" src="{src}" srcset="{base}-480.webp 480w, {src} 1200w" sizes="{sizes}" width="1200" height="900" alt="{e(alt)}" decoding="async"' + (' loading="lazy"' if lazy else '') + '>')
-
 def int_html(lang):
     """Групи інтеграцій (той самий список і розмітка — у блоці послуг на головній)."""
     t = INT_L[lang]
@@ -26,7 +22,7 @@ def card(slug, lang, k):
     base = f"/assets/work/{p['img']}"
     return (f'<li class="sp-proj"><figure class="sp-shot"><div class="sp-bar" aria-hidden="true"><i></i><i></i><i></i><span>{e(p["host"])}</span></div>'
             f'<img src="{base}.webp" srcset="{base}-480.webp 480w, {base}.webp 1200w" sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 400px" width="1200" height="750" alt="{e(p[lang]["alt"])}" loading="lazy" decoding="async"></figure>'
-            f'<div class="sp-proj-body"><h3>{e(p["name"])}</h3><p>{e(desc)}</p><ul class="sp-stack">{tags}</ul>'
+            f'<div class="sp-proj-body"><h3>{e(p[lang].get("name", p["name"]))}</h3><p>{e(desc)}</p><ul class="sp-stack">{tags}</ul>'
             f'<p class="sp-credit">{e(p[lang]["credit"])}</p>'
             f'<a class="sp-open" href="{e(p["url"])}" target="_blank" rel="noopener noreferrer">{t["open"]} ↗</a></div></li>')
 def proj_html(slug, lang):
@@ -62,8 +58,9 @@ def nowrap_compounds(main):
 def main_html(slug, lang, old):
     c = S[slug][lang]; t = L[lang]; pre = "/en" if lang == "en" else ""
     # тексти з поточної сторінки (v176: першої статичної картинки над текстом більше немає)
-    title = re.search(r'svc-page-title">([^<]*)', old).group(1)
-    tags = re.search(r'svc-tags">([^<]*)', old).group(1)
+    # v179: заголовок — з TITLES (раніше regex [^<]* зі старого HTML обрізав h1 на <span class="nw">)
+    title = e(TITLES[lang][slug])
+    tags = re.sub(r"<[^>]+>", "", re.search(r'svc-tags">(.*?)</p>', old, re.S).group(1))
     req = f"{pre}/#zayavka"
     tasks = "".join(f'<li class="sp-task">{e(x)}</li>' for x in c["tasks"])
     who = "".join(f"<li>{e(w)}</li>" for w in c["who"])
@@ -73,11 +70,15 @@ def main_html(slug, lang, old):
     note = f'<p class="sp-note">{e(c["note"])}</p>' if c["note"] else ""
     groups = f'\n          <h3 class="sp-sub">{INT_L[lang]["title"]}</h3>\n          {int_html(lang)}' if c.get("groups") else ""
     others = "".join(f'<li><a href="{pre}/services/{s}/">{e(TITLES[lang][s])} →</a></li>' for s in ORDER if s != slug)
-    a, b = f"/assets/origami/svc/svc-{slug}-a.webp", f"/assets/origami/svc/svc-{slug}-b.webp"
+    # v179: замість коричневих растрів svc-*-a/b.webp — векторна ілюстрація послуги з головної (бірюза).
+    # UK: жива сцена інша, тож вектор стоїть біля «Для чого»; EN: вектор уже показаний вище — повторно не ставимо.
+    # Блок «Які задачі вирішую» — без картинки (одна колонка), щоб не дублювати зображення.
+    art = f'<figure class="sp-art sp-vec">{vector_svg(slug)}</figure>' if lang == "uk" else ""
+    why_cls = "sp-block sp-split" if art else "sp-block sp-solo"
     projects_html = proj_html(slug, lang)
-    # жива сцена «як це робиться» (лише UK; css/js підключені в <head>/<body> сторінки)
+    # жива сцена «як це робиться» (лише UK; декоративна — aria-hidden, v179; css/js підключені в <head>/<body> сторінки)
     # EN (без живої сцени): після тексту — та сама векторна ілюстрація послуги, що й на головній (статична)
-    scene = (f'\n      <section class="sp-scene" aria-label="Як це робиться"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
+    scene = (f'\n      <section class="sp-scene" aria-hidden="true"><div class="sp-scene-box" data-svc-scene="{slug}"></div></section>' if lang == "uk"
              else f'\n      <section class="sp-scene sp-scene-static"><figure class="sp-vec">{vector_svg(slug)}</figure></section>')
     return f'''<main id="zmist" class="svc-page sp">
     <div class="wrap">
@@ -93,22 +94,21 @@ def main_html(slug, lang, old):
           </div>
         </div>
       </section>{scene}
-      <section class="sp-block sp-split" aria-labelledby="sp-why">
+      <section class="{why_cls}" aria-labelledby="sp-why">
         <div class="sp-panel">
           <h2 id="sp-why">{t["why"]}</h2>
           {why}{groups}
           <h3 class="sp-sub">{t["who"]}</h3>
           <ul class="sp-chips">{who}</ul>
         </div>
-        <figure class="sp-art">{pic(a, "sp-img", "(max-width: 760px) 92vw, 40vw")}</figure>
+        {art}
       </section>
-      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+      <section class="sp-block sp-solo" aria-labelledby="sp-tasks">
         <div class="sp-panel">
           <h2 id="sp-tasks">{t["tasks"]}</h2>
           <ul class="sp-tasks">{tasks}</ul>
           {note}
         </div>
-        <figure class="sp-art">{pic(b, "sp-img", "(max-width: 760px) 92vw, 40vw")}</figure>
       </section>
       <section class="sp-block" aria-labelledby="sp-how">
         <h2 id="sp-how">{t["how"]}</h2>
@@ -124,7 +124,6 @@ def main_html(slug, lang, old):
         <p>{t["cta_p"]}</p>
         <div class="svc-page-cta">
           <a class="btn btn-primary" href="{req}">{t["req"]}</a>
-          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
         </div>
       </section>
@@ -140,7 +139,7 @@ for lang in ("uk", "en"):
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: nowrap_compounds(main_html(slug, lang, old)), old, count=1, flags=re.S)
         if 'css/service-page.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=160">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=180">', new, count=1)
         # meta description, og:description і twitter:description — з того самого lead
         for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
             new = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)

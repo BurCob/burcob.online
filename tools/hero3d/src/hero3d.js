@@ -343,7 +343,7 @@ async function boot() {
 
   // модель вантажимо вже після першого кадру сторінки
   await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=168", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
+  const bird = await loadKestrel("/assets/k3d/kestrel.glb?v=180", { sheen: window.innerWidth >= 700 && !/[?&]fx=0/.test(location.search) });
   if (docEl.classList.contains("k3d-off")) {
     canvas.remove();
     renderer.dispose();
@@ -431,6 +431,7 @@ cord.frustumCulled = false;
     const S = Math.min(fs, 360), k = fs / S;
     const c = document.createElement("canvas");
     c.width = Math.ceil(S * 1.2); c.height = Math.ceil(S * 1.5);
+    if (!(c.width > 0 && c.height > 0)) return null; // v179: шрифт ще 0px (сторінка прихована/не розкладена) — getImageData впав би
     const g = c.getContext("2d", { willReadFrequently: true });
     g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
     g.fillStyle = "#000";
@@ -644,6 +645,7 @@ cord.frustumCulled = false;
     const S = Math.min(fs, 360), k = fs / S;
     const c = document.createElement("canvas");
     c.width = Math.ceil(S * 1.4); c.height = Math.ceil(S * 1.5);
+    if (!(c.width > 0 && c.height > 0)) return null; // v179: шрифт ще 0px (сторінка прихована/не розкладена) — getImageData впав би
     const g = c.getContext("2d", { willReadFrequently: true });
     g.font = `${cs.fontWeight} ${S}px ${cs.fontFamily}`;
     g.fillStyle = "#000";
@@ -746,7 +748,12 @@ cord.frustumCulled = false;
     const wmFsNow = parseFloat(getComputedStyle(hero.querySelector(".k3d-bigtype")).fontSize) || 0;
     // v15.2: на мобільному птах теж пропорційний напису (≈1.45 висоти шрифту), а не 66% висоти екрана
     const kWm = wmFsNow > 0 ? (wmFsNow * (mobile ? 1.45 : H <= 860 && W >= 981 ? 0.72 : 0.9)) / REST.h : Infinity; // v16.1: на низьких десктопах птах трохи менший — під списком лишається місце
-    const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm, mobile ? Infinity : (W * 0.5) / REST.w);
+    // v179: невисокі телефони (375×667, 360×740…) — маківка не заходить на список «Було/Стане»;
+    // резерв під найдовший список дає scenes.js (data-list-floor, px від верху hero). На звичайних екранах не спрацьовує.
+    const lf = mobile ? parseFloat(hero.dataset.listFloor) : NaN;
+    const kOther = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm);
+    const kList = lf > 0 ? Math.max(kOther * 0.8, (perchVp - (hr.top + lf) - 10) / upU) : Infinity;
+    const k = Math.min(kTop, kBot, kRight, kLeft, kMax, kText, kWm, kList, mobile ? Infinity : (W * 0.5) / REST.w);
     M.kinfo = { kTop, kBot, kRight, kLeft, kMax, k };
     const restPx = k * REST.h;
     birdScale = restPx / (REST.h * unitPx());
@@ -1876,6 +1883,8 @@ cord.frustumCulled = false;
     lastRW = w;
     measure();
   }, { passive: true });
+  // v179: scenes.js переклав список — оновлюємо масштаб птаха (лише мобільний, лише якщо резерв змінився)
+  document.addEventListener("burcob:list-floor", () => { if (mobile) measure(); });
   ScrollTrigger.config({ ignoreMobileResize: true });
   ScrollTrigger.addEventListener("refresh", () => { measure(); });
   document.addEventListener("burcob:theme", () => { dirty = true; });

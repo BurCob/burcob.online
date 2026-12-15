@@ -32,11 +32,11 @@
   <link rel="icon" type="image/png" href="/assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="/assets/logo.webp" as="image" type="image/webp">
+  <link rel="preload" href="/assets/logo-72.webp" imagesrcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" as="image" type="image/webp">
   <link rel="preload" href="/assets/burcob-wordmark.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/styles.css?v=178">
-  <link rel="stylesheet" href="/css/service-page.css?v=178">
+  <link rel="stylesheet" href="/css/styles.css?v=180">
+  <link rel="stylesheet" href="/css/service-page.css?v=180">
   <script>
     (function () {
       document.documentElement.classList.add("js");
@@ -58,13 +58,13 @@
         if (anim === "off" || (anim !== "on" && reduce)) root.classList.add("anim-off");
         else if ("WebGLRenderingContext" in window && !weak) root.classList.add("k3d-live");
       } catch (error) {}
-      // v14.6: попередньо завантажуємо фонове фото міста активної теми
+      // v14.6: попередньо завантажуємо фонове фото міста активної теми (v179: на сторінках послуг .bg-far — лише 800/1920)
       try {
         var dk = document.documentElement.getAttribute("data-theme") === "dark";
         var small = window.innerWidth < 760;
         var pl = document.createElement("link");
         pl.rel = "preload"; pl.as = "image"; pl.type = "image/webp"; pl.setAttribute("fetchpriority", "high");
-        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : window.innerWidth <= 1280 ? "1280" : window.innerWidth <= 1920 ? "1920" : "2560") + ".webp";
+        pl.href = "/assets/k3d/city-" + (dk ? "dark" : "light") + "-" + (window.innerWidth < 761 ? "800" : "1920") + ".webp";
         document.head.appendChild(pl);
       } catch (error) {}
     })();
@@ -116,7 +116,7 @@
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="/en/">
-        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <img class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt="" width="640" height="640">
         <span class="brand-name">
           <span class="wordmark">
             <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="burcob" width="85" height="36">
@@ -158,22 +158,21 @@
         </div>
       </section>
       <section class="sp-scene sp-scene-static"><figure class="sp-vec"><svg class="svc-svg" data-scene="erp" viewBox="150 88 600 450" width="800" height="600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="er-bg" cx="46%" cy="40%" r="75%"><stop offset="0" class="sv-bg-c"/><stop offset="1" class="sv-bg-e"/></radialGradient><filter id="er-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter></defs><rect width="800" height="600" fill="url(#er-bg)"/><g class="sv-shadow" filter="url(#er-soft)"><path d="M262 150L536 114L536 436L482 472L262 472Z" transform="translate(14 24)"/></g><path d="M262 150L482 150L536 114L316 114Z" class="sv-g1-l"/><path d="M482 150L536 114L536 436L482 472Z" class="sv-g1-s"/><path d="M278 168L466 168L466 254L278 254Z" class="c-ks"/><path d="M278 168L466 168L456 178L288 178Z" class="c-k"/><path d="M278 268L466 268L466 354L278 354Z" class="c-ks"/><path d="M278 268L466 268L456 278L288 278Z" class="c-k"/><path d="M278 368L466 368L466 454L278 454Z" class="c-ks"/><path d="M278 368L466 368L456 378L288 378Z" class="c-k"/><path d="M262 150L482 150L482 472L262 472ZM278 168L466 168L466 254L278 254ZM278 268L466 268L466 354L278 354ZM278 368L466 368L466 454L278 454Z" class="sv-g1" fill-rule="evenodd"/><path d="M262 462L482 462L482 472L262 472Z" class="sv-g1-s" opacity=".6"/><clipPath id="er-fc"><path d="M262 150L482 150L482 472L262 472Z"/></clipPath><g id="er-d3" data-op="278 368 188 86"><path data-shadow d="M0 0" class="sv-ds" opacity="0" clip-path="url(#er-fc)"/><path data-side d="M0 0" class="c-she"/><path data-top d="M0 0" class="c-shf"/><path data-paper d="M0 0" class="s-line" stroke-width="2"/><g data-front><path d="M278 368L466 368L466 454L278 454Z" class="c-shf"/><path d="M278 368L466 368L466 374L278 374Z" class="c-she" opacity=".5"/><path d="M350 405H394A4 4 0 0 1 398 409V413A4 4 0 0 1 394 417H350A4 4 0 0 1 346 413V409A4 4 0 0 1 350 405Z" class="c-she" transform="translate(0 4)"/><path d="M350 405H394A4 4 0 0 1 398 409V413A4 4 0 0 1 394 417H350A4 4 0 0 1 346 413V409A4 4 0 0 1 350 405Z" class="sv-g1"/></g></g><g id="er-d2" data-op="278 268 188 86"><path data-shadow d="M0 0" class="sv-ds" opacity="0" clip-path="url(#er-fc)"/><path data-side d="M0 0" class="sv-g2-s"/><path data-top d="M0 0" class="c-shf"/><path data-paper d="M0 0" class="s-line" stroke-width="2"/><g data-front><path d="M278 268L466 268L466 354L278 354Z" class="sv-g2"/><path d="M278 268L466 268L466 274L278 274Z" class="sv-g2-s" opacity=".5"/><path d="M350 305H394A4 4 0 0 1 398 309V313A4 4 0 0 1 394 317H350A4 4 0 0 1 346 313V309A4 4 0 0 1 350 305Z" class="sv-g2-s" transform="translate(0 4)"/><path d="M350 305H394A4 4 0 0 1 398 309V313A4 4 0 0 1 394 317H350A4 4 0 0 1 346 313V309A4 4 0 0 1 350 305Z" class="c-sh"/></g></g><g id="er-d1" data-op="278 168 188 86"><path data-shadow d="M0 0" class="sv-ds" opacity="0" clip-path="url(#er-fc)"/><path data-side d="M0 0" class="sv-g3-s"/><path data-top d="M0 0" class="c-shf"/><path data-paper d="M0 0" class="s-line" stroke-width="2"/><g data-front><path d="M278 168L466 168L466 254L278 254Z" class="sv-g3"/><path d="M278 168L466 168L466 174L278 174Z" class="sv-g3-s" opacity=".5"/><path d="M350 205H394A4 4 0 0 1 398 209V213A4 4 0 0 1 394 217H350A4 4 0 0 1 346 213V209A4 4 0 0 1 350 205Z" class="sv-g3-s" transform="translate(0 4)"/><path d="M350 205H394A4 4 0 0 1 398 209V213A4 4 0 0 1 394 217H350A4 4 0 0 1 346 213V209A4 4 0 0 1 350 205Z" class="c-sh"/></g></g><g transform="translate(474 292) rotate(-6)"><g id="er-doc"><path d="M3 0H153A3 3 0 0 1 156 3V203A3 3 0 0 1 153 206H3A3 3 0 0 1 0 203V3A3 3 0 0 1 3 0Z" class="sv-g1-s" opacity=".25" transform="translate(9 12)"/><path d="M3 0H153A3 3 0 0 1 156 3V203A3 3 0 0 1 153 206H3A3 3 0 0 1 0 203V3A3 3 0 0 1 3 0Z" class="c-she" transform="translate(5 5)"/><path d="M3 0H153A3 3 0 0 1 156 3V203A3 3 0 0 1 153 206H3A3 3 0 0 1 0 203V3A3 3 0 0 1 3 0Z" class="c-sh"/><path d="M22 24V176M22 176H90" class="s-k" stroke-width="2.4"/><path d="M28 34H68" class="s-ink"/><path d="M28 52H81" class="s-ink"/><path d="M28 70H72" class="s-ink"/><path d="M28 88H85" class="s-ink"/><path d="M28 106H76" class="s-ink"/><path d="M28 124H89" class="s-ink"/><path d="M28 142H80" class="s-ink"/><path d="M28 160H71" class="s-ink"/><path id="er-line" d="M28 160L44 138L58 146L72 112L86 120" class="s-t1" stroke-width="3.2" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1"/><circle cx="118" cy="52" r="24" class="sv-g1-s"/><circle cx="118" cy="48" r="24" class="c-shf"/><circle id="er-p1" cx="118" cy="48" r="12.0" class="s-t1" stroke-width="24" stroke-linecap="butt" pathLength="1" stroke-dasharray="0.544 1" data-da="0.544 1" stroke-dashoffset="0.000" transform="rotate(-90 118 48)"/><circle id="er-p2" cx="118" cy="48" r="12.0" class="s-t2" stroke-width="24" stroke-linecap="butt" pathLength="1" stroke-dasharray="0.264 1" data-da="0.264 1" stroke-dashoffset="-0.550" transform="rotate(-90 118 48)"/><circle id="er-p3" cx="118" cy="48" r="12.0" class="s-t3" stroke-width="24" stroke-linecap="butt" pathLength="1" stroke-dasharray="0.174 1" data-da="0.174 1" stroke-dashoffset="-0.820" transform="rotate(-90 118 48)"/><path d="M98 182H144A2 2 0 0 1 146 184V186A2 2 0 0 1 144 188H98A2 2 0 0 1 96 186V184A2 2 0 0 1 98 182Z" class="c-k"/><path id="er-bar1" d="M100 148L111 148L111 182L100 182Z" class="sv-g1"/><path id="er-bar2" d="M114 130L125 130L125 182L114 182Z" class="sv-g3"/><path id="er-bar3" d="M128 112L139 112L139 182L128 182Z" class="sv-g2"/></g></g></svg></figure></section>
-      <section class="sp-block sp-split" aria-labelledby="sp-why">
+      <section class="sp-block sp-solo" aria-labelledby="sp-why">
         <div class="sp-panel">
           <h2 id="sp-why">What it is for</h2>
           <p>When accounting lives in a dozen spreadsheets and notebooks, it is hard to see what is in stock, who did what and how much you earned.</p><p>We build an internal system around your process: stock tracking, team roles, reports and a link to your site or a spreadsheet. Only what your business needs, nothing extra.</p>
           <h3 class="sp-sub">Who it suits</h3>
           <ul class="sp-chips"><li>Manufacturers and workshops</li><li>Warehouses and distribution</li><li>Shops with several sales channels</li><li>Service companies with field crews</li><li>Businesses that have outgrown spreadsheets</li></ul>
         </div>
-        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-erp-a.webp" srcset="/assets/origami/svc/svc-erp-a-480.webp 480w, /assets/origami/svc/svc-erp-a.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
+        
       </section>
-      <section class="sp-block sp-split is-flip" aria-labelledby="sp-tasks">
+      <section class="sp-block sp-solo" aria-labelledby="sp-tasks">
         <div class="sp-panel">
           <h2 id="sp-tasks">What it solves</h2>
           <ul class="sp-tasks"><li class="sp-task">Stock and goods movement tracking</li><li class="sp-task">One database instead of scattered spreadsheets</li><li class="sp-task">Roles and access rights for the team</li><li class="sp-task">Owner’s reports at a click</li><li class="sp-task">Data exchange between the site and the records</li><li class="sp-task">A system built around your process</li></ul>
           
         </div>
-        <figure class="sp-art"><img class="sp-img" src="/assets/origami/svc/svc-erp-b.webp" srcset="/assets/origami/svc/svc-erp-b-480.webp 480w, /assets/origami/svc/svc-erp-b.webp 1200w" sizes="(max-width: 760px) 92vw, 40vw" width="1200" height="900" alt="" decoding="async" loading="lazy"></figure>
       </section>
       <section class="sp-block" aria-labelledby="sp-how">
         <h2 id="sp-how">How we work</h2>
@@ -190,7 +189,6 @@
         <p>Describe your task in the form or the brief, or message us on Telegram. We’ll suggest what will help your business most and prepare a proposal with stages and a budget.</p>
         <div class="svc-page-cta">
           <a class="btn btn-primary" href="/en/#zayavka">Send a request</a>
-          <a class="btn btn-ghost" href="https://t.me/tony_kobs" target="_blank" rel="noopener noreferrer">Telegram</a>
           <a class="btn btn-ghost" href="mailto:admin@burcob.online">admin@burcob.online</a>
         </div>
       </section>
@@ -203,7 +201,7 @@
 <footer class="site-footer">
     <div class="wrap footer-inner">
       <a class="brand" href="/en/">
-        <img class="brand-mark" src="/assets/logo.webp" alt="" width="640" height="640">
+        <img class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt="" width="640" height="640">
         <span class="wordmark">
           <img class="wordmark-light" src="/assets/burcob-wordmark.svg" alt="burcob" width="71" height="30">
           <img class="wordmark-dark" src="/assets/burcob-wordmark-dark.svg" alt="burcob" width="71" height="30">
@@ -212,7 +210,7 @@
       <span>Websites, automation, admin panels and integrations. Not a public offer.</span>
       <span>© 2026 burcob</span>
       <div class="footer-tools" role="group" aria-label="Page settings">
-        <nav class="lang-switch footer-lang" aria-label="Language">
+        <nav class="lang-switch footer-lang" aria-label="Language (footer)">
               <a href="/services/erp/" hreflang="uk" lang="uk" data-lang="uk">UA</a>
               <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
             </nav>
@@ -226,6 +224,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js?v=178" defer></script>
+  <script src="/js/main.js?v=180" defer></script>
 </body>
 </html>
