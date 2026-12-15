@@ -178,7 +178,7 @@ need('data-anim-toggle' in index and 'data-anim-toggle' in english, "немає 
 need(">Кейс<" not in index and ">Case<" not in english, "пункт навігації Кейс лишився")
 need("GoIT" not in index and "GoIT" not in english, "згадка GoIT лишилась після видалення команди")
 need("burcob — орігамі-птах кобчик" in index, "немає alt героя")
-need('src="/assets/logo.webp" alt=""' in index and 'src="/assets/logo.webp" alt=""' in english, "логотип у шапці має бути декоративним")
+need('class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt=""' in index and 'class="brand-mark" src="/assets/logo-72.webp" srcset="/assets/logo-72.webp 1x, /assets/logo-144.webp 2x" alt=""' in english, "логотип у шапці має бути декоративним і малого розміру (v179: 72/144 px замість 640)")
 
 need(f"Sitemap: {ORIGIN}/sitemap.xml" in robots, "robots.txt без sitemap www")
 need("Disallow" not in robots, "robots.txt щось забороняє")

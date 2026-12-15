@@ -408,15 +408,25 @@
     }
     var lose = gl.getExtension && gl.getExtension("WEBGL_lose_context");
     if (lose) lose.loseContext();
-    // v15.3: на мобільному холодне завантаження 3D (≈1 МБ) часто довше за 9 с — чекаємо довше
-    var failsafe = window.setTimeout(giveUp, window.innerWidth < 700 || (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 22000 : 12000);
-    document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
-    document.addEventListener("burcob:k3d-error", giveUp, { once: true });
-    var script = document.createElement("script");
-    script.type = "module";
-    script.src = "/js/hero3d.js?v=178";
-    script.onerror = giveUp;
-    document.head.appendChild(script);
+    // v179: 3D-модуль (≈0,9 МБ JS + GLB) вантажимо після події load і першого вільного кадру —
+    // перший екран (текст, «burcob», фон) малюється без очікування на розбір three.js
+    function start() {
+      // v15.3: на мобільному холодне завантаження 3D (≈1 МБ) часто довше за 9 с — чекаємо довше
+      var failsafe = window.setTimeout(giveUp, window.innerWidth < 700 || (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 22000 : 12000);
+      document.addEventListener("burcob:k3d-ready", function () { window.clearTimeout(failsafe); }, { once: true });
+      document.addEventListener("burcob:k3d-error", giveUp, { once: true });
+      var script = document.createElement("script");
+      script.type = "module";
+      script.src = "/js/hero3d.js?v=177";
+      script.onerror = giveUp;
+      document.head.appendChild(script);
+    }
+    function idle() {
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 1200 });
+      else window.setTimeout(start, 120);
+    }
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
 
     function giveUp() {
       if (root.classList.contains("k3d-ready")) return;
