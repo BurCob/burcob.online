@@ -17,4 +17,100 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://www.burcob.online/services/sites/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/sites/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/sites/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/sites/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/sites/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/sites/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/sites/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/sites/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/services/automation/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/automation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/automation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/automation/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/automation/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/automation/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/automation/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/automation/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/services/admin/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/admin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/admin/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/admin/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/admin/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/admin/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/admin/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/admin/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/services/integrations/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/integrations/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/integrations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/integrations/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/integrations/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/integrations/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/integrations/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/integrations/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/services/erp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/erp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/erp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/erp/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/erp/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/erp/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/erp/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/erp/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/services/saas/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/saas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/saas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/saas/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.burcob.online/en/services/saas/</loc>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://www.burcob.online/services/saas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.burcob.online/en/services/saas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.burcob.online/services/saas/"/>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

@@ -194,6 +194,19 @@ need("GOOGLE_SCRIPT_URL" in config, "немає GOOGLE_SCRIPT_URL")
 need("function doPost" in script and "appendRow" in script, "Apps Script не записує рядок")
 need("ALLOWALL" in script, "Apps Script не дозволяє iframe")
 need("setup" in readme and "Усі" in readme and "config.js" in readme, "README без інструкції до таблиці")
+# v183: сторінки послуг (UK/EN) відкриті для індексації: index, follow, у sitemap, коректні canonical/hreflang
+for _slug in ("sites", "automation", "admin", "integrations", "erp", "saas"):
+    _uk = f"{ORIGIN}/services/{_slug}/"
+    _en = f"{ORIGIN}/en/services/{_slug}/"
+    for _rel, _self in ((f"services/{_slug}/index.html", _uk), (f"en/services/{_slug}/index.html", _en)):
+        _h = read(_rel)
+        need('<meta name="robots" content="index, follow">' in _h and "noindex" not in _h.lower(), f"{_rel}: має бути index, follow")
+        need(f'rel="canonical" href="{_self}"' in _h, f"{_rel}: canonical має бути {_self}")
+        need(f'hreflang="uk" href="{_uk}"' in _h and f'hreflang="en" href="{_en}"' in _h and f'hreflang="x-default" href="{_uk}"' in _h, f"{_rel}: hreflang не на пару сторінок послуги")
+    for _loc, _other in ((_uk, _en), (_en, _uk)):
+        need(f"<loc>{_loc}</loc>" in sitemap, f"sitemap без {_loc}")
+need(sitemap.count("<loc>") == 14, "sitemap має містити 14 URL (2 головні + 12 сторінок послуг)")
+
 need("python3 -m http.server" in readme, "README без локального запуску")
 need("www.burcob.online" in readme, "README без канонічного домену")
 need("company_url" in script, "немає honeypot у Apps Script")
