@@ -158,11 +158,11 @@ for lang in ("uk", "en"):
         old = open(p, encoding="utf-8").read()
         new = re.sub(r'<main id="zmist".*?</main>', lambda m: nowrap_compounds(main_html(slug, lang, old)), old, count=1, flags=re.S)
         if 'css/svc-scene.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/service-page.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/svc-scene.css?v=182">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/service-page.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/svc-scene.css?v=183">', new, count=1)
         if 'js/svc-scenes.js' not in new:
-            new = re.sub(r'(<script src="/js/main.js[^"]*" defer></script>)', r'\1\n  <script type="module" src="/js/svc-scenes.js?v=182"></script>', new, count=1)
+            new = re.sub(r'(<script src="/js/main.js[^"]*" defer></script>)', r'\1\n  <script type="module" src="/js/svc-scenes.js?v=183"></script>', new, count=1)
         if 'css/service-page.css' not in new:
-            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=182">', new, count=1)
+            new = re.sub(r'(<link rel="stylesheet" href="/css/styles.css[^"]*">)', r'\1\n  <link rel="stylesheet" href="/css/service-page.css?v=183">', new, count=1)
         # meta description, og:description і twitter:description — з того самого lead
         for attr in ('name="description"', 'property="og:description"', 'name="twitter:description"'):
             new = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*(">)', lambda m: m.group(1) + e(S[slug][lang]["lead"]) + m.group(2), new, count=1)
