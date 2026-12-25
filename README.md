@@ -69,7 +69,7 @@ window.BURCOB_CONFIG = {
 
 ## Форма заявки на пошту (v15.0)
 
-Блок «З чого почати розмову?» має форму: ім’я*, email*, що потрібно, орієнтовний бюджет, опис задачі* і приховане поле-пастку `company_website`. Поля й перевірки такі самі, як у формі сайту Personal-Designer-Portfolio. Форма шле JSON у `POST /api/contact` — serverless-функція [`api/contact.js`](api/contact.js) надсилає лист через SMTP (Zoho) на `MAIL_TO`. `Reply-To` — email клієнта, у темі є ім’я й «burcob.online».
+Блок «З чого почати розмову?» має форму: ім’я*, email*, що потрібно, орієнтовний бюджет, опис задачі* і приховане поле-пастку `company_website`. Поля й перевірки такі самі, як у формі сайту Personal-Designer-Portfolio. Форма шле JSON у `POST /api/contact` — serverless-функція [`api/contact.js`](api/contact.js) надсилає лист через SMTP (Zoho) на `MAIL_TO`. `Reply-To` — email клієнта, у темі є ім’я й «burcob.online». Якщо задано `CRM_WEBHOOK_URL` і `CRM_WEBHOOK_TOKEN`, та сама заявка паралельно йде server-to-server у inbound webhook CRM (`kanban.burcob.online`). Лист лишається запасним каналом: збій CRM не ламає відповідь форми, якщо пошта пішла.
 
 Vercel-проєкт без фреймворку, тож `api/*.js` працює як звичайна Node-функція. Залежність `nodemailer` ставиться з кореневого `package.json`.
 
@@ -77,14 +77,16 @@ Vercel-проєкт без фреймворку, тож `api/*.js` працює 
 
 | Змінна | Обов’язкова | Значення |
 | --- | --- | --- |
-| `SMTP_USER` | так | `admin@burcob.online` — адреса відправника |
-| `SMTP_PASS` | так | пароль застосунку Zoho для цієї скриньки |
+| `SMTP_USER` | так для пошти | `admin@burcob.online` — адреса відправника |
+| `SMTP_PASS` | так для пошти | пароль застосунку Zoho для цієї скриньки |
 | `SMTP_HOST` | ні | за замовчуванням `smtp.zoho.eu` |
 | `SMTP_PORT` | ні | за замовчуванням `465` (SSL); `587` вмикає STARTTLS |
 | `MAIL_TO` | ні | куди йдуть заявки, за замовчуванням `admin@burcob.online` |
 | `CONTACT_ALLOWED_ORIGINS` | ні | додаткові origin через кому (за замовчуванням дозволені burcob.online, www.burcob.online і прев’ю цього проєкту на vercel.app) |
+| `CRM_WEBHOOK_URL` | ні | `POST` URL inbound webhook CRM, наприклад `https://kanban.burcob.online/api/crm/inbound/{sourceId}` |
+| `CRM_WEBHOOK_TOKEN` | ні | Bearer-токен для цього webhook; лише на сервері, не в HTML/JS і не в логах |
 
-Паролі й токени в репозиторій не кладіть. Без `SMTP_USER` або `SMTP_PASS` функція повертає 503, пише помилку в лог Vercel, а форма показує запасні контакти (пошта й Telegram).
+Паролі й токени в репозиторій не кладіть. `CRM_WEBHOOK_URL` і `CRM_WEBHOOK_TOKEN` мають бути задані обидва — інакше CRM пропускається, а заявка йде як раніше. Без `SMTP_USER` або `SMTP_PASS` і без CRM функція повертає 503, пише помилку в лог Vercel, а форма показує запасні контакти (пошта й Telegram). Якщо SMTP не налаштовано, але CRM прийняв заявку (HTTP 201), форма отримує успіх.
 
 Захист: honeypot, перевірка `Origin`, ліміт 5 заявок за 30 хвилин з однієї адреси (у пам’яті інстанса, тож це лише проти найпростішого спаму), вилучення керівних символів і переводів рядка з імені, теми й полів, серверна валідація довжин і email.
 

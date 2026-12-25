@@ -77,7 +77,8 @@
       message: field("message").value,
       company_website: field("company_website").value,
       locale: d.lang,
-      page: d.lang
+      page: d.lang,
+      pageUrl: location.href
     };
     var controller = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (controller) controller.abort(); }, 20000);
